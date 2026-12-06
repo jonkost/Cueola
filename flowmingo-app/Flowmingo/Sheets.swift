@@ -41,6 +41,8 @@ struct ScriptSheet: View {
     }
 }
 
+/// The same settings as the website's prompter Settings sheet. A look set
+/// here stays on this device; the show's operator can change it too.
 struct SettingsSheet: View {
     @Bindable var store: PrompterStore
     @Environment(\.dismiss) private var dismiss
@@ -48,20 +50,36 @@ struct SettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Talent screen") {
+                Section("Look") {
+                    Picker("Theme", selection: $store.look.theme) {
+                        ForEach(TalentTheme.all, id: \.name) { t in Text(t.label).tag(t.name) }
+                    }
                     LabeledContent("Text size") {
                         HStack {
-                            Slider(value: $store.textSize, in: 48...160, step: 4)
-                            Text("\(Int(store.textSize))").monospacedDigit().frame(width: 40, alignment: .trailing)
+                            Slider(value: $store.look.size, in: Look.sizeMin...Look.sizeMax, step: 4)
+                            Text("\(Int(store.look.size))").monospacedDigit().frame(width: 40, alignment: .trailing)
                         }
                     }
-                    LabeledContent("Read line") {
-                        HStack {
-                            Slider(value: $store.readLine, in: 0.15...0.6, step: 0.01)
-                            Text("\(Int(store.readLine * 100))%").monospacedDigit().frame(width: 40, alignment: .trailing)
-                        }
+                    Picker("Align", selection: $store.look.align) {
+                        Text("Left").tag(Look.Align.left)
+                        Text("Center").tag(Look.Align.center)
+                        Text("Right").tag(Look.Align.right)
                     }
-                    Toggle("Mirror for the glass", isOn: $store.mirror)
+                    .pickerStyle(.segmented)
+                    Picker("Width", selection: $store.look.width) {
+                        Text("Narrow").tag(Look.Width.narrow)
+                        Text("Normal").tag(Look.Width.normal)
+                        Text("Wide").tag(Look.Width.wide)
+                    }
+                    .pickerStyle(.segmented)
+                    Picker("Read line", selection: $store.look.readLine) {
+                        Text("Center").tag(Look.ReadLine.center)
+                        Text("High").tag(Look.ReadLine.high)
+                    }
+                    .pickerStyle(.segmented)
+                    Toggle("Mirror for the glass", isOn: $store.look.mirror)
+                    Toggle("Next and Holding at the bottom", isOn: $store.look.rowInfo)
+                    Toggle("Outrangutan clip clock", isOn: $store.showPlaybackClock)
                 }
                 #if os(iOS)
                 Section {
@@ -89,7 +107,84 @@ struct SettingsSheet: View {
                 }
             }
         }
-        .frame(minWidth: 480, minHeight: 420)
+        .frame(minWidth: 480, minHeight: 520)
+    }
+}
+
+/// Link to a show: sign in the way the website's front door does, then type
+/// the show code. The script comes from the rundown by itself.
+struct LinkSheet: View {
+    let link: ShowLink
+    @Environment(\.dismiss) private var dismiss
+
+    @AppStorage("link.username") private var username = ""
+    @AppStorage("link.instructor") private var instructor = false
+    @AppStorage("flowmingo.lastShow") private var code = ""
+    @State private var secret = ""
+    @State private var working = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Sign in as", selection: $instructor) {
+                        Text("Student").tag(false)
+                        Text("Instructor").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    TextField("Username", text: $username)
+                        .textContentType(.username)
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                    SecureField(instructor ? "Password" : "4 digit PIN", text: $secret)
+                    TextField("Show code", text: $code)
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .textInputAutocapitalization(.characters)
+                        #endif
+                } footer: {
+                    Text("The script comes from the rundown. The director's TAKE, the operator and KeyWi Bird drive this prompter through the show.")
+                }
+                if link.phase == .trouble {
+                    Section {
+                        Label(link.message, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
+                if link.isLinked {
+                    Section {
+                        Button("Leave Show \(link.code)", role: .destructive) {
+                            link.leave()
+                            dismiss()
+                        }
+                    } footer: {
+                        Text("The script stays. You run it from here.")
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Link a Show")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(working ? "Linking" : "Link") {
+                        working = true
+                        Task {
+                            await link.link(username: username, secret: secret, instructor: instructor, code: code)
+                            working = false
+                            secret = ""
+                            if link.isLinked { dismiss() }
+                        }
+                    }
+                    .disabled(working || username.isEmpty || code.isEmpty || (secret.isEmpty && !link.cloud.isSignedIn))
+                }
+            }
+        }
+        .frame(minWidth: 440, minHeight: 420)
     }
 }
 

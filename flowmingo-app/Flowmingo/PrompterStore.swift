@@ -33,45 +33,68 @@ final class PrompterStore {
         return .preview
     }
 
-    // Settings, kept between launches.
-    var textSize: Double { didSet { save("textSize", textSize) } }
-    var mirror: Bool { didSet { save("mirror", mirror) } }
-    var readLine: Double { didSet { save("readLine", readLine) } }
-    var autoExternal: Bool { didSet { save("autoExternal", autoExternal) } }
+    /// Mac only: send the talent screen to a second screen by itself.
+    var autoExternal: Bool { didSet { UserDefaults.standard.set(autoExternal, forKey: "autoExternal"); bump() } }
+    /// Outrangutan's clock on the talent screen while a clip rolls.
+    var showPlaybackClock: Bool { didSet { UserDefaults.standard.set(showPlaybackClock, forKey: "playbackClock"); bump() } }
+    /// What playback is rolling, from the show.
+    var playback: PlaybackClock? { didSet { if playback != oldValue { bump() } } }
     private(set) var scriptText: String
 
     @ObservationIgnored private var lastFrame: CFTimeInterval?
     @ObservationIgnored private var ticker: Ticker?
+    @ObservationIgnored private var savedLook: Look
 
     init() {
         let d = UserDefaults.standard
-        textSize = d.object(forKey: "textSize") as? Double ?? 84
-        mirror = d.bool(forKey: "mirror")
-        readLine = d.object(forKey: "readLine") as? Double ?? 0.33
         autoExternal = d.object(forKey: "autoExternal") as? Bool ?? true
+        showPlaybackClock = d.object(forKey: "playbackClock") as? Bool ?? true
         let script = d.string(forKey: "script") ?? Script.sample
         scriptText = script
         core = Prompter(script: script)
+        let look = d.data(forKey: "look").flatMap { try? JSONDecoder().decode(Look.self, from: $0) } ?? Look()
+        core.look = look
+        savedLook = look
         ticker = Ticker { [weak self] time in self?.frame(time) }
     }
 
-    private func save(_ key: String, _ value: Any) {
-        UserDefaults.standard.set(value, forKey: key)
-        bump()
+    private func bump() {
+        revision &+= 1
+        // The look is kept on this device, like the website keeps it in the
+        // browser: a look the show sets stays for the next launch too.
+        if core.look != savedLook {
+            savedLook = core.look
+            UserDefaults.standard.set(try? JSONEncoder().encode(core.look), forKey: "look")
+        }
     }
-
-    private func bump() { revision &+= 1 }
 
     // MARK: What the screens read
 
     var rows: [ScriptRow] { _ = revision; return core.rows }
     func face(_ c: Control) -> ControlFace { _ = revision; return core.face(c) }
+    var clock: ClockState { _ = revision; return core.clock }
     var clockOn: Bool { _ = revision; return core.clockOn }
+    var slate: Prompter.Slate { _ = revision; return core.slate }
     var slateOn: Bool { _ = revision; return core.slateOn }
     var message: String? { _ = revision; return core.message }
     var wrapEnds: Date? { _ = revision; return core.wrapEnds }
     var currentRow: ScriptRow? { _ = revision; return core.currentRow }
     var rolling: Bool { _ = revision; return core.motion.rolling }
+    var liveRow: Int? { _ = revision; return core.liveRow }
+    var nextRow: ScriptRow? { _ = revision; return core.nextRow }
+    var heldRow: ScriptRow? { _ = revision; return core.heldRow }
+    var progress: Double { core.progress }
+    func report(now: Date) -> [String: Any] { core.state(now: now) }
+
+    /// The look, read and set from Settings.
+    var look: Look {
+        get { _ = revision; return core.look }
+        set { core.look = newValue; bump() }
+    }
+    var theme: TalentTheme { TalentTheme.named(look.theme) }
+    var textSize: Double { look.size }
+    var readLine: Double { look.readLineShare }
+    var mirror: Bool { look.mirror }
 
     // MARK: What the screens do
 
@@ -88,18 +111,39 @@ final class PrompterStore {
         bump()
     }
 
-    func setScript(_ text: String) {
+    /// A control from the show.
+    @discardableResult
+    func apply(_ c: DeskControl) -> Bool {
+        let found = core.apply(c)
+        position = core.motion.position
+        bump()
+        return found
+    }
+
+    func showMovedTo(row: Int) {
+        core.showMovedTo(row: row, now: Date())
+        bump()
+    }
+
+    func showUnlinked() {
+        playback = nil
+        bump()
+    }
+
+    /// New words. A script typed here is kept for next time; one from the
+    /// show is not.
+    func setScript(_ text: String, keepPlace: Bool = false, save: Bool = true) {
         scriptText = text
-        UserDefaults.standard.set(text, forKey: "script")
-        core.setScript(text)
+        if save { UserDefaults.standard.set(text, forKey: "script") }
+        core.setScript(text, keepPlace: keepPlace)
         position = core.motion.position
         bump()
     }
 
     /// The lead talent screen laid the words out.
-    func layout(rowTops: [Double], end: Double, from role: TalentRole) {
+    func layout(rowTops: [Double], landTops: [Double], stopTops: [Double], end: Double, from role: TalentRole) {
         guard role == leadRole else { return }
-        core.setLayout(rowTops: rowTops, end: end)
+        core.setLayout(rowTops: rowTops, landTops: landTops, stopTops: stopTops, end: end)
         position = core.motion.position
         bump()
     }
@@ -108,11 +152,10 @@ final class PrompterStore {
     private func frame(_ time: CFTimeInterval) {
         let dt = lastFrame.map { time - $0 } ?? 0
         lastFrame = time
-        let wasRolling = core.motion.rolling
-        let wasHold = core.motion.hold
-        let row = core.currentRowIndex
+        let before = (core.motion.rolling, core.motion.hold, core.currentRowIndex, core.heldAtRow, core.liveRow)
         core.tick(dt)
         if core.motion.position != position { position = core.motion.position }
-        if wasRolling != core.motion.rolling || wasHold != core.motion.hold || row != core.currentRowIndex { bump() }
+        let after = (core.motion.rolling, core.motion.hold, core.currentRowIndex, core.heldAtRow, core.liveRow)
+        if before != after { bump() }
     }
 }

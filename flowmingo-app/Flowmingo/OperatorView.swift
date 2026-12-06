@@ -9,6 +9,8 @@ struct OperatorView: View {
     @State private var showScript = false
     @State private var showSettings = false
     @State private var showKeys = false
+    @State private var showLink = false
+    private let link = ShowLink.shared
     @State private var askMessage = false
     @State private var messageDraft = ""
     @FocusState private var focused: Bool
@@ -18,7 +20,7 @@ struct OperatorView: View {
             GeometryReader { geo in
                 let controlHeight = min(92, max(58, (geo.size.height * 0.42 - 60) / 3))
                 VStack(spacing: 14) {
-                    StatusLine(store: store)
+                    StatusLine(store: store, link: link)
                     TalentPreview(store: store)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     ControlGrid(store: store, height: controlHeight) { ask in
@@ -50,12 +52,13 @@ struct OperatorView: View {
         .sheet(isPresented: $showScript) { ScriptSheet(store: store) }
         .sheet(isPresented: $showSettings) { SettingsSheet(store: store) }
         .sheet(isPresented: $showKeys) { KeysSheet() }
+        .sheet(isPresented: $showLink) { LinkSheet(link: link) }
         .alert("Message for the talent", isPresented: $askMessage) {
             TextField("A few words", text: $messageDraft)
             Button("Cancel", role: .cancel) {}
             Button("Send") { store.sendMessage(messageDraft) }
         } message: {
-            Text("It shows at the bottom of the talent screen until you press Message or Clear.")
+            Text("It shows at the top right of the talent screen until you press Message or Clear.")
         }
         #if os(iOS)
         .fullScreenCover(isPresented: $store.ownScreenTalent) { OwnScreenTalent(store: store) }
@@ -65,7 +68,11 @@ struct OperatorView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
+            Button { showLink = true } label: {
+                Label(link.isLinked ? "Show \(link.code)" : "Link a Show", systemImage: "dot.radiowaves.left.and.right")
+            }
             Button { showScript = true } label: { Label("Script", systemImage: "doc.text") }
+                .disabled(link.isLinked)
             #if os(iOS)
             Button { store.ownScreenTalent = true } label: { Label("Read on This iPad", systemImage: "ipad.landscape") }
                 .disabled(store.externalConnected)
@@ -76,15 +83,32 @@ struct OperatorView: View {
     }
 }
 
-/// The row the talent is reading, and where the talent screen is going.
+/// The show, the row the talent is reading, and where the talent screen is
+/// going.
 private struct StatusLine: View {
     let store: PrompterStore
+    let link: ShowLink
 
     var body: some View {
         HStack(spacing: 12) {
-            if let row = store.currentRow {
-                Text(row.number.map { "Row \($0)" } ?? "Before row 1")
+            if link.isLinked {
+                Text(link.showName.isEmpty ? "Show \(link.code)" : link.showName).font(.headline)
+                if let live = store.liveRow {
+                    Text("ON AIR \(live)")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Color.ptRed, in: Capsule())
+                }
+            } else {
+                Text(link.phase == .linking ? link.message : "Practice: no show linked")
                     .font(.headline)
+                    .foregroundStyle(link.phase == .trouble ? Color.orange : Color.primary)
+            }
+            if let row = store.currentRow {
+                Text(row.number.map { "Reading row \($0)" } ?? "Before row 1")
+                    .foregroundStyle(.secondary)
                 if !row.name.isEmpty {
                     Text(row.name).foregroundStyle(.secondary)
                 }
