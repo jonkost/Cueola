@@ -21,6 +21,13 @@ Jon locked this in on Oct 9, 2026. Every design question about the Mac app (outr
 - The "Apple's kit decides the design" rule above covers `vixel-mac/` too.
 - The web checks below do not cover it. Run `./test.sh` and test mode (`VIXEL_SNAPSHOT`, see `vixel-mac/README.md`), look at the pictures, and let Jon try it on the real projector.
 
+## Flowmingo for iPad and Mac
+
+- The prompter as its own Swift app. It lives in `flowmingo-app/`: one Xcode project (`Flowmingo.xcodeproj`) builds it for iPad and Mac, and `Core/` holds the rules with their tests.
+- The plan lives in `docs/flowmingo/`: `BRIEF.md` and one `STEP_N.md` per build step.
+- The "Apple's kit decides the design" rule above covers it too. Its controls, keys and speed numbers match the website's prompter.
+- The web checks below do not cover it. Run `flowmingo-app/test.sh`, look at the pictures in `build/snapshots`, and let Jon try a real monitor on the iPad.
+
 ## What must never change without Jon saying so
 
 - The rundown is a table: rows across, one cell per department (Video, Audio, Playback, GFX, Lighting, Script), each cell with its two lines (READY and TAKE, or the department's own words). Simplify inside the cells, never the table.
