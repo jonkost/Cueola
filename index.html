@@ -235,6 +235,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    fast fade. The data-tip engine in cueola-app.js positions it and toggles .on. */
 .ui-float-tip{position:fixed;background:var(--liquid-fill-strong);backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));-webkit-backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));border: 1px solid transparent;border-radius:var(--ui-radius-control);padding:5px 10px;font-size:12px;font-weight:600;font-family:var(--sans);color:var(--text);max-width:min(320px,80vw);line-height:1.45;white-space:normal;text-align:left;letter-spacing:0;opacity:0;transform:translateY(3px);pointer-events:none;transition:opacity .12s var(--ease),transform .12s var(--ease);z-index:4000}
 .ui-float-tip.on{opacity:1;transform:translateY(0)}
+.ui-float-tip.on-light{background:#fff;color:#000;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .p-avatar.inst{background:var(--accent);color:var(--bg);text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 80%,#000) inset}
 .p-avatar.stud{background:var(--green);color:var(--bg);text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 0 0 1px color-mix(in srgb,var(--green) 80%,#000) inset}
 .p-avatar.extra{background:var(--s4);color:var(--text);font-size:11px;font-weight:700}
@@ -3750,6 +3751,8 @@ input.pt-range::-moz-range-thumb,
 .pt-sheet-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;min-height:38px}
 .pt-sheet-row .pt-ctrl-label{font-size:12.5px;text-transform:none;letter-spacing:0;opacity:.85;white-space:normal}
 .pt-sheet-row .pt-seg .pt-btn{min-width:72px}
+/* The sheet's scroll bar stays inside its rounded corners. */
+#pt-edit-box::-webkit-scrollbar-track,#pt-settings-box::-webkit-scrollbar-track{margin-block:var(--ui-radius-panel)}
 .pt-sheet-switch{cursor:pointer}
 .pt-sheet-switch input{--sw-on:var(--pt-accent,var(--accent));--sw-w:36px;--sw-h:20px;flex:none}
 .pt-stepper{display:inline-flex;align-items:center;gap:6px}
@@ -5947,9 +5950,9 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
         <div class="pt-sheet-row" role="group" aria-label="Text width">
           <span class="pt-ctrl-label">Width</span>
           <div class="pt-seg">
-            <button class="pt-btn" id="pt-width-n" onclick="ptSetWidth('narrow')" data-tip="Narrow copy, short lines (W cycles)" aria-pressed="false">Narrow</button>
-            <button class="pt-btn active" id="pt-width-no" onclick="ptSetWidth('normal')" data-tip="Normal width (W cycles)" aria-pressed="true">Normal</button>
-            <button class="pt-btn" id="pt-width-w" onclick="ptSetWidth('wide')" data-tip="Wide copy, long lines (W cycles)" aria-pressed="false">Wide</button>
+            <button class="pt-btn" id="pt-width-n" onclick="ptSetWidth('narrow')" data-tip="Narrow copy, short lines" aria-pressed="false">Narrow</button>
+            <button class="pt-btn active" id="pt-width-no" onclick="ptSetWidth('normal')" data-tip="Normal width" aria-pressed="true">Normal</button>
+            <button class="pt-btn" id="pt-width-w" onclick="ptSetWidth('wide')" data-tip="Wide copy, long lines" aria-pressed="false">Wide</button>
           </div>
         </div>
         <div class="pt-sheet-row" role="group" aria-label="Read line">
@@ -5974,8 +5977,8 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
           <span class="pt-ctrl-label">Voice follow <span class="pt-voice-note" id="pt-voice-note">Practice only</span></span>
           <input type="checkbox" id="pt-voice-toggle" onchange="ptSetVoiceFollow(this.checked)">
         </label>
-        <div class="pt-sheet-row" role="group" aria-label="Overlay size">
-          <span class="pt-ctrl-label">Clock and question size</span>
+        <div class="pt-sheet-row" role="group" aria-label="Clock and message size">
+          <span class="pt-ctrl-label">Clock and message size</span>
           <span class="pt-stepper">
             <button class="pt-btn pt-step" onclick="ptAdjustOverlaySize(-1)" aria-label="Smaller overlays">−</button>
             <output class="pt-ctrl-num pt-stepper-val" id="pt-overlay-size-val">M</output>
@@ -7797,7 +7800,7 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
 <script src="outrangutan/output-protocol.js?v=1137628cc7"></script>
 <script src="outrangutan/kiosk-transport.js?v=bef496686a"></script>
 <script src="outrangutan/stream-deck-label.js?v=bef2fc8307"></script>
-<script src="cueola-app.js?v=e8939c450c"></script>
+<script src="cueola-app.js?v=263aec9161"></script>
 <script src="outrangutan/outrangutan.js?v=e6d66161a1"></script>
 <script src="cueola-streamdeck-device.js?v=eae222bcce"></script>
 <script src="cueola-obs.js?v=7ea9a03cd8"></script>

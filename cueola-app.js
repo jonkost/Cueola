@@ -18927,8 +18927,10 @@ function ptSetWidth(name, { persist=true } = {}) {
     screen.style.setProperty('--pt-width', PT_WIDTHS[next] + 'px');
     screen.dataset.ptWidth = next;
   }
+  // Narrow and Normal both start with N, so each button's id is named here.
+  const widthIds = { narrow: 'pt-width-n', normal: 'pt-width-no', wide: 'pt-width-w' };
   ['narrow','normal','wide'].forEach(k => {
-    const btn = ptEl('pt-width-' + k[0]);
+    const btn = ptEl(widthIds[k]);
     if (btn) { btn.classList.toggle('active', k === next); btn.setAttribute('aria-pressed', k === next ? 'true' : 'false'); }
   });
   if (persist) { try { localStorage.setItem('cueola_prompter_width', next); } catch {} }
@@ -21349,7 +21351,7 @@ function clockAndAlertControlsHTML(scope='lsq', disabled=false) {
     </div>
     <div class="flow-control-section flow-overlay-size-section">
       <div class="ui-row" style="border:0">
-        <span class="ui-row-lbl">Overlay size</span>
+        <span class="ui-row-lbl">Clock and message size</span>
         <div class="ui-stepper">
           <button type="button" class="ui-step-btn" onclick="${send('clock_size_down')}" aria-label="Overlay smaller"${dis}>−</button>
           <span class="ui-step-val" data-clock-size>${['S','M','L','XL','MAX'][Math.max(0, Math.min(4, state?.size ?? 1))]}</span>
@@ -34264,6 +34266,8 @@ window.addEventListener('keydown', e => {
     tip.className = 'ui-float-tip';
     tip.setAttribute('role', 'tooltip');
     tip.textContent = text;
+    // On the prompter's light theme the label must be dark on light to read.
+    if (el.closest?.('#promptypus[data-pt-theme="white"]')) tip.classList.add('on-light');
     document.body.appendChild(tip);
     const r = el.getBoundingClientRect(), tr = tip.getBoundingClientRect();
     const x = Math.max(8, Math.min(r.left + r.width / 2 - tr.width / 2, innerWidth - tr.width - 8));
