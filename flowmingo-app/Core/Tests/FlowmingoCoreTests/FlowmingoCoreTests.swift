@@ -235,3 +235,57 @@ final class PrompterTests: XCTestCase {
         XCTAssertEqual(Prompter.minutesSeconds(0), "0:00")
     }
 }
+
+final class FormattingTests: XCTestCase {
+    func testSpeakerTag() {
+        XCTAssertEqual(Formatting.speaker("Host:"), "HOST")
+        XCTAssertEqual(Formatting.speaker("CO-ANCHOR:"), "CO-ANCHOR")
+        XCTAssertNil(Formatting.speaker("This is a long sentence that ends:"))
+        XCTAssertNil(Formatting.speaker("12:"))
+    }
+
+    func testPunchAndNote() {
+        XCTAssertEqual(Formatting.runs("Tonight, *three big stories* [turn to camera 2] now."),
+                       [Run("Tonight, "), Run("three big stories", .punch), Run(" "), Run("TURN TO CAMERA 2", .note), Run(" now.")])
+        XCTAssertEqual(Formatting.runs("a **bold** b"), [Run("a "), Run("bold", .punch), Run(" b")])
+        XCTAssertEqual(Formatting.runs("2*3*4"), [Run("2*3*4")])
+    }
+
+    func testStopAndDeadMarks() {
+        let lines = Formatting.lines("HOST:\nHello [UPDATE] there.\n\nNext line\n[STOP]")
+        XCTAssertEqual(lines, [
+            .speaker("HOST"),
+            .words([Run("Hello there.")], gapBefore: false),
+            .words([Run("Next line")], gapBefore: true),
+            .stop("STOP", before: [], after: [])
+        ])
+        if case .stop(let label, _, _) = Formatting.lines("[Technical difficulties, stand by]")[0] {
+            XCTAssertEqual(label, "STOP · TECHNICAL DIFFICULTIES")
+        } else { XCTFail() }
+    }
+}
+
+final class PlaybackClockTests: XCTestCase {
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+
+    func testPlayingClipCountsDown() {
+        let c = PlaybackClock.from(live: ["status": "play", "cueId": "c1", "name": "Package", "type": "video", "dur": 90, "remaining": 42], receivedAt: t0)!
+        XCTAssertEqual(c.phase, .play)
+        XCTAssertEqual(c.reading(now: t0), "0:42")
+        XCTAssertEqual(c.reading(now: t0.addingTimeInterval(40)), "0:02")
+        XCTAssertTrue(c.urgent(now: t0.addingTimeInterval(35)))
+        XCTAssertEqual(c.reading(now: t0.addingTimeInterval(99)), "0:00")
+    }
+
+    func testPausedIsFrozenAndStillIsHold() {
+        let p = PlaybackClock.from(live: ["status": "pause", "cueId": "c1", "type": "video", "dur": 90, "remaining": 30], receivedAt: t0)!
+        XCTAssertEqual(p.reading(now: t0.addingTimeInterval(20)), "0:30")
+        let h = PlaybackClock.from(live: ["status": "play", "cueId": "c2", "type": "image", "remaining": NSNull(), "hold": true], receivedAt: t0)!
+        XCTAssertEqual(h.reading(now: t0), "HOLD")
+    }
+
+    func testIdleIsNothing() {
+        XCTAssertNil(PlaybackClock.from(live: ["status": "idle"], receivedAt: t0))
+        XCTAssertNil(PlaybackClock.from(live: nil, receivedAt: t0))
+    }
+}

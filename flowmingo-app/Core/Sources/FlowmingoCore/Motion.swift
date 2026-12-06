@@ -22,6 +22,9 @@ public struct Motion: Equatable {
     static let stepCap = 0.1
 
     public enum Hold: String, Equatable { case none, back, ahead }
+    /// KeyWi Bird's dials: brake to a quarter (never under 2), boost to two
+    /// and a half times (never over 300), or roll backward.
+    public enum Drive: String, Equatable { case normal, brake, boost }
 
     /// Where the read line is in the script, in canvas points from the top.
     public private(set) var position: Double = 0
@@ -29,10 +32,20 @@ public struct Motion: Equatable {
     public private(set) var velocity: Double = 0
     /// The end of the script: the furthest the position can go.
     public private(set) var end: Double = 0
+    /// How fast the copy moves when nothing is held, with brake and boost.
+    public var effectiveSpeed: Double { rolling ? abs(cruiseIfRolling) : 0 }
+    var cruiseIfRolling: Double {
+        var v = speed
+        if drive == .brake { v = max(2, speed * 0.25) }
+        if drive == .boost { v = min(speed * Motion.holdFactor, Motion.holdCap) }
+        return v
+    }
     /// The speed the operator set.
     public private(set) var speed: Double = 60
     public private(set) var rolling = false
     public private(set) var hold: Hold = .none
+    public var drive: Drive = .normal
+    public var reverse = false
 
     struct Glide: Equatable {
         var from: Double, to: Double, v0: Double, duration: Double, t: Double
@@ -56,7 +69,9 @@ public struct Motion: Equatable {
         switch hold {
         case .back: return -Motion.clamp(speed * Motion.holdFactor, Motion.holdMin, Motion.holdCap)
         case .ahead: return Motion.clamp(speed * Motion.holdFactor, Motion.holdMin, Motion.holdCap)
-        case .none: return rolling ? speed : 0
+        case .none:
+            guard rolling else { return 0 }
+            return reverse ? -cruiseIfRolling : cruiseIfRolling
         }
     }
 
