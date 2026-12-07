@@ -11,6 +11,7 @@ This page is the rundown for the work. One row per product. It shows what is bei
 - **Waiting on Jon**: things only Jon can do. Try it on real gear, make a decision, or say push.
 - **Done**: finished steps, with the date.
 - **(Phone)** at the end of a line: Jon can do it from his phone. It is a decision or a go-ahead and needs no gear.
+- **(Pick: A | B)** at the end of a line: an either/or question. The phone page shows the answers as keys to tap.
 
 A step is **done** when four things are true:
 
@@ -31,7 +32,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Say push?** Seven commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board with its phone page.
+**Say push?** Eight commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board with its phone page.
 
 ---
 
@@ -95,7 +96,7 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 - [ ] **Add your paid Apple team in Xcode.** Same as the Cueola app. Needed before anything can be sent to Apple.
 - [ ] **Say push** for steps 1 and 2. (Phone)
 - [ ] **Drag a cue to reorder it with the real mouse.** The fix is in, but only a real drag proves it. Try it idle and with a clip playing. (Since Nov 17)
-- [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28) (Phone)
+- [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28) (Phone) (Pick: Picture off air | Side by side)
 - [ ] **Try on the real rig:** sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen. (Since Sep 30)
 
 **Done**
@@ -140,7 +141,7 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Ten steps.
 
 - [ ] **Try it on the real projector.** Set the Mac to extend the display, not mirror it. Check full screen and that the pointer hides. (Since Oct 24)
 - [ ] **Drag a corner with the real mouse.** Test mode cannot prove a real drag. (Since Oct 24)
-- [ ] **Say OK to Vixel's new words** in `docs/vixel/WORDS.md` so they can go in the glossary. (Phone)
+- [ ] **Say OK to Vixel's new words** so they can go in the glossary: output, surface, corner, test pattern, keystone, perspective, Edit, Grid on All, Learn Mode. What each one means is in `docs/vixel/WORDS.md`. (Phone)
 - [ ] **Pick the first real wall or project** to aim the app at. (Phone)
 
 **Done**
