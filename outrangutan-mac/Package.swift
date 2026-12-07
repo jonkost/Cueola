@@ -5,6 +5,10 @@ import PackageDescription
 let package = Package(
     name: "Outrangutan",
     platforms: [.macOS(.v14)],
+    // The Xcode project (for the App Store) uses the rules from here.
+    products: [
+        .library(name: "OutrangutanCore", targets: ["OutrangutanCore"])
+    ],
     targets: [
         // The rules for talking to the rundown and KeyWi Bird. No screen and no
         // network in here, so the tests can check every rule on their own.
