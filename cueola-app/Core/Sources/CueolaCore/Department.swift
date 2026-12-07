@@ -61,7 +61,7 @@ public enum Department: String, CaseIterable, Identifiable, Sendable {
         case .video: return "video"
         case .audio: return "waveform"
         case .playback: return "play.rectangle"
-        case .gfx: return "textformat"
+        case .gfx: return "photo"
         case .lighting: return "lightbulb"
         case .script: return "text.alignleft"
         }
