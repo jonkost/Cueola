@@ -514,6 +514,25 @@
             function (err) { return { ok: false, reason: (err && err.code) || 'failed' }; });
   }
 
+  // A new show goes on every instructor's list (Jon, 2026-12-07: "all
+  // instructors"), so no instructor ever types a code to reach one. The maker
+  // is skipped: their own list already has it. One at a time, so a slow or
+  // full profile never stops the rest. Resolves to { ok, failed: [names] }.
+  function shareShowWithEveryInstructor(code, maker) {
+    var makerUid = maker && (maker.id || maker.uid);
+    return listAdmins().then(function (admins) {
+      var todo = admins.filter(function (a) { return a.uid && a.username && a.uid !== makerUid; });
+      var failed = [];
+      return todo.reduce(function (chain, a) {
+        return chain.then(function () {
+          return shareShow(code, a).then(function (res) {
+            if (!res || !res.ok) failed.push(a.name || '@' + a.username);
+          }, function () { failed.push(a.name || '@' + a.username); });
+        });
+      }, Promise.resolve()).then(function () { return { ok: !failed.length, failed: failed }; });
+    }, function () { return { ok: false, failed: [], reason: 'no-list' }; });
+  }
+
   function current() {
     return adminSession ? {
       id: adminSession.id, uid: adminSession.uid, username: adminSession.username,
@@ -552,6 +571,7 @@
     listAdmins: listAdmins,
     shareShow: shareShow,
     unshareShow: unshareShow,
+    shareShowWithEveryInstructor: shareShowWithEveryInstructor,
     current: current,
     onChange: onChange,
     ready: ready,

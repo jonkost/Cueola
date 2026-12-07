@@ -1588,7 +1588,7 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
 <script src="cueola-session-clone.js?v=3e5916bd3c"></script>
 <script src="break-room-show.js?v=a98039fce0"></script>
 <script src="cueola-pin.js?v=e599f35d21"></script>
-<script src="cueola-admin-auth.js?v=a424c13639"></script>
+<script src="cueola-admin-auth.js?v=a22dffc473"></script>
 <script>
 // ── SYSTEM SETTINGS ──────────────────────────────────────────
 const DASHBOARD_THEMES = [
@@ -1930,6 +1930,18 @@ function isSessionSharedWithSignedInAdmin(s) {
 // The front page lists the shows on a person's profile. Making a show here
 // stamps the owner on the show but never touched the profile, so the maker's
 // own front page did not list it. claimShowsForMe puts the code there.
+// Every instructor gets a new show on their sign-in page. Runs after the
+// show is made and never blocks it; a miss only says so.
+function shareNewShowWithInstructors(code) {
+  if (!adminSession || !window.CueolaAdminAuth?.shareShowWithEveryInstructor) return;
+  CueolaAdminAuth.shareShowWithEveryInstructor(code, adminSession).then(res => {
+    if (res?.failed?.length) showToast(`${code} could not go on ${res.failed.join(', ')}'s list. Add them on the show card.`);
+    else if (res?.reason === 'no-list') showToast(`${code} is made, but the instructor list could not be read. Add instructors on the show card.`);
+    const s = sessions.find(x => (x.code || x.id) === code);
+    if (s && activeCode === code) renderDetailInstructors(s);
+  });
+}
+
 function claimShowsForMe(codes) {
   if (!adminSession || !window.CueolaAdminAuth?.addShowsToProfile) return Promise.resolve(null);
   return CueolaAdminAuth.addShowsToProfile(adminSession, codes).then(res => {
@@ -2297,6 +2309,7 @@ async function startNextEpisode() {
     }
     hideModal('modal-detail');
     claimShowsForMe([code]);
+    shareNewShowWithInstructors(code);
     createdCode = code;
     document.getElementById('created-code').textContent = code;
     document.getElementById('created-url').textContent = buildSessionShareUrl(code);
@@ -3123,6 +3136,7 @@ async function createNewSession() {
     });
 
     claimShowsForMe([code]);
+    shareNewShowWithInstructors(code);
     createdCode = code;
     document.getElementById('created-code').textContent = code;
     document.getElementById('created-url').textContent = buildSessionShareUrl(code);

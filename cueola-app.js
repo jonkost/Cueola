@@ -6169,6 +6169,8 @@ async function startBlankSlate() {
     localStorage.setItem('cueola_last_name', name);
     // An admin who makes a show gets it on their own list of shows.
     if (adminSession && window.CueolaAdminAuth?.addShowsToProfile) CueolaAdminAuth.addShowsToProfile(adminSession, [code]);
+    // ...and so does every other instructor (Jon, 2026-12-07).
+    if (adminSession && window.CueolaAdminAuth?.shareShowWithEveryInstructor) CueolaAdminAuth.shareShowWithEveryInstructor(code, adminSession);
     // The creator of a Blank Slate owns and drives their own sandbox. local:true
     // marks it solo so the show-caller resolver lets them drive without a real
     // admin session. Only THIS device (which minted the code) is marked; anyone
