@@ -52,7 +52,7 @@ public enum Script {
     }
 
     /// "[12] Sports" gives (12, "Sports").
-    static func header(_ line: String) -> (Int, String)? {
+    public static func header(_ line: String) -> (Int, String)? {
         guard line.hasPrefix("["), let close = line.firstIndex(of: "]") else { return nil }
         let digits = line[line.index(after: line.startIndex)..<close]
         guard !digits.isEmpty, digits.allSatisfy(\.isASCII), digits.allSatisfy(\.isNumber), let n = Int(digits) else { return nil }

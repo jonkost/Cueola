@@ -12,7 +12,6 @@ struct OperatorView: View {
     @State private var showLink = false
     private let link = ShowLink.shared
     @State private var askMessage = false
-    @State private var messageDraft = ""
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -24,7 +23,7 @@ struct OperatorView: View {
                     TalentPreview(store: store)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     ControlGrid(store: store, height: controlHeight) { ask in
-                        if ask == .message { messageDraft = ""; askMessage = true }
+                        if ask == .message { askMessage = true }
                     }
                 }
                 .padding(20)
@@ -39,12 +38,13 @@ struct OperatorView: View {
         .focusEffectDisabled()
         .focused($focused)
         .onAppear { focused = true }
+        .onChange(of: windowOpen) { _, open in focused = !open }
         .onKeyPress(phases: [.down, .up]) { press in
-            guard let control = KeyMap.control(for: press) else { return .ignored }
+            // While a window is open, the keys belong to it.
+            guard !windowOpen, let control = KeyMap.control(for: press) else { return .ignored }
             let down = press.phase == .down
             if !down && !control.isHold { return .handled }
             if let ask = store.press(control, down: down), ask == .message {
-                messageDraft = ""
                 askMessage = true
             }
             return .handled
@@ -53,16 +53,14 @@ struct OperatorView: View {
         .sheet(isPresented: $showSettings) { SettingsSheet(store: store) }
         .sheet(isPresented: $showKeys) { KeysSheet() }
         .sheet(isPresented: $showLink) { LinkSheet(link: link) }
-        .alert("Message for the talent", isPresented: $askMessage) {
-            TextField("A few words", text: $messageDraft)
-            Button("Cancel", role: .cancel) {}
-            Button("Send") { store.sendMessage(messageDraft) }
-        } message: {
-            Text("It shows at the top right of the talent screen until you press Message or Clear.")
-        }
+        .sheet(isPresented: $askMessage) { MessageSheet(store: store) }
         #if os(iOS)
         .fullScreenCover(isPresented: $store.ownScreenTalent) { OwnScreenTalent(store: store) }
         #endif
+    }
+
+    private var windowOpen: Bool {
+        showScript || showSettings || showKeys || showLink || askMessage
     }
 
     @ToolbarContentBuilder

@@ -1,46 +1,6 @@
 import SwiftUI
 import FlowmingoCore
 
-/// Type or paste the script.
-struct ScriptSheet: View {
-    let store: PrompterStore
-    @Environment(\.dismiss) private var dismiss
-    @State private var draft = ""
-
-    var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("A line like [3] Weather starts row 3. Words in [square brackets] are directions: the talent sees them small and does not read them.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                TextEditor(text: $draft)
-                    .font(.body)
-                    .scrollContentBackground(.hidden)
-                    .padding(8)
-                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                Text("\(Script.rows(draft).count) rows, \(Script.wordCount(draft)) words")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(20)
-            .navigationTitle("Script")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Use Script") {
-                        store.setScript(draft)
-                        dismiss()
-                    }
-                }
-            }
-        }
-        .frame(minWidth: 560, minHeight: 480)
-        .onAppear { draft = store.scriptText }
-    }
-}
-
 /// The same settings as the website's prompter Settings sheet. A look set
 /// here stays on this device; the show's operator can change it too.
 struct SettingsSheet: View {
@@ -219,5 +179,85 @@ struct KeysSheet: View {
             }
         }
         .frame(minWidth: 420, minHeight: 520)
+    }
+}
+
+/// A message for the talent: a big box to type in, the last few messages
+/// one tap away, and what is on screen now.
+struct MessageSheet: View {
+    let store: PrompterStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = ""
+    @FocusState private var typing: Bool
+    @AppStorage("recentMessages") private var recentRaw = ""
+
+    private var recent: [String] { recentRaw.split(separator: "\n").map(String.init) }
+    private var words: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("A few words", text: $draft, axis: .vertical)
+                        .font(.title2.weight(.semibold))
+                        .lineLimit(3...6)
+                        .focused($typing)
+                        .submitLabel(.send)
+                        .onSubmit(send)
+                        .padding(.vertical, 8)
+                } footer: {
+                    Text("It shows at the top right of the talent screen until you press Message or Clear.")
+                }
+
+                if !recent.isEmpty {
+                    Section("Recent") {
+                        ForEach(recent, id: \.self) { old in
+                            Button { draft = old; send() } label: {
+                                Label(old, systemImage: "arrow.uturn.backward.circle")
+                                    .font(.body)
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                    }
+                }
+
+                if let now = store.message {
+                    Section("On the talent screen now") {
+                        Text(now).font(.body.weight(.semibold))
+                        Button("Take It Down", role: .destructive) {
+                            store.sendMessage("")
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Message for the Talent")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Send", action: send).disabled(words.isEmpty)
+                }
+            }
+        }
+        .frame(minWidth: 520, minHeight: 420)
+        .task {
+            // Once the window has slid up, the cursor goes in the box.
+            try? await Task.sleep(for: .milliseconds(400))
+            typing = true
+        }
+    }
+
+    private func send() {
+        guard !words.isEmpty else { return }
+        store.sendMessage(words)
+        var list = recent.filter { $0 != words }
+        list.insert(words, at: 0)
+        recentRaw = list.prefix(5).joined(separator: "\n")
+        dismiss()
     }
 }
