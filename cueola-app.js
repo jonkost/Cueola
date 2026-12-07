@@ -9625,7 +9625,9 @@ const CUE_EDITOR = {
       { key:'shot',  label:'Shot', chips: () => ['Wide','Medium','Close-up','2-shot','OTS'], optional:true, store:'shot' },
       { key:'trans', label:'Transition', chips: () => ['Take','Dissolve','Wipe','Media wipe'], optional:true, store:'transition' },
     ],
-    ready: p => p.src ? `Ready ${p.src}${p.shot ? ` · ${p.shot}` : ''}` : '',
+    // Anything softer than a cut has to be set on the switcher before the
+    // take, so READY tells the TD to set it: "Ready CAM 1 · Set media wipe".
+    ready: p => p.src ? `Ready ${p.src}${p.shot ? ` · ${p.shot}` : ''}${p.trans && p.trans !== 'Take' ? ` · Set ${p.trans.toLowerCase()}` : ''}` : '',
     take:  p => p.src ? `${p.trans || 'Take'} ${p.src}` : '',
     hint: 'Pick the source, then the shot.',
   },

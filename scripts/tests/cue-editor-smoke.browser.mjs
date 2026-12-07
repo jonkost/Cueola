@@ -57,11 +57,19 @@ check('camera + shot tap → READY and TAKE lines', lines[0] === 'Ready CAM 2 ·
 await page.tap('#ccp-trans-chips .cc-chip:nth-child(2)');
 lines = await page.evaluate(() => [document.getElementById('cc-on-text').value, document.getElementById('cc-off-text').value]);
 check('transition tap changes the TAKE verb', lines[1] === 'Dissolve CAM 2', lines[1]);
+check('a dissolve tells READY to set it', lines[0] === 'Ready CAM 2 · Medium · Set dissolve', lines[0]);
+await page.tap('#ccp-trans-chips .cc-chip:nth-child(4)');
+lines = await page.evaluate(() => [document.getElementById('cc-on-text').value, document.getElementById('cc-off-text').value]);
+check('a media wipe: Set media wipe on READY, Media wipe on TAKE', lines[0] === 'Ready CAM 2 · Medium · Set media wipe' && lines[1] === 'Media wipe CAM 2', lines.join(' / '));
+await page.tap('#ccp-trans-chips .cc-chip:nth-child(1)');
+lines = await page.evaluate(() => [document.getElementById('cc-on-text').value, document.getElementById('cc-off-text').value]);
+check('a cut sets nothing', lines[0] === 'Ready CAM 2 · Medium' && lines[1] === 'Take CAM 2', lines.join(' / '));
+await page.tap('#ccp-trans-chips .cc-chip:nth-child(2)');
 // A hand-typed line wins over the pickers.
 await page.fill('#cc-off-text', 'Dissolve to CAM 2, slow');
 await page.tap('#ccp-src-chips .cc-chip:nth-child(3)');
 lines = await page.evaluate(() => [document.getElementById('cc-on-text').value, document.getElementById('cc-off-text').value]);
-check('a typed line is never overwritten by a picker', lines[1] === 'Dissolve to CAM 2, slow' && lines[0] === 'Ready CAM 2 · Medium', lines.join(' / '));
+check('a typed line is never overwritten by a picker', lines[1] === 'Dissolve to CAM 2, slow' && lines[0] === 'Ready CAM 2 · Medium · Set dissolve', lines.join(' / '));
 // ⓘ on touch.
 await page.tap('#cueConfigFields .info-btn');
 await page.waitForTimeout(150);
@@ -70,7 +78,7 @@ await page.evaluate(() => closeInfoPop());
 await page.tap('#cueConfigModal .btn-primary');
 await page.waitForTimeout(200);
 const saved = await page.evaluate(() => beats[3].cues.video);
-check('save writes on/off and keeps the cell shape', saved.on === 'Ready CAM 2 · Medium' && saved.off === 'Dissolve to CAM 2, slow' && saved.notes === '', JSON.stringify(saved));
+check('save writes on/off and keeps the cell shape', saved.on === 'Ready CAM 2 · Medium · Set dissolve' && saved.off === 'Dissolve to CAM 2, slow' && saved.notes === '', JSON.stringify(saved));
 
 // Reopen a saved script cell: words + speaker, pickers seeded, links untouched.
 await page.evaluate(() => openCueConfig(beats[2].id, 'script'));
