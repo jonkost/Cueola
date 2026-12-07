@@ -1,0 +1,165 @@
+# The board
+
+*Last updated: December 7, 2026.*
+
+This page is the rundown for the work. One row per product. It shows what is being built now, what is on standby, and what is waiting on Jon. Claude updates it at the end of every session.
+
+## How to read it
+
+- **Now**: the one step in progress. One per product.
+- **Next**: the step on standby. It starts when Now is done.
+- **Waiting on Jon**: things only Jon can do. Try it on real gear, make a decision, or say push.
+- **Done**: finished steps, with the date.
+
+A step is **done** when four things are true:
+
+1. It is built.
+2. The checks pass.
+3. Jon tried it on real gear.
+4. It is pushed.
+
+If one is missing, the step stays on the board.
+
+## The whole suite at a glance
+
+| Product | Now | Next | Waiting on Jon |
+|---|---|---|---|
+| Cueola website | Nothing in progress | Name the release in the changelog | 5 things |
+| Cueola app (Mac, iPad, iPhone) | Step 1 built, not pushed | Step 2: build the rundown | 3 things |
+| Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 5 things |
+| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
+| Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
+
+**Say push?** Six commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board.
+
+---
+
+## Cueola website
+
+The website students use today: the rundown, Live, Planda Bear, the web prompter, web Outrangutan and KeyWi Bird.
+
+**Now:** nothing in progress.
+
+**Next:** the changelog still calls the November work "Next release (not pushed yet)". It is pushed and live. It needs a release name and number.
+
+**Waiting on Jon**
+
+- [ ] **Run the new prompter across two real devices.** It was only tried in several tabs of one browser. Try an operator on one computer and the talent screen on another, with a real Stream Deck. (Since Nov 23)
+- [ ] **Two rule updates in the cloud.** One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.
+- [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23)
+- [ ] **The prompter lessons describe the old controls.** They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours. (Since Nov 23)
+- [ ] **Design calls in the trim plan.** About ten are still open in `docs/v3-debloat-plan.md`. No rush.
+
+**Done**
+
+- Nov 23: the new teleprompter (one control set on every screen, script lives in the rundown rows).
+- Nov 23: the admin side (assign a new admin, share a show, the Apple look).
+- Oct 17: the grading view, one student at a time.
+- Oct 16: cue words per department, the user agreement.
+
+---
+
+## Cueola app (Mac, iPad, iPhone)
+
+The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
+
+**Now:** step 1 is built (sign in, your shows, the live rundown table, read only). It is not pushed and not yet tried on a real device.
+
+**Next:** step 2, build the rundown (add, move, cut and edit rows, and the cue editor).
+
+**Waiting on Jon**
+
+- [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone.
+- [ ] **Try step 1** on the Mac, then on an iPad and an iPhone once the team is in.
+- [ ] **Say push** for step 1.
+
+**Done**
+
+- Dec 7: the plan, and step 1 built on this Mac.
+
+**Steps still ahead:** 3 Live. 4 and 5 Planda Bear. 6 Instructor tools. 7 TestFlight on the class devices.
+
+---
+
+## Outrangutan for Mac
+
+The playback app. It runs shows today. The work now is getting it into the Mac App Store. Five steps.
+
+**Now:** step 3, file permission slips. The App Store's safety rules stop the app from reopening a clip after a relaunch. This step lets it remember the clips you picked.
+
+**Next:** step 4, the App Store page (the listing, the privacy page, the age rating). Most of that step is Jon's, with Claude walking through it.
+
+**Waiting on Jon**
+
+- [ ] **Add your paid Apple team in Xcode.** Same as the Cueola app. Needed before anything can be sent to Apple.
+- [ ] **Say push** for steps 1 and 2.
+- [ ] **Drag a cue to reorder it with the real mouse.** The fix is in, but only a real drag proves it. Try it idle and with a clip playing. (Since Nov 17)
+- [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28)
+- [ ] **Try on the real rig:** sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen. (Since Sep 30)
+
+**Done**
+
+- Dec 7: App Store step 1 (an Xcode project) and step 2 (the safety rules and what the app is allowed to reach).
+- Oct 16: the round after the first real show (faster starts, no stutter, drag media in).
+
+**Steps still ahead:** 5 send it to Apple (TestFlight, then review). Later, not on this road: SDI and NDI out, which needs the cards.
+
+---
+
+## Flowmingo app (iPad, Mac)
+
+The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
+
+**Now:** nothing in progress. The app on its own, the link to a show and the script editor are built and pushed.
+
+**Next:** put it on the class iPads through TestFlight. The paid Apple account makes this possible now.
+
+**Waiting on Jon**
+
+- [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
+- [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
+- [ ] **Add your paid Apple team in Xcode.** Same one step as the other apps.
+
+**Done**
+
+- Dec 7: script editor, insert bar, a bigger Message box (pushed).
+- Dec 6: the app on its own, then the link to a show.
+
+---
+
+## Vixel for Mac
+
+Projection mapping. Plan: `docs/vixel/BRIEF.md`. Ten steps.
+
+**Now:** nothing in progress. Step 1 is built and pushed (one output, four-corner surfaces, test patterns, video).
+
+**Next:** step 2, shapes with more than four points, shared corners and snapping.
+
+**Waiting on Jon**
+
+- [ ] **Try it on the real projector.** Set the Mac to extend the display, not mirror it. Check full screen and that the pointer hides. (Since Oct 24)
+- [ ] **Drag a corner with the real mouse.** Test mode cannot prove a real drag. (Since Oct 24)
+- [ ] **Say OK to Vixel's new words** in `docs/vixel/WORDS.md` so they can go in the glossary.
+- [ ] **Pick the first real wall or project** to aim the app at.
+
+**Done**
+
+- Oct 24: step 1.
+
+---
+
+## Parked
+
+Not being worked on. Nothing to do until something changes.
+
+- **Talkback:** waits on the audio box (the UR44).
+
+---
+
+## The weekly look
+
+Fifteen minutes, once a week.
+
+1. Read the table at the top.
+2. Clear what you can from Waiting on Jon. Tell Claude what you tried and what happened.
+3. Pick the next one to three things. Tell Claude which product goes first.

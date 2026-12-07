@@ -65,8 +65,18 @@ Take a screenshot of anything you changed on screen and look at it before you sa
 - Commit locally as you go. Push only when Jon says push. Never force-push `main`.
 - One change per commit, with a message a student could read.
 
+## The board
+
+`docs/BOARD.md` is the rundown for the work: one row per product, with Now, Next, Waiting on Jon and Done.
+
+- Read it at the start of a session. Update it at the end of every session that changed where a product stands, and change the date at the top.
+- One step in progress per product. Finish it before starting the next.
+- A step is done when it is built, the checks pass, Jon tried it on real gear, and it is pushed. If one is missing, it stays on the board.
+- Anything only Jon can do (try it on hardware, a decision, a deploy, saying push) goes under Waiting on Jon, in plain words, with the date it started waiting.
+
 ## Where things are written down
 
+- `docs/BOARD.md`: where every product stands and what is waiting on Jon.
 - `CHANGELOG.md`: what each release changed, in plain language.
 - `docs/v3-glossary.md`: the one word for each thing.
 - `docs/v3-debloat-plan.md`: what was trimmed and what still waits on Jon.
