@@ -559,8 +559,12 @@ kit (the App Store requires it), so it has macOS's newer glass look.
 The road to the store, one step at a time:
 
 1. An Xcode project (done December 7, 2026).
-2. The sandbox: the app asks Apple up front for USB (Stream Deck), the
-   network, the microphone, and files you pick.
+2. The sandbox (done December 7, 2026): `Outrangutan.entitlements` lists
+   the doors the app asks Apple for: USB (Stream Deck), the network out
+   and in, the microphone, files you pick, the Movies and Music folders,
+   and printing. Checked inside the room: the app opens and the direct
+   link works. Media it remembers by path cannot be read until step 3.
+   Not checked yet: a real Stream Deck, the microphone, OBS, the cloud.
 3. Permission slips for media, so a show reopens its files after a quit.
 4. The store page in App Store Connect (Jon).
 5. Upload, try it through TestFlight, send it to Apple for review.

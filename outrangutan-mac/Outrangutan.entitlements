@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The doors Outrangutan asks Apple for. App Store apps live in a locked
+     room (the sandbox) and may only use what is listed here. -->
+<plist version="1.0">
+<dict>
+	<!-- The locked room itself. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The Stream Deck, plugged in by USB. -->
+	<key>com.apple.security.device.usb</key>
+	<true/>
+	<!-- Out to the cloud show and to OBS. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- In from the other Mac (the direct link). -->
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<!-- Recording pads from a microphone or audio interface. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<!-- Media and show files the operator picks or drops in. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- Remembering those files after a quit (the permission slips). -->
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<!-- Movies, Outrangutan: where a show's media is copied. -->
+	<key>com.apple.security.assets.movies.read-write</key>
+	<true/>
+	<!-- Music, Outrangutan Recordings: where pad recordings go. -->
+	<key>com.apple.security.assets.music.read-write</key>
+	<true/>
+	<!-- Printing the cue sheet. -->
+	<key>com.apple.security.print</key>
+	<true/>
+</dict>
+</plist>
