@@ -4022,9 +4022,9 @@ function adminShareListHTML() {
     const uidArg = esc(JSON.stringify(a.uid));
     let right = '';
     if (isOwner) right = `<span class="admin-item-you">${isMe ? 'You made this show' : 'Made this show'}</span>`;
-    else if (isMe) right = `<span class="admin-item-you">${shared ? 'Shared with you' : 'You'}</span>`;
+    else if (isMe && shared) right = `<span class="admin-item-you">Shared with you</span>`;
     else if (shared) right = `<div class="admin-item-acts"><button class="admin-act-btn danger" ${busy ? 'disabled' : ''} onclick="adminUnshareShow(${uidArg})" data-tip="Take this show off their list">Stop sharing</button></div>`;
-    else right = `<div class="admin-item-acts"><button class="admin-act-btn" ${busy ? 'disabled' : ''} onclick="adminShareShow(${uidArg})" data-tip="Put this show on their list">Share</button></div>`;
+    else right = `<div class="admin-item-acts"><button class="admin-act-btn" ${busy ? 'disabled' : ''} onclick="adminShareShow(${uidArg})" data-tip="${isMe ? 'Put this show on your list' : 'Put this show on their list'}">${isMe ? 'Add to my list' : 'Share'}</button></div>`;
     return `<div class="admin-item">
       <div class="admin-item-name">${esc(a.name || a.username)}
         <span class="admin-member-user">@${esc(a.username)}</span>
@@ -4055,7 +4055,7 @@ async function adminShareShow(uid) {
   adminShareBusy = '';
   if (res?.ok) {
     if (adminShareState.code === code && !adminShareState.sharedWith.includes(uid)) adminShareState.sharedWith.push(uid);
-    toast(`${code} is now on ${target.name || '@' + target.username}'s list of shows.`);
+    toast(uid === adminSession?.id ? `${code} is now on your list of shows.` : `${code} is now on ${target.name || '@' + target.username}'s list of shows.`);
   } else {
     toast(adminShareFailText(res, 'share'));
   }

@@ -445,6 +445,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .add-student-btn{flex-shrink:0;padding:9px 14px;border-radius:var(--ui-radius-control);border:1px solid transparent;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:13px;font-weight:700;font-family:var(--sans);cursor:pointer;transition:transform .12s var(--ease),background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease);white-space:nowrap}
 .add-student-btn:hover{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--text);transform:translateY(-1px)}
 .add-student-btn:active{transform:translateY(0)}
+.inst-share-list{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.inst-share-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--ui-radius-control);background:var(--s2)}
+.inst-share-name{flex:1;min-width:0;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inst-share-user{margin-left:8px;font-size:12px;color:var(--text3)}
+.inst-share-note{font-size:12px;color:var(--text3);white-space:nowrap}
+.inst-share-row .admin-mini-btn{min-width:84px}
+.inst-share-all{margin-top:8px}
+.inst-share-foot{margin-top:6px;font-size:12px;color:var(--text3)}
 [data-theme="koala"] .add-student-btn,[data-theme="panda"] .add-student-btn{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);border: 1px solid transparent}
 /* Matches the .p-remove rescue right beside it: the disc needs a body or the
    pair reads as one button and one floating character. */
@@ -1502,6 +1510,8 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
               <div class="detail-empty">No participants yet.</div>
             </div>
             <div id="detail-add-student"></div>
+            <div class="detail-section-title">Instructors</div>
+            <div id="detail-instructors"><div class="detail-empty">Loading instructors…</div></div>
             <div id="detail-merge-tool"></div>
             <div class="detail-section-title">Positions</div>
             <div class="assignment-list" id="detail-assignments">
@@ -1734,6 +1744,10 @@ async function loadAdminDirectory() {
     _adminDirectoryState = 'error';
   }
   renderAdminOverview();
+  if (activeCode && document.getElementById('modal-detail')?.classList.contains('on')) {
+    const open = sessions.find(x => (x.code || x.id) === activeCode);
+    if (open) renderDetailInstructors(open);
+  }
 }
 
 // ── STATE ─────────────────────────────────────────────────────
@@ -3536,6 +3550,7 @@ async function showDetail(code, e) {
     addWrap.innerHTML = '';
   }
 
+  renderDetailInstructors(s);
   renderMergeTool(s, isSuper);
   renderPlandaBearPaperwork(s);
   renderLearnerAssignments(s);
@@ -4260,6 +4275,120 @@ async function saveSessionManagement() {
   return true;
 }
 
+
+// ── Instructors on a show ──
+// Adding an instructor puts the show on their sign-in page (one tap to
+// enter, no code to type) and under "Your shows" on their dashboard. The
+// show's maker has it already. CueolaAdminAuth.shareShow does the writing,
+// the same one the rundown's Admin panel uses.
+let _detailInstructorBusy = '';   // uid in flight, or 'all'
+
+function detailInstructorsOnShow(s) {
+  const shared = Array.isArray(s?.sharedWith) ? s.sharedWith : [];
+  return a => a.uid === s?.ownerUid || shared.includes(a.uid);
+}
+
+function renderDetailInstructors(s) {
+  const wrap = document.getElementById('detail-instructors');
+  if (!wrap || !s) return;
+  if (!adminSession || !window.CueolaAdminAuth?.shareShow) { wrap.innerHTML = ''; return; }
+  if (_adminDirectoryState === 'idle') { loadAdminDirectory(); }
+  if (_adminDirectoryState === 'loading' || _adminDirectoryState === 'idle') {
+    wrap.innerHTML = '<div class="detail-empty">Loading instructors…</div>';
+    return;
+  }
+  if (_adminDirectoryState === 'error') {
+    wrap.innerHTML = '<div class="detail-empty">The instructor list could not be loaded. <button class="admin-mini-btn" onclick="loadAdminDirectory()">Try again</button></div>';
+    return;
+  }
+  const people = _adminDirectory.filter(a => a.uid && a.username);
+  const onShow = detailInstructorsOnShow(s);
+  const code = escapeHtml(JSON.stringify(String(s.code || s.id || '')));
+  const missing = people.filter(a => !onShow(a));
+  const rows = people.map(a => {
+    const isMe = a.uid === adminSession.id;
+    const name = escapeHtml(a.name || a.username);
+    const uidArg = escapeHtml(JSON.stringify(a.uid));
+    const busy = _detailInstructorBusy === a.uid || _detailInstructorBusy === 'all';
+    let right;
+    if (a.uid === s.ownerUid) right = `<span class="inst-share-note">${isMe ? 'You made this show' : 'Made this show'}</span>`;
+    else if (onShow(a)) right = `<span class="inst-share-note">On ${isMe ? 'your' : 'their'} list</span><button class="admin-mini-btn" ${busy ? 'disabled' : ''} onclick="detailRemoveInstructor(${code},${uidArg})">Remove</button>`;
+    else right = `<button class="admin-mini-btn primary" ${busy ? 'disabled' : ''} onclick="detailAddInstructor(${code},${uidArg})">${isMe ? 'Add me' : 'Add'}</button>`;
+    return `<div class="inst-share-row">
+      <span class="inst-share-name">${name}<span class="inst-share-user">@${escapeHtml(a.username)}${isMe ? ' · you' : ''}</span></span>
+      ${right}
+    </div>`;
+  }).join('');
+  const all = missing.length > 1
+    ? `<button class="add-student-btn inst-share-all" ${_detailInstructorBusy ? 'disabled' : ''} onclick="detailAddAllInstructors(${code})">+ Add every instructor</button>`
+    : '';
+  wrap.innerHTML = `${rows ? `<div class="inst-share-list">${rows}</div>` : '<div class="detail-empty">No instructor accounts yet.</div>'}${all}
+    <div class="inst-share-foot">An instructor on the show sees it on their sign-in page. They never type the code.</div>`;
+}
+
+function detailInstructorFailText(res) {
+  if (res?.reason === 'student-username') return 'That instructor has no profile: a student already uses their username.';
+  if (res?.full) return 'That instructor already has 100 shows. They need to take one off first.';
+  if (String(res?.reason || '').includes('permission-denied')) return 'Saving was refused. Sign in as an instructor and try again.';
+  return 'Could not add. Check the connection and try again.';
+}
+
+async function detailShareOne(s, target) {
+  const res = await CueolaAdminAuth.shareShow(String(s.code || s.id), target);
+  if (res?.ok) {
+    s.sharedWith = Array.isArray(s.sharedWith) ? s.sharedWith : [];
+    if (!s.sharedWith.includes(target.uid)) s.sharedWith.push(target.uid);
+  }
+  return res;
+}
+
+async function detailAddInstructor(code, uid) {
+  const s = sessions.find(x => (x.code || x.id) === code);
+  const target = _adminDirectory.find(a => a.uid === uid);
+  if (!s || !target || _detailInstructorBusy) return;
+  _detailInstructorBusy = uid; renderDetailInstructors(s);
+  const res = await detailShareOne(s, target);
+  _detailInstructorBusy = '';
+  renderDetailInstructors(s);
+  if (res?.ok) {
+    showToast(uid === adminSession?.id ? `${code} is on your sign-in page now.` : `${code} is on ${target.name || '@' + target.username}'s sign-in page now.`);
+    renderSessions();
+  } else showToast(detailInstructorFailText(res));
+}
+
+async function detailAddAllInstructors(code) {
+  const s = sessions.find(x => (x.code || x.id) === code);
+  if (!s || _detailInstructorBusy) return;
+  const onShow = detailInstructorsOnShow(s);
+  const todo = _adminDirectory.filter(a => a.uid && a.username && !onShow(a));
+  if (!todo.length) return;
+  _detailInstructorBusy = 'all'; renderDetailInstructors(s);
+  const failed = [];
+  for (const target of todo) {
+    const res = await detailShareOne(s, target);
+    if (!res?.ok) failed.push(target.name || '@' + target.username);
+  }
+  _detailInstructorBusy = '';
+  renderDetailInstructors(s);
+  renderSessions();
+  if (!failed.length) showToast(`Every instructor has ${code} on their sign-in page now.`);
+  else showToast(`Could not add ${failed.join(', ')}. The rest are on.`);
+}
+
+async function detailRemoveInstructor(code, uid) {
+  const s = sessions.find(x => (x.code || x.id) === code);
+  const target = _adminDirectory.find(a => a.uid === uid);
+  if (!s || !target || _detailInstructorBusy) return;
+  const who = uid === adminSession?.id ? 'your' : `${target.name || '@' + target.username}'s`;
+  if (!await dashConfirm('Take the show off?', `Take ${code} off ${who} sign-in page? Add it again any time.`, { okLabel:'Remove', danger:true })) return;
+  _detailInstructorBusy = uid; renderDetailInstructors(s);
+  const res = await CueolaAdminAuth.unshareShow(String(s.code || s.id), target);
+  _detailInstructorBusy = '';
+  if (res?.ok) s.sharedWith = (s.sharedWith || []).filter(x => x !== uid);
+  renderDetailInstructors(s);
+  if (res?.ok) { showToast(`${code} is off ${who} sign-in page.`); renderSessions(); }
+  else showToast('Could not remove. Check the connection and try again.');
+}
 
 async function addStudentToSession(e) {
   if (e) e.preventDefault();
