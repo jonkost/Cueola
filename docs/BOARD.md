@@ -10,6 +10,7 @@ This page is the rundown for the work. One row per product. It shows what is bei
 - **Next**: the step on standby. It starts when Now is done.
 - **Waiting on Jon**: things only Jon can do. Try it on real gear, make a decision, or say push.
 - **Done**: finished steps, with the date.
+- **(Phone)** at the end of a line: Jon can do it from his phone. It is a decision or a go-ahead and needs no gear.
 
 A step is **done** when four things are true:
 
@@ -30,7 +31,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Say push?** Six commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board.
+**Say push?** Seven commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board with its phone page.
 
 ---
 
@@ -46,7 +47,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 - [ ] **Run the new prompter across two real devices.** It was only tried in several tabs of one browser. Try an operator on one computer and the talent screen on another, with a real Stream Deck. (Since Nov 23)
 - [ ] **Two rule updates in the cloud.** One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.
-- [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23)
+- [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
 - [ ] **The prompter lessons describe the old controls.** They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours. (Since Nov 23)
 - [ ] **Design calls in the trim plan.** About ten are still open in `docs/v3-debloat-plan.md`. No rush.
 
@@ -71,7 +72,7 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 - [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone.
 - [ ] **Try step 1** on the Mac, then on an iPad and an iPhone once the team is in.
-- [ ] **Say push** for step 1.
+- [ ] **Say push** for step 1. (Phone)
 
 **Done**
 
@@ -92,9 +93,9 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 **Waiting on Jon**
 
 - [ ] **Add your paid Apple team in Xcode.** Same as the Cueola app. Needed before anything can be sent to Apple.
-- [ ] **Say push** for steps 1 and 2.
+- [ ] **Say push** for steps 1 and 2. (Phone)
 - [ ] **Drag a cue to reorder it with the real mouse.** The fix is in, but only a real drag proves it. Try it idle and with a clip playing. (Since Nov 17)
-- [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28)
+- [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28) (Phone)
 - [ ] **Try on the real rig:** sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen. (Since Sep 30)
 
 **Done**
@@ -139,8 +140,8 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Ten steps.
 
 - [ ] **Try it on the real projector.** Set the Mac to extend the display, not mirror it. Check full screen and that the pointer hides. (Since Oct 24)
 - [ ] **Drag a corner with the real mouse.** Test mode cannot prove a real drag. (Since Oct 24)
-- [ ] **Say OK to Vixel's new words** in `docs/vixel/WORDS.md` so they can go in the glossary.
-- [ ] **Pick the first real wall or project** to aim the app at.
+- [ ] **Say OK to Vixel's new words** in `docs/vixel/WORDS.md` so they can go in the glossary. (Phone)
+- [ ] **Pick the first real wall or project** to aim the app at. (Phone)
 
 **Done**
 

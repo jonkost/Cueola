@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Board</title>
+<meta name="claude:search" content="A control room style status board for a suite of TV production apps, made to run with one thumb on a phone or tablet. One big card shows your next cue with large Done and Later buttons, and can show only the things that need no gear. Each product is a monitor tile with a tally light, showing what is being built now, what is next, and what is waiting on the owner. Tick items off, say or type what happened, add your own ideas, and pick which product goes first. Also called a product board, project tracker or multiview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a control room. One big "next cue" card you can run with one thumb, then a multiview of product tiles with tally lights, then the picked product's detail. One dark world, by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #12151a;
+  --panel: #1b2027;
+  --panel-2: #262d37;
+  --line: #36404d;
+  --text: #eaeef3;
+  --muted: #9aa5b5;
+  --tally: #ff3b30;     /* program red: being built now */
+  --preview: #2fd16b;   /* preview green: on standby, and cleared */
+  --wait: #ffb224;      /* amber: waiting on you */
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; display: flex; flex-direction: column; gap: 20px; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.eyebrow { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+/* top strip */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.title h1 { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; margin: 0; }
+.title p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.title #status { margin-top: 2px; font-size: 13px; }
+.readouts { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.readout { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+.readout .label { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.clock { font-family: var(--mono); font-size: 24px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.count { display: flex; align-items: baseline; gap: 8px; }
+.count b { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; color: var(--wait); font-variant-numeric: tabular-nums; }
+.count.clear b { color: var(--preview); }
+.count span { color: var(--muted); font-size: 14px; }
+.meter { display: flex; gap: 3px; margin-top: 8px; }
+.meter i { flex: 1 1 0; min-width: 4px; max-width: 14px; height: 10px; border-radius: 2px; background: var(--panel-2); transition: background 0.3s; }
+.meter i.on { background: var(--preview); box-shadow: 0 0 6px rgba(47, 209, 107, 0.6); }
+
+/* buttons */
+.btn { cursor: pointer; min-height: 44px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; font-weight: 500; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:hover { border-color: var(--text); }
+.btn:active { transform: translateY(1px); }
+.btn.is-on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn.small { min-height: 36px; padding: 4px 12px; font-size: 13.5px; }
+.btn.big { min-height: 60px; flex: 1 1 150px; border-radius: 14px; font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: 0.06em; text-transform: uppercase; }
+.btn.go { background: var(--preview); border-color: var(--preview); color: #04200e; box-shadow: 0 0 22px rgba(47, 209, 107, 0.28); }
+.btn.go:hover { border-color: #fff; }
+.mic { display: none; }
+.has-mic .mic { display: inline-flex; }
+.mic svg { width: 18px; height: 18px; flex: none; }
+.mic.listening { background: var(--tally); border-color: var(--tally); color: #fff; }
+
+/* your next cue */
+.cue { position: relative; overflow: hidden; background: linear-gradient(180deg, #232a34 0%, var(--panel) 100%); border: 2px solid var(--wait); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.cue.cleared { border-color: var(--preview); }
+.cue-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cue-main { display: flex; gap: 16px; align-items: flex-start; }
+.cue-main img { width: 64px; height: 64px; border-radius: 15px; flex: none; }
+.cue-text { min-width: 0; }
+.cue-prod { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: 0.04em; color: var(--muted); }
+.cue-title { font-family: var(--display); font-weight: 700; font-size: 36px; line-height: 1.05; margin: 2px 0 6px; text-wrap: balance; }
+.cue.cleared .cue-main .cue-title { text-decoration: line-through; text-decoration-color: var(--preview); text-decoration-thickness: 3px; }
+.cue-rest { margin: 0; color: var(--muted); max-width: 65ch; }
+.cue-actions { display: flex; flex-wrap: wrap; gap: 12px; max-width: 600px; }
+.ask { margin: 0; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* chips */
+.chip { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 9px; border-radius: 6px; white-space: nowrap; }
+.chip.wait { color: #1a1300; background: var(--wait); }
+.chip.clear { color: #04200e; background: var(--preview); }
+.chip.rank { color: var(--text); border: 1px solid var(--text); }
+.chip.since { color: var(--muted); border: 1px solid var(--line); font-size: 12.5px; }
+.chip.phone { color: var(--preview); border: 1px solid var(--preview); font-size: 12.5px; }
+.seg { gap: 8px; }
+.seg .btn { min-height: 40px; }
+.item .meta.row { gap: 6px; }
+
+/* multiview */
+.multiview { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile { position: relative; overflow: hidden; text-align: left; cursor: pointer; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tile:hover { background: var(--panel-2); }
+.tile.onair { border-color: var(--tally); }
+.tile[aria-pressed="true"] { background: var(--panel-2); box-shadow: 0 0 0 2px var(--text); }
+.tile-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tile-head img { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+.tile-name { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.05; letter-spacing: 0.01em; }
+.lamp-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: var(--panel-2); border: 1px solid var(--line); }
+.onair .lamp { background: var(--tally); border-color: var(--tally); box-shadow: 0 0 10px var(--tally); animation: glow 2.4s ease-in-out infinite; }
+.onair .lamp-row { color: var(--text); }
+.tile-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+@keyframes glow { 50% { box-shadow: 0 0 3px var(--tally); } }
+
+/* detail */
+.detail { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
+.detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.detail-head img { width: 56px; height: 56px; border-radius: 13px; flex: none; }
+.detail-head .who { flex: 1 1 260px; min-width: 0; }
+.detail-head h2 { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; margin: 0; text-wrap: balance; }
+.detail-head p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; max-width: 65ch; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.slot { background: var(--bg); border-radius: 10px; padding: 12px 14px 14px; border-left: 5px solid var(--line); min-width: 0; }
+.slot.now.live { border-left-color: var(--tally); }
+.slot.next { border-left-color: var(--preview); }
+.slot.now.live .eyebrow { color: var(--tally); }
+.slot.next .eyebrow { color: var(--preview); }
+.slot p { margin: 4px 0 0; max-width: 65ch; }
+.block { display: flex; flex-direction: column; gap: 8px; }
+.block .n { color: var(--wait); }
+.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.item { display: grid; grid-template-columns: 52px 1fr; gap: 8px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.check { width: 52px; height: 52px; border-radius: 50%; cursor: pointer; background: transparent; border: 2px solid var(--wait); display: grid; place-items: center; padding: 0; }
+.check svg { width: 26px; height: 26px; opacity: 0; }
+.check:hover { background: var(--panel-2); }
+.check[aria-checked="true"] { background: var(--preview); border-color: var(--preview); }
+.check[aria-checked="true"] svg { opacity: 1; }
+.item-body { min-width: 0; align-self: center; }
+.item-title { font-weight: 600; }
+.item-rest { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.item .meta { margin-top: 6px; }
+.item.done { border-color: transparent; }
+.item.done .item-title { text-decoration: line-through; text-decoration-color: var(--preview); color: var(--muted); }
+.item.done .item-rest { display: none; }
+.after { grid-column: 2; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.note { display: flex; flex-direction: column; gap: 4px; }
+.note label { font-size: 13px; color: var(--muted); }
+.note .row { align-items: stretch; }
+textarea, .addform input { font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.note textarea { flex: 1 1 200px; min-width: 0; min-height: 48px; resize: vertical; }
+.cue .note textarea { background: var(--bg); }
+.addform { display: flex; flex-wrap: wrap; gap: 8px; }
+.addform input { flex: 1 1 220px; min-width: 0; min-height: 44px; background: var(--bg); }
+.plus { width: 52px; height: 52px; border-radius: 50%; border: 2px dashed var(--muted); display: grid; place-items: center; font-size: 26px; line-height: 1; color: var(--muted); }
+.plain { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+.plain li { max-width: 65ch; }
+.ahead { margin: 0; color: var(--muted); font-size: 15px; max-width: 65ch; }
+
+/* strips under the detail */
+.strip { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); }
+.strip.push { border-color: var(--wait); }
+.strip.push .eyebrow { color: var(--wait); }
+.strip p { margin: 2px 0 0; max-width: 75ch; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.copybox { width: 100%; min-height: 120px; }
+
+/* bars and tone: the reward for clearing a product */
+.bars { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, #c0c0c0 0 14.28%, #c0c000 0 28.57%, #00c0c0 0 42.85%, #00c000 0 57.14%, #c000c0 0 71.42%, #c00000 0 85.71%, #0000c0 0); }
+.bars.run { animation: bars 1.4s ease-out; }
+@keyframes bars { 0% { opacity: 0.92; transform: translateX(-100%); } 30% { opacity: 0.92; transform: translateX(0); } 70% { opacity: 0.92; } 100% { opacity: 0; transform: translateX(0); } }
+.pop { animation: pop 0.3s ease-out; }
+@keyframes pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.cue.flash { animation: flash 0.5s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(47, 209, 107, 0.7); } 100% { box-shadow: 0 0 0 22px rgba(47, 209, 107, 0); } }
+@media (prefers-reduced-motion: reduce) { .bars.run, .pop, .cue.flash, .onair .lamp { animation: none; } .meter i { transition: none; } }
+@media (max-width: 520px) {
+  .title h1 { font-size: 44px; }
+  .multiview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail, .cue { padding: 14px; }
+  .readouts { width: 100%; gap: 8px; }
+  .readout { flex: 1 1 130px; min-width: 0; padding: 8px 12px; }
+  .clock { font-size: 19px; }
+  .btn.sound { flex: 1 1 100%; min-height: 40px; }
+  .cue-main { gap: 12px; }
+  .cue-main img { width: 48px; height: 48px; border-radius: 11px; }
+  .cue-title { font-size: 29px; }
+  .btn.big { min-height: 64px; }
+  .item { grid-template-columns: 52px 1fr; }
+  .after { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>The Board</h1>
+      <p id="updated">Where every product stands.</p>
+      <p id="status" role="status">Loading the board.</p>
+    </div>
+    <div class="readouts">
+      <div class="readout">
+        <div class="label">Waiting on you</div>
+        <div class="count" id="count"><b>0</b><span></span></div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+      </div>
+      <div class="readout">
+        <div class="label">29.97 drop-frame</div>
+        <div class="clock" id="clock">--:--:--;--</div>
+      </div>
+      <button class="btn sound" id="sound" type="button" data-act="sound" aria-pressed="true">Sound on</button>
+    </div>
+  </header>
+
+  <section id="cue" aria-live="polite"></section>
+  <section class="multiview" id="multiview" aria-label="Products"></section>
+  <section id="detail"></section>
+  <section id="push"></section>
+  <section id="parked"></section>
+
+  <footer class="foot">
+    <button class="btn" id="copy" type="button" data-act="copy">Copy an update for Claude</button>
+  </footer>
+  <div id="copyout"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var board = null;                 // parsed from board.md
+  var ticks = {};                   // itemId -> {done, result, note, at}
+  var picks = [];                   // product ids, in the order Jon wants them
+  var adds = {};                    // addId -> {text, product, title, at}: things Jon added
+  var drafts = {};                  // product id -> text being typed in its Add box
+  var selected = null;              // product id shown in the detail
+  var later = [];                   // item ids pushed to the back of the cue line this visit
+  var justDone = null;              // item id the cue card is asking about
+  var phoneOnly = false;            // the cue card shows only what Jon can do from a phone
+  var db = null;
+  var localVer = {};                // path -> count of changes made here that the saved copy has not caught up with
+  var dirty = {}, addsDirty = {}, picksDirty = false;
+  var chains = {}, noteTimers = {};
+  var renderWaiting = false, retryTimer = 0;
+  var pointerDown = false, lastPointer = 0;
+  var soundOn = true, actx = null;
+  var mic = { d: null, on: false, forId: '', base: '' };
+
+  var SAVED = 'Saved. Claude can read your ticks, notes and additions.';
+  var RESULTS = [['good', 'All good'], ['problem', 'Found a problem'], ['talk', 'Let us talk about it']];
+  var RESULT_WORDS = { good: 'All good', problem: 'Found a problem', talk: 'Wants to talk about it' };
+  var MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#04200e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>'); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function str(v) { return typeof v === 'string' ? v : ''; }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- read the board file ---------- */
+  function parseBoard(text) {
+    var out = { updated: '', push: '', products: [], parked: [] };
+    var m = text.match(/\*Last updated:\s*(.+?)\.?\*/);
+    if (m) out.updated = m[1];
+    var p = text.match(/\*\*Say push\?\*\*\s*(.+)/);
+    if (p) out.push = p[1].trim();
+    text.split(/^## /m).slice(1).forEach(function (sec) {
+      var nl = sec.indexOf('\n');
+      var title = sec.slice(0, nl).trim();
+      var lines = sec.slice(nl + 1).split('\n');
+      if (/^Parked/i.test(title)) {
+        lines.forEach(function (l) { var b = l.trim().match(/^- (.+)/); if (b) out.parked.push(b[1]); });
+        return;
+      }
+      if (!/\*\*Now:\*\*/.test(sec)) return;
+      var prod = { title: title, id: slug(title), desc: '', now: '', next: '', waiting: [], done: [], ahead: '' };
+      var mode = 'desc';
+      lines.forEach(function (raw) {
+        var line = raw.trim(), mm;
+        if (!line || line === '---') return;
+        if ((mm = line.match(/^\*\*Now:\*\*\s*(.*)/))) { prod.now = mm[1]; mode = ''; }
+        else if ((mm = line.match(/^\*\*Next:\*\*\s*(.*)/))) { prod.next = mm[1]; mode = ''; }
+        else if (/^\*\*Waiting on Jon\*\*/.test(line)) mode = 'wait';
+        else if (/^\*\*Done\*\*/.test(line)) mode = 'done';
+        else if ((mm = line.match(/^\*\*Steps still ahead:\*\*\s*(.*)/))) { prod.ahead = mm[1]; mode = ''; }
+        else if (mode === 'wait' && (mm = line.match(/^- \[( |x)\]\s*(.+)/i))) {
+          var body = mm[2], since = '', phone = false;
+          var pm = body.match(/\s*\(Phone\)\s*$/i);
+          if (pm) { phone = true; body = body.slice(0, pm.index); }
+          var sm = body.match(/\s*\(((?:Since|Asked) [^)]+)\)\s*$/);
+          if (sm) { since = sm[1]; body = body.slice(0, sm.index); }
+          var tm = body.match(/^\*\*(.+?)\*\*\s*(.*)$/);
+          var t = tm ? tm[1].replace(/[.:]$/, '') : body;
+          prod.waiting.push({ id: slug(prod.id.slice(0, 24) + '-' + t), title: t, rest: tm ? tm[2] : '', since: since, phone: phone, filed: mm[1].toLowerCase() === 'x' });
+        }
+        else if (mode === 'done' && (mm = line.match(/^- (.+)/))) prod.done.push(mm[1]);
+        else if (mode === 'desc') prod.desc += (prod.desc ? ' ' : '') + line;
+      });
+      out.products.push(prod);
+    });
+    return out;
+  }
+
+  function byId(id) { return board.products.filter(function (x) { return x.id === id; })[0]; }
+  function isDone(item) { return item.filed || !!(ticks[item.id] && ticks[item.id].done); }
+  function left(prod) { return prod.waiting.filter(function (i) { return !isDone(i); }).length; }
+  function working(prod) { return prod.now && !/^nothing in progress/i.test(prod.now); }
+  function icon(prod) {
+    var t = prod.title.toLowerCase();
+    return t.indexOf('outrangutan') >= 0 ? 'outrangutan.png' : t.indexOf('flowmingo') >= 0 ? 'flowmingo.png' : t.indexOf('vixel') >= 0 ? 'vixel.png' : 'cueola.png';
+  }
+  function rankWord(n) { return ['1st', '2nd', '3rd'][n] || ''; }
+  function firstSentence(s) { var m = s.match(/^(.+?[.!?])(\s|$)/); return m ? m[1] : s; }
+  function findItem(id) {
+    for (var a = 0; a < board.products.length; a++) for (var b = 0; b < board.products[a].waiting.length; b++)
+      if (board.products[a].waiting[b].id === id) return { item: board.products[a].waiting[b], prod: board.products[a] };
+    return null;
+  }
+  /* the cue line: products Jon put first, then board order; "Later" items go to the back */
+  function cueLine() {
+    var order = [];
+    picks.forEach(function (id) { var p = byId(id); if (p && order.indexOf(p) < 0) order.push(p); });
+    board.products.forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); });
+    var list = [];
+    order.forEach(function (p) { p.waiting.forEach(function (it) { if (!isDone(it)) list.push({ item: it, prod: p }); }); });
+    if (phoneOnly) list = list.filter(function (x) { return x.item.phone; });
+    var back = [];
+    later.forEach(function (id) { list.forEach(function (x) { if (x.item.id === id) back.push(x); }); });
+    return list.filter(function (x) { return later.indexOf(x.item.id) < 0; }).concat(back);
+  }
+  function dayOf(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+  function clearedToday() {
+    var t = dayOf(new Date()), n = 0;
+    Object.keys(ticks).forEach(function (k) {
+      var x = ticks[k];
+      if (x.done && x.at && findItem(k) && dayOf(new Date(x.at)) === t) n++;
+    });
+    return n;
+  }
+
+  /* ---------- draw ---------- */
+  ['pointerdown', 'pointerup', 'pointercancel'].forEach(function (type) {
+    document.addEventListener(type, function () { pointerDown = type === 'pointerdown'; lastPointer = Date.now(); }, true);
+  });
+  function renderLater() {
+    if (retryTimer) return;
+    retryTimer = setTimeout(function () { retryTimer = 0; render(); }, 200);
+  }
+  function render(force) {
+    if (!board) return;
+    if (!force) {
+      /* a redraw that Jon did not ask for must never land under a finger or wipe a box he is typing in */
+      var active = document.activeElement, since = Date.now() - lastPointer;
+      if (mic.on || (active && active.id && (active.id.indexOf('note-') === 0 || active.id.indexOf('add-') === 0))) { renderWaiting = true; return; }
+      if ((pointerDown && since < 5000) || since < 350) { renderLater(); return; }
+    }
+    renderWaiting = false;
+
+    var total = 0, cleared = 0;
+    board.products.forEach(function (p) { total += p.waiting.length; cleared += p.waiting.length - left(p); });
+    var remain = total - cleared, td = clearedToday();
+    $('updated').textContent = 'Where every product stands. Updated ' + (board.updated || 'recently') + '.';
+    var c = $('count');
+    c.className = 'count' + (remain === 0 ? ' clear' : '');
+    c.innerHTML = '<b>' + remain + '</b><span>' + (remain === 0 ? 'all clear' : td ? td + ' cleared today' : cleared + ' of ' + total + ' cleared') + '</span>';
+    var seg = '';
+    for (var i = 0; i < total; i++) seg += '<i class="' + (i < cleared ? 'on' : '') + '"></i>';
+    $('meter').innerHTML = seg;
+    var sb = $('sound'); sb.textContent = soundOn ? 'Sound on' : 'Sound off'; sb.setAttribute('aria-pressed', String(soundOn));
+
+    $('cue').innerHTML = cueHTML(remain);
+
+    $('multiview').innerHTML = board.products.map(function (p) {
+      var n = left(p), r = picks.indexOf(p.id);
+      return '<button type="button" class="tile' + (working(p) ? ' onair' : '') + '" data-act="pick" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === selected) + '">' +
+        '<span class="tile-head"><img src="' + icon(p) + '" alt=""><span class="tile-name">' + esc(p.title) + '</span></span>' +
+        '<span class="lamp-row"><span class="lamp"></span><span>' + md(working(p) ? cap(firstSentence(p.now)) : 'Nothing in progress.') + '</span></span>' +
+        '<span class="tile-foot">' +
+          (n ? '<span class="chip wait">' + n + ' waiting</span>' : '<span class="chip clear">Clear</span>') +
+          (r >= 0 ? '<span class="chip rank">Goes ' + rankWord(r) + '</span>' : '') +
+        '</span><span class="bars" data-bars="' + esc(p.id) + '"></span></button>';
+    }).join('');
+
+    var p = byId(selected) || board.products[0];
+    if (p) {
+      var r = picks.indexOf(p.id), n = left(p);
+      $('detail').innerHTML = '<div class="detail">' +
+        '<div class="detail-head"><img src="' + icon(p) + '" alt=""><div class="who"><h2>' + esc(p.title) + '</h2><p>' + md(p.desc) + '</p></div>' +
+          '<button type="button" class="btn' + (r >= 0 ? ' is-on' : '') + '" data-act="first" data-id="' + esc(p.id) + '" aria-pressed="' + (r >= 0) + '">' +
+          (r >= 0 ? 'Goes ' + rankWord(r) + '. Tap to take it off' : 'Work on this first') + '</button></div>' +
+        '<div class="two">' +
+          '<div class="slot now' + (working(p) ? ' live' : '') + '"><h3 class="eyebrow">Now</h3><p>' + md(cap(p.now) || 'Nothing in progress.') + '</p></div>' +
+          '<div class="slot next"><h3 class="eyebrow">Next</h3><p>' + md(cap(p.next) || 'Nothing on standby.') + '</p></div>' +
+        '</div>' +
+        '<div class="block"><h3 class="eyebrow">Waiting on you' + (n ? ' <span class="n">(' + n + ')</span>' : '') + '</h3>' +
+          (p.waiting.length ? '<ul class="items">' + p.waiting.map(itemHTML).join('') + '</ul>' : '<p class="ahead">Nothing is waiting on you here.</p>') + '</div>' +
+        addsHTML(p) +
+        (p.done.length ? '<div class="block"><h3 class="eyebrow">Done</h3><ul class="plain">' + p.done.map(function (d) { return '<li>' + md(d) + '</li>'; }).join('') + '</ul></div>' : '') +
+        (p.ahead ? '<div class="block"><h3 class="eyebrow">Steps still ahead</h3><p class="ahead">' + md(p.ahead) + '</p></div>' : '') +
+        '<div class="bars" data-bars="' + esc(p.id) + '"></div></div>';
+    }
+
+    $('push').innerHTML = board.push ? '<div class="strip push"><h3 class="eyebrow">Say push?</h3><p>' + md(board.push) + '</p></div>' : '';
+    $('parked').innerHTML = board.parked.length ? '<div class="strip"><h3 class="eyebrow">Parked</h3><p>' + board.parked.map(md).join(' ') + '</p></div>' : '';
+    paintMic();
+  }
+
+  function resultChips(id) {
+    var cur = (ticks[id] && ticks[id].result) || '';
+    return '<div class="row" role="group" aria-label="How did it go?">' + RESULTS.map(function (r) {
+      return '<button type="button" class="btn' + (cur === r[0] ? ' is-on' : '') + '" data-act="result" data-id="' + esc(id) + '" data-val="' + r[0] + '" aria-pressed="' + (cur === r[0]) + '">' + r[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function noteHTML(id, fieldId) {
+    var t = ticks[id] || {};
+    return '<div class="note"><label for="' + fieldId + '">Anything to add? Claude reads this. (optional)</label><div class="row">' +
+      '<textarea id="' + fieldId + '" data-note="' + esc(id) + '" maxlength="600" rows="1">' + esc(t.note || '') + '</textarea>' +
+      '<button type="button" class="btn mic" data-act="mic" data-for="' + fieldId + '">' + MIC_SVG + 'Speak</button></div></div>';
+  }
+
+  function cueHTML(remain) {
+    var f = justDone ? findItem(justDone) : null;
+    if (f && isDone(f.item)) {
+      return '<div class="cue cleared" id="cuecard"><div class="cue-top"><h2 class="eyebrow">Your next cue</h2><span class="chip clear">Cleared</span></div>' +
+        '<div class="cue-main"><img src="' + icon(f.prod) + '" alt=""><div class="cue-text"><div class="cue-prod">' + esc(f.prod.title) + '</div>' +
+        '<div class="cue-title">' + esc(f.item.title) + '</div></div></div>' +
+        '<p class="ask">How did it go? Tap one to move on.</p>' + resultChips(f.item.id) + noteHTML(f.item.id, 'note-h-' + f.item.id) +
+        '<div class="row"><button type="button" class="btn" data-act="nextcue">' + (remain ? 'Skip to the next cue' : 'Finish') + '</button>' +
+        '<button type="button" class="btn" data-act="undo" data-id="' + esc(f.item.id) + '">Undo, it is not done</button></div>' +
+        '<div class="bars" data-bars="' + esc(f.prod.id) + '"></div></div>';
+    }
+    justDone = null;
+    var line = cueLine();
+    var filter = '<div class="row seg" role="group" aria-label="Which cues to show">' +
+      '<button type="button" class="btn small' + (phoneOnly ? '' : ' is-on') + '" data-act="phone" data-val="0" aria-pressed="' + !phoneOnly + '">Everything</button>' +
+      '<button type="button" class="btn small' + (phoneOnly ? ' is-on' : '') + '" data-act="phone" data-val="1" aria-pressed="' + phoneOnly + '">From my phone</button></div>';
+    if (!line.length && remain) {
+      return '<div class="cue" id="cuecard"><div class="cue-top"><h2 class="eyebrow">Your next cue</h2><span class="chip clear">Phone list clear</span></div>' + filter +
+        '<div class="cue-title">Nothing left to do from your phone.</div><p class="cue-rest">The other ' + remain + ' need the Mac or real gear. Tap Everything to see them.</p></div>';
+    }
+    if (!line.length) {
+      return '<div class="cue cleared" id="cuecard"><div class="cue-top"><h2 class="eyebrow">Your next cue</h2><span class="chip clear">All clear</span></div>' +
+        '<div class="cue-title">Nothing is waiting on you.</div><p class="cue-rest">Every item is ticked off. Claude will pick them up and update the board.</p></div>';
+    }
+    var x = line[0];
+    return '<div class="cue" id="cuecard"><div class="cue-top"><h2 class="eyebrow">Your next cue</h2><span class="chip wait">Standby, ' + line.length + ' in line</span></div>' + filter +
+      '<div class="cue-main"><img src="' + icon(x.prod) + '" alt=""><div class="cue-text"><div class="cue-prod">' + esc(x.prod.title) + '</div>' +
+      '<div class="cue-title">' + esc(x.item.title) + '</div>' +
+      (x.item.rest ? '<p class="cue-rest">' + md(x.item.rest) + '</p>' : '') + '</div></div>' +
+      '<div class="cue-actions"><button type="button" class="btn big go" data-act="cuedone" data-id="' + esc(x.item.id) + '">Done</button>' +
+      (line.length > 1 ? '<button type="button" class="btn big" data-act="cuelater" data-id="' + esc(x.item.id) + '">Later</button>' : '') + '</div>' +
+      '<div class="bars" data-bars="' + esc(x.prod.id) + '"></div></div>';
+  }
+
+  function itemHTML(it) {
+    var done = isDone(it);
+    return '<li class="item' + (done ? ' done' : '') + '">' +
+      '<button type="button" class="check" role="checkbox" aria-checked="' + done + '" data-act="tick" data-id="' + esc(it.id) + '"' + (it.filed ? ' disabled' : '') +
+        ' aria-label="' + esc((done ? 'Not done yet: ' : 'Done: ') + it.title) + '">' + CHECK_SVG + '</button>' +
+      '<div class="item-body"><div class="item-title">' + esc(it.title) + '</div>' +
+        (it.rest ? '<div class="item-rest">' + md(it.rest) + '</div>' : '') +
+        ((it.since || it.phone) && !done ? '<div class="meta row">' + (it.phone ? '<span class="chip phone">Phone</span>' : '') +
+          (it.since ? '<span class="chip since">' + esc(it.since) + '</span>' : '') + '</div>' : '') + '</div>' +
+      (done && !it.filed ? '<div class="after">' + resultChips(it.id) + noteHTML(it.id, 'note-' + it.id) + '</div>' : '') +
+      '</li>';
+  }
+
+  function addsHTML(p) {
+    var mine = Object.keys(adds).filter(function (k) { return adds[k].product === p.id; })
+      .sort(function (a, b) { return adds[a].at < adds[b].at ? -1 : 1; });
+    return '<div class="block"><h3 class="eyebrow">Add something</h3>' +
+      '<form class="addform" data-add="' + esc(p.id) + '">' +
+        '<label class="sr" for="add-' + esc(p.id) + '">Something to add for ' + esc(p.title) + '</label>' +
+        '<input type="text" id="add-' + esc(p.id) + '" data-draft="' + esc(p.id) + '" maxlength="300" autocomplete="off" placeholder="An idea, a problem, or something to do" value="' + esc(drafts[p.id] || '') + '">' +
+        '<button type="button" class="btn mic" data-act="mic" data-for="add-' + esc(p.id) + '">' + MIC_SVG + 'Speak</button>' +
+        '<button type="submit" class="btn">Add</button></form>' +
+      (mine.length ? '<ul class="items">' + mine.map(function (k) {
+        return '<li class="item"><span class="plus" aria-hidden="true">+</span><div class="item-body">' +
+          '<div class="item-title">' + esc(adds[k].text) + '</div>' +
+          '<div class="item-rest">You added this. Claude will put it on the board.</div>' +
+          '<div class="meta"><button type="button" class="btn small" data-act="unadd" data-id="' + esc(k) + '">Remove</button></div></div></li>';
+      }).join('') + '</ul>' : '') + '</div>';
+  }
+
+  /* ---------- sound: a blip for a tick, tone with the bars ---------- */
+  function tone(freq, dur, when, vol) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + (when || 0), v = vol || 0.07;
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012);
+      g.gain.setValueAtTime(v, t + dur - 0.04); g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function celebrate(prodId) {
+    document.querySelectorAll('[data-bars="' + prodId + '"]').forEach(function (el) {
+      el.classList.remove('run'); void el.offsetWidth; el.classList.add('run');
+    });
+    tone(1000, 0.9, 0.2, 0.05);
+  }
+
+  /* ---------- saving ---------- */
+  function setStatus(s) { $('status').textContent = s; }
+  function touch(path) { localVer[path] = (localVer[path] || 0) + 1; }
+  /* keep what was changed here until the saved copy has caught up with it */
+  function merge(prefix, local, server) {
+    var next = {};
+    Object.keys(server).forEach(function (id) { if (!localVer[prefix + id]) next[id] = server[id]; });
+    Object.keys(local).forEach(function (id) { if (localVer[prefix + id]) next[id] = local[id]; });
+    return next;
+  }
+  function write(path, data) {
+    if (!db) return;
+    var v = localVer[path];
+    var run = function () { return data === null ? db.doc(path).delete() : db.doc(path).set(data); };
+    var settle = function () { if (localVer[path] === v) delete localVer[path]; };
+    chains[path] = (chains[path] || Promise.resolve()).then(run).then(
+      function () { settle(); setStatus(SAVED); },
+      function () { settle(); setStatus('That did not save. Use the copy button at the bottom and paste the update to Claude.'); });
+  }
+  function saveTick(id) {
+    lsSet('board-ticks-v1', ticks);
+    var f = findItem(id), t = ticks[id];
+    if (!f || !t) return;
+    if (!db) { dirty[id] = true; return; }
+    write('ticks/' + id, { done: !!t.done, result: t.result || '', note: t.note || '', at: t.at || '', title: f.item.title, product: f.prod.title });
+  }
+  function saveAdd(id) {
+    lsSet('board-adds-v1', adds);
+    var a = adds[id];
+    if (!a) return;
+    if (!db) { addsDirty[id] = true; return; }
+    write('adds/' + id, { text: a.text, product: a.product, title: a.title, at: a.at });
+  }
+  function removeAdd(id) {
+    touch('adds/' + id);
+    delete adds[id]; delete addsDirty[id];
+    lsSet('board-adds-v1', adds);
+    write('adds/' + id, null);
+  }
+  function savePicks() {
+    lsSet('board-picks-v1', picks);
+    if (!db) { picksDirty = true; return; }
+    write('picks/order', { ids: picks.slice(), at: new Date().toISOString() });
+  }
+
+  function connect() {
+    if (!window.claude || typeof window.claude.use !== 'function') { setStatus('This copy does not save for Claude. Open the board from its link.'); return; }
+    setStatus('Connecting to your saved ticks.');
+    var slow = setTimeout(function () { setStatus('Your saved ticks cannot be reached yet. What you see may be out of date.'); }, 10000);
+    var offline = function () { clearTimeout(slow); db = null; setStatus('Your ticks are staying on this device only. Use the copy button at the bottom to send them to Claude.'); };
+    window.claude.use('db').then(function (store) {
+      if (!store) { offline(); return; }
+      db = store;
+      db.collection('ticks').onSnapshot(function (snap) {
+        var server = {};
+        snap.docs.forEach(function (d) {
+          var v = d.data() || {};
+          server[d.id] = { done: !!v.done, result: str(v.result), note: str(v.note), at: str(v.at) };
+        });
+        ticks = merge('ticks/', ticks, server);
+        var flush = Object.keys(dirty); dirty = {};
+        flush.forEach(saveTick);
+        lsSet('board-ticks-v1', ticks);
+        if (!snap.metadata.fromCache) { clearTimeout(slow); if (!Object.keys(localVer).length) setStatus('Connected. What you tick, say and add is saved for Claude to read.'); }
+        render();
+      }, offline);
+      db.collection('adds').onSnapshot(function (snap) {
+        var server = {};
+        snap.docs.forEach(function (d) {
+          var v = d.data() || {};
+          if (typeof v.text === 'string') server[d.id] = { text: v.text, product: str(v.product), title: str(v.title), at: str(v.at) };
+        });
+        adds = merge('adds/', adds, server);
+        var flush = Object.keys(addsDirty); addsDirty = {};
+        flush.forEach(saveAdd);
+        lsSet('board-adds-v1', adds);
+        render();
+      }, function () {});
+      db.doc('picks/order').onSnapshot(function (snap) {
+        if (picksDirty) { picksDirty = false; savePicks(); return; }
+        if (localVer['picks/order']) return;
+        var v = snap.exists ? snap.data() : null;
+        if (v && Array.isArray(v.ids)) picks = v.ids.filter(function (x) { return typeof x === 'string'; }).slice(0, 3);
+        else if (!snap.exists && !snap.metadata.fromCache) picks = [];
+        lsSet('board-picks-v1', picks);
+        render();
+      }, function () {});
+    }, offline);
+
+    /* speaking in place of typing, where the app offers it */
+    window.claude.use('dictation').then(function (d) {
+      if (!d) return;
+      mic.d = d;
+      var join = function (a, b) { a = a || ''; b = (b || '').trim(); return !b ? a : a && !/\s$/.test(a) ? a + ' ' + b : a + b; };
+      var put = function (val, settle) {
+        var el = $(mic.forId); if (!el) return;
+        el.value = val;
+        if (settle) el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      d.onPartial(function (e) { put(join(mic.base, e && e.text), false); });
+      d.onFinal(function (e) { mic.base = join(mic.base, e && e.text); put(mic.base, true); });
+      d.onState(function (e) {
+        var was = mic.on;
+        mic.on = !!e && e.state === 'listening';
+        paintMic();
+        if (mic.on) setStatus('Listening. Tap Speak again to stop.');
+        else if (was) { put(mic.base, true); setStatus('Stopped listening.'); if (renderWaiting) renderLater(); }
+      });
+      document.body.classList.add('has-mic');
+    }, function () {});
+  }
+  function paintMic() {
+    document.querySelectorAll('.mic').forEach(function (b) { b.classList.toggle('listening', mic.on && b.getAttribute('data-for') === mic.forId); });
+  }
+  function micPress(btn) {
+    if (!mic.d) return;
+    if (mic.on) { mic.d.stop().catch(function () {}); return; }
+    var el = $(btn.getAttribute('data-for')); if (!el) return;
+    mic.forId = el.id; mic.base = el.value;
+    mic.d.start().catch(function (err) {
+      if (err && err.code === 'not_granted') { mic.d = null; document.body.classList.remove('has-mic'); }
+      setStatus('The microphone did not start. You can type instead.');
+    });
+  }
+
+  /* ---------- clicks and typing ---------- */
+  function setDone(id, done) {
+    var f = findItem(id); if (!f || f.item.filed) return null;
+    var old = ticks[id] || {};
+    touch('ticks/' + id);
+    ticks[id] = { done: done, result: done ? (old.result || '') : '', note: old.note || '', at: new Date().toISOString() };
+    saveTick(id);
+    if (done) { tone(660, 0.09, 0, 0.07); tone(990, 0.14, 0.09, 0.07); } else tone(330, 0.12, 0, 0.05);
+    return f;
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || !board) return;
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id'), f;
+    if (act === 'pick') {
+      selected = id; lsSet('board-selected-v1', id); render(true);
+      var tile = document.querySelector('.tile[data-id="' + id + '"]'), d = $('detail');
+      if (tile) tile.focus({ preventScroll: true });
+      if (d.getBoundingClientRect().top > window.innerHeight * 0.75) d.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }
+    else if (act === 'tick') {
+      var was = !!(ticks[id] && ticks[id].done);
+      f = setDone(id, !was); if (!f) return;
+      if (was && justDone === id) justDone = null;
+      render(true);
+      var btn = document.querySelector('.check[data-id="' + id + '"]');
+      if (btn) { btn.classList.add('pop'); btn.focus({ preventScroll: true }); }
+      if (!was && left(f.prod) === 0) celebrate(f.prod.id);
+    }
+    else if (act === 'cuedone') {
+      f = setDone(id, true); if (!f) return;
+      justDone = id; selected = f.prod.id; lsSet('board-selected-v1', selected);
+      render(true);
+      var card = $('cuecard'); if (card) card.classList.add('flash');
+      if (left(f.prod) === 0) celebrate(f.prod.id);
+    }
+    else if (act === 'cuelater') {
+      later = later.filter(function (x) { return x !== id; }); later.push(id);
+      tone(440, 0.07, 0, 0.04); render(true);
+    }
+    else if (act === 'result') {
+      if (!ticks[id]) return;
+      var val = el.getAttribute('data-val'), inCue = !!el.closest('.cue');
+      touch('ticks/' + id);
+      ticks[id] = { done: ticks[id].done, result: ticks[id].result === val && !inCue ? '' : val, note: ticks[id].note, at: ticks[id].at };
+      clearTimeout(noteTimers[id]); noteTimers[id] = 0; saveTick(id);
+      if (inCue) { justDone = null; tone(880, 0.07, 0, 0.05); }
+      render(true);
+    }
+    else if (act === 'nextcue') { justDone = null; render(true); }
+    else if (act === 'undo') { setDone(id, false); justDone = null; render(true); }
+    else if (act === 'first') {
+      var at = picks.indexOf(id);
+      touch('picks/order');
+      if (at >= 0) picks.splice(at, 1); else { picks.push(id); if (picks.length > 3) picks.shift(); }
+      savePicks(); tone(550, 0.07, 0, 0.05); render(true);
+    }
+    else if (act === 'unadd') { removeAdd(id); render(true); }
+    else if (act === 'phone') { phoneOnly = el.getAttribute('data-val') === '1'; lsSet('board-phone-v1', phoneOnly); tone(550, 0.06, 0, 0.04); render(true); }
+    else if (act === 'mic') micPress(el);
+    else if (act === 'sound') { soundOn = !soundOn; lsSet('board-sound-v1', soundOn); render(true); tone(660, 0.08, 0, 0.06); }
+    else if (act === 'copy') copyUpdate();
+  });
+  document.addEventListener('submit', function (e) {
+    var pid = e.target.getAttribute && e.target.getAttribute('data-add');
+    if (!pid) return;
+    e.preventDefault();
+    var text = (drafts[pid] || '').trim();
+    if (!text || !board) return;
+    var p = byId(pid);
+    var id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    touch('adds/' + id);
+    adds[id] = { text: text.slice(0, 300), product: pid, title: p ? p.title : '', at: new Date().toISOString() };
+    drafts[pid] = '';
+    saveAdd(id); tone(660, 0.08, 0, 0.06); render(true);
+  });
+  document.addEventListener('input', function (e) {
+    var pid = e.target.getAttribute && e.target.getAttribute('data-draft');
+    if (pid) { drafts[pid] = e.target.value; return; }
+    var id = e.target.getAttribute && e.target.getAttribute('data-note');
+    if (!id || !ticks[id]) return;
+    touch('ticks/' + id);
+    ticks[id] = { done: ticks[id].done, result: ticks[id].result, note: e.target.value, at: ticks[id].at };
+    clearTimeout(noteTimers[id]);
+    noteTimers[id] = setTimeout(function () { noteTimers[id] = 0; saveTick(id); }, 900);
+  });
+  document.addEventListener('focusout', function (e) {
+    if (!e.target.getAttribute) return;
+    var id = e.target.getAttribute('data-note');
+    if (id && noteTimers[id]) { clearTimeout(noteTimers[id]); noteTimers[id] = 0; saveTick(id); }
+    if ((id || e.target.getAttribute('data-draft')) && renderWaiting) renderLater();
+  });
+
+  function copyUpdate() {
+    var lines = ['Board update from Jon.'], any = false;
+    board.products.forEach(function (p) {
+      p.waiting.forEach(function (it) {
+        var t = ticks[it.id];
+        if (t && t.done && !it.filed) {
+          any = true;
+          lines.push('Done, ' + p.title + ': ' + it.title + (t.result ? '. ' + RESULT_WORDS[t.result] : '') + (t.note ? '. Note: ' + t.note : ''));
+        }
+      });
+    });
+    if (!any) lines.push('Nothing ticked off yet.');
+    Object.keys(adds).forEach(function (k) { lines.push('Add to ' + (adds[k].title || 'the board') + ': ' + adds[k].text); });
+    var names = picks.map(function (id) { var p = byId(id); return p ? p.title : ''; }).filter(Boolean);
+    if (names.length) lines.push('Work on these first, in this order: ' + names.join(', ') + '.');
+    var text = lines.join('\n');
+    var show = function () { $('copyout').innerHTML = '<textarea class="copybox" id="copybox" readonly></textarea>'; $('copybox').value = text; $('copybox').select(); setStatus('Copy the text at the bottom and paste it to Claude.'); };
+    try { navigator.clipboard.writeText(text).then(function () { setStatus('Copied. Paste it to Claude.'); }, show); } catch (err) { show(); }
+  }
+
+  /* ---------- the clock: time of day as 29.97 drop-frame ---------- */
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var d = new Date();
+    var secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+    var f = Math.floor(secs * 30000 / 1001);
+    var tenMin = Math.floor(f / 17982), rem = f % 17982;
+    f += 18 * tenMin + (rem > 1 ? 2 * Math.floor((rem - 2) / 1798) : 0);
+    $('clock').textContent = two(Math.floor(f / 108000) % 24) + ':' + two(Math.floor(f / 1800) % 60) + ':' + two(Math.floor(f / 30) % 60) + ';' + two(f % 30);
+  }
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  tick(); setInterval(tick, calm ? 1000 : 33);
+
+  /* ---------- start ---------- */
+  ticks = lsGet('board-ticks-v1', {}) || {};
+  picks = (lsGet('board-picks-v1', []) || []).slice(0, 3);
+  adds = lsGet('board-adds-v1', {}) || {};
+  selected = lsGet('board-selected-v1', null);
+  soundOn = lsGet('board-sound-v1', true) !== false;
+  phoneOnly = lsGet('board-phone-v1', null);
+  if (phoneOnly === null) phoneOnly = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function load(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('no board'); return r.text(); }); }
+  load('board.md').catch(function () { return load('../BOARD.md'); }).then(function (text) {
+    board = parseBoard(text);
+    if (!board.products.length) throw new Error('empty');
+    if (!byId(selected)) selected = (board.products.filter(left)[0] || board.products[0]).id;
+    render(true); connect();
+  }).catch(function () {
+    $('cue').innerHTML = '<div class="strip"><h3 class="eyebrow">The board did not load</h3><p>The board file could not be read. Ask Claude to publish the board again.</p></div>';
+    setStatus('The board file could not be read.');
+  });
+})();
+</script>
+</body>
+</html>

@@ -72,7 +72,10 @@ Take a screenshot of anything you changed on screen and look at it before you sa
 - Read it at the start of a session. Update it at the end of every session that changed where a product stands, and change the date at the top.
 - One step in progress per product. Finish it before starting the next.
 - A step is done when it is built, the checks pass, Jon tried it on real gear, and it is pushed. If one is missing, it stays on the board.
-- Anything only Jon can do (try it on hardware, a decision, a deploy, saying push) goes under Waiting on Jon, in plain words, with the date it started waiting.
+- Anything only Jon can do (try it on hardware, a decision, a deploy, saying push) goes under Waiting on Jon, in plain words, with the date it started waiting. End the line with `(Phone)` when he can do it from his phone: a decision or a go-ahead that needs no gear.
+- Jon runs the board from his phone on a private page (the link and how to publish it are in the Claude memory, reference_board_page). The page is `docs/board/index.html`. It reads `docs/BOARD.md` as it is, so keep the board's shape: `## Product`, `**Now:**`, `**Next:**`, `**Waiting on Jon**` with `- [ ] **Title.** the rest (Since date) (Phone)`, `**Done**`, `**Steps still ahead:**`.
+- At the start of a session, read what Jon ticked, said and added on that page and put it into `docs/BOARD.md`. After any change to the board, publish the page again.
+- A tick on the page is news, not an order. Before a push or a deploy, ask Jon in the chat.
 
 ## Where things are written down
 
