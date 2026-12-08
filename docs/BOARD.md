@@ -26,13 +26,13 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Small iPad fit built, not pushed | Name the release in the changelog | 6 things |
-| Cueola app (Mac, iPad, iPhone) | Step 1 built, not pushed | Step 2: build the rundown | 3 things |
-| Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 5 things |
+| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 6 things |
+| Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 2 things |
+| Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 4 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Say push?** Ten commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, this board with its phone page, and the small iPad fit for the website.
+**Pushed Dec 8.** Everything on this Mac is on the live site. Nothing is waiting for a push.
 
 ---
 
@@ -40,13 +40,13 @@ If one is missing, the step stays on the board.
 
 The website students use today: the rundown, Live, Planda Bear, the web prompter, web Outrangutan and KeyWi Bird.
 
-**Now:** the rundown fits a small iPad (built Dec 8, not pushed). On an iPad mini on its side all six departments show at once, Go Live stays on screen, and a clip's length reads on one line.
+**Now:** the rundown fits a small iPad (built and pushed Dec 8). On an iPad mini on its side all six departments show at once, Go Live stays on screen, and a clip's length reads on one line.
 
 **Next:** the changelog still calls the November work "Next release (not pushed yet)". It is pushed and live. It needs a release name and number.
 
 **Waiting on Jon**
 
-- [ ] **Try the rundown on the iPad mini.** Hold it on its side. All six departments should show with no sideways scroll, and Go Live should be on screen. It only shows on the mini after a push. (Since Dec 8)
+- [ ] **Try the rundown on the iPad mini.** Hold it on its side. All six departments should show with no sideways scroll, and Go Live should be on screen. It is on the live site now. (Since Dec 8)
 - [ ] **Run the new prompter across two real devices.** It was only tried in several tabs of one browser. Try an operator on one computer and the talent screen on another, with a real Stream Deck. (Since Nov 23)
 - [ ] **Two rule updates in the cloud.** One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.
 - [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
@@ -66,7 +66,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
-**Now:** step 1 is built (sign in, your shows, the live rundown table, read only). It is not pushed and not yet tried on a real device.
+**Now:** step 1 is built (sign in, your shows, the live rundown table, read only). It is pushed (Dec 8) and not yet tried on a real device.
 
 **Next:** step 2, build the rundown (add, move, cut and edit rows, and the cue editor).
 
@@ -74,7 +74,6 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 - [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone.
 - [ ] **Try step 1** on the Mac, then on an iPad and an iPhone once the team is in.
-- [ ] **Say push** for step 1. (Phone)
 
 **Done**
 
@@ -95,7 +94,6 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 **Waiting on Jon**
 
 - [ ] **Add your paid Apple team in Xcode.** Same as the Cueola app. Needed before anything can be sent to Apple.
-- [ ] **Say push** for steps 1 and 2. (Phone)
 - [ ] **Drag a cue to reorder it with the real mouse.** The fix is in, but only a real drag proves it. Try it idle and with a clip playing. (Since Nov 17)
 - [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28) (Phone) (Pick: Picture off air | Side by side)
 - [ ] **Try on the real rig:** sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen. (Since Sep 30)
