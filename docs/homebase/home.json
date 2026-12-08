@@ -1,0 +1,252 @@
+{
+ "updated": "December 8, 2026",
+ "latestBuilt": "The rundown fits a small iPad. (Cueola website)",
+ "waitingCount": 17,
+ "blockers": [
+  {
+   "title": "Add your paid Apple team in Xcode",
+   "apps": [
+    "Outrangutan for Mac",
+    "Flowmingo app",
+    "Cueola app"
+   ]
+  }
+ ],
+ "apps": [
+  {
+   "name": "Outrangutan for Mac",
+   "short": "Outrangutan for Mac",
+   "standing": "Runs real shows today. On the road to the Mac App Store.",
+   "nextBigStep": "Finish step 3: the app remembers your clips. Then the App Store page.",
+   "whoseMove": "Claude Code, then Jon",
+   "road": [
+    {
+     "n": 1,
+     "name": "Get the app ready for the App Store",
+     "detail": "The app is set up the way Apple asks.",
+     "status": "built"
+    },
+    {
+     "n": 2,
+     "name": "The safety rules",
+     "detail": "The app only reaches what it is allowed to.",
+     "status": "built"
+    },
+    {
+     "n": 3,
+     "name": "The app remembers your clips",
+     "detail": "It can reopen them after you quit and come back.",
+     "status": "now"
+    },
+    {
+     "n": 4,
+     "name": "The App Store page",
+     "detail": "The listing, the privacy page and the age rating.",
+     "status": "next"
+    },
+    {
+     "n": 5,
+     "name": "Send it to Apple",
+     "detail": "TestFlight, then Apple's review.",
+     "status": "later"
+    }
+   ],
+   "waiting": [
+    "Add your paid Apple team in Xcode",
+    "Drag a cue to reorder it with the real mouse",
+    "Pick how a sound cue behaves",
+    "Try on the real rig"
+   ]
+  },
+  {
+   "name": "Flowmingo app (iPad, Mac)",
+   "short": "Flowmingo app",
+   "standing": "Three steps are built. It has never been tried with a real show.",
+   "nextBigStep": "Try it with a real show. Then TestFlight on the class iPads.",
+   "whoseMove": "Jon",
+   "road": [
+    {
+     "n": 1,
+     "name": "The app on its own",
+     "detail": "Type or paste a script, roll it, and the talent screen goes to a plugged-in monitor by itself.",
+     "status": "built"
+    },
+    {
+     "n": 2,
+     "name": "Link to a show",
+     "detail": "The script comes from the rundown and the director's TAKE moves it.",
+     "status": "built"
+    },
+    {
+     "n": 3,
+     "name": "Script editor and Insert bar",
+     "detail": "A real editor, plus a bigger Message box.",
+     "status": "built"
+    },
+    {
+     "n": 4,
+     "name": "Put it on the class iPads",
+     "detail": "TestFlight builds on the class iPads.",
+     "status": "next"
+    }
+   ],
+   "waiting": [
+    "Try it with a real show",
+    "Try a real iPad with a real monitor",
+    "Add your paid Apple team in Xcode"
+   ]
+  },
+  {
+   "name": "Cueola app (Mac, iPad, iPhone)",
+   "short": "Cueola app",
+   "standing": "Step 1 is built. It has not been tried on a real device.",
+   "nextBigStep": "Try step 1 on a real device. Then step 2, build the rundown.",
+   "whoseMove": "Jon, then Claude Code",
+   "road": [
+    {
+     "n": 1,
+     "name": "Sign in and see your shows",
+     "detail": "Sign in, see your sessions, join by code, and watch a show's rundown table live.",
+     "status": "built"
+    },
+    {
+     "n": 2,
+     "name": "Build the rundown",
+     "detail": "Add, move, cut and edit rows, and the cue editor for each department.",
+     "status": "next"
+    },
+    {
+     "n": 3,
+     "name": "Live",
+     "detail": "The Live table with State and Time, the clocks, TAKE and Back, and the preflight.",
+     "status": "later"
+    },
+    {
+     "n": 4,
+     "name": "Planda Bear, part 1",
+     "detail": "The hub, your group and position, the Who worked on what log, Call Sheet, Production Schedule and Safety Plan.",
+     "status": "later"
+    },
+    {
+     "n": 5,
+     "name": "Planda Bear, part 2",
+     "detail": "Patch sheets, the Stage Plot, Position Assignments and Production Notes.",
+     "status": "later"
+    },
+    {
+     "n": 6,
+     "name": "Instructor tools",
+     "detail": "The Admin panel, grading and the PDF paperwork package.",
+     "status": "later"
+    },
+    {
+     "n": 7,
+     "name": "On the class devices",
+     "detail": "TestFlight builds for Mac, iPad and iPhone.",
+     "status": "later"
+    }
+   ],
+   "waiting": [
+    "Add your paid Apple team in Xcode",
+    "Try step 1"
+   ]
+  },
+  {
+   "name": "Vixel for Mac",
+   "short": "Vixel for Mac",
+   "standing": "Step 1 is built. It has not been on the real projector yet.",
+   "nextBigStep": "Step 2, shapes with more points. The plan for it is not written yet.",
+   "whoseMove": "Claude Code",
+   "road": [
+    {
+     "n": 1,
+     "name": "Light on the wall",
+     "detail": "One output, four-corner surfaces, test patterns and video playback.",
+     "status": "built"
+    },
+    {
+     "n": 2,
+     "name": "Shapes, shared corners, snapping",
+     "detail": "Shapes with more than four points, and snapping so seams line up.",
+     "status": "next"
+    },
+    {
+     "n": 3,
+     "name": "Groups with a shared canvas",
+     "detail": "One picture flows across several surfaces.",
+     "status": "later"
+    },
+    {
+     "n": 4,
+     "name": "Masks, mesh warp, save and recall",
+     "detail": "Plus global nudge and show lock.",
+     "status": "later"
+    },
+    {
+     "n": 5,
+     "name": "Generators and effects",
+     "detail": "Built-in looks, see-through video, tap tempo and looks that move with sound.",
+     "status": "later"
+    },
+    {
+     "n": 6,
+     "name": "Templates and virtual preview",
+     "detail": "Export templates, plus a preview without the projector.",
+     "status": "later"
+    },
+    {
+     "n": 7,
+     "name": "Scenes and show control",
+     "detail": "Scenes, the classroom lighting rig, Stream Deck, and the links to Cueola and Outrangutan.",
+     "status": "later"
+    },
+    {
+     "n": 8,
+     "name": "Many displays and LED walls",
+     "detail": "Edge blending, color correction, LED walls and pixel mapping.",
+     "status": "later"
+    },
+    {
+     "n": 9,
+     "name": "Live inputs and pro show tools",
+     "detail": "Camera and network video in, timecode and safety nets.",
+     "status": "later"
+    },
+    {
+     "n": 10,
+     "name": "iPad and iPhone apps",
+     "detail": "With camera auto-calibration and 3D object mapping.",
+     "status": "later"
+    },
+    {
+     "n": 11,
+     "name": "Web app",
+     "detail": "Vixel in the browser.",
+     "status": "later"
+    }
+   ],
+   "waiting": [
+    "Try it on the real projector",
+    "Drag a corner with the real mouse",
+    "Say OK to Vixel's new words",
+    "Pick the first real wall or project"
+   ]
+  },
+  {
+   "name": "Cueola website",
+   "short": "Cueola website",
+   "standing": "Live and used in class. Small fixes only.",
+   "nextBigStep": "None. Small fixes as they come up.",
+   "whoseMove": "Both",
+   "road": [],
+   "waiting": [
+    "Try the rundown on the iPad mini",
+    "Run the new prompter across two real devices",
+    "Two rule updates in the cloud",
+    "Say OK to the new prompter words",
+    "The prompter lessons describe the old controls",
+    "Design calls in the trim plan"
+   ]
+  }
+ ]
+}

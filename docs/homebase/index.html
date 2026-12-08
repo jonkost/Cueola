@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Base</title>
+<meta name="claude:search" content="Home Base is the home screen for a suite of TV production apps. It shows one card per app with its road as a step count and a progress bar, the next big step, and whose move it is. A banner on top shows any job that holds up more than one app. Each card can open its road and the list of things waiting. Dark, calm, built for a phone held in one hand. Also called a project home page or product overview.">
+<style>
+  /* Colors, corners and buttons come from cueola.live (the Glacier theme). No web fonts, no shadows. */
+  :root {
+    --bg:#0a0d18; --s1:#101427; --s3:#1d2440; --s4:#262e52;
+    --text:#e4ecf8; --text2:#94a8c8;
+    --empty:#4a5a8c;
+    --accent:#5b8df8; --accent-ink:#a9c3ff;
+    --green:#3dd590; --yellow:#f5c842;
+    --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
+    --display:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Arial,sans-serif;
+    --r-control:12px; --r-group:16px; --r-panel:22px;
+    --hair:color-mix(in srgb,var(--text) 12%,transparent);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  body { padding: calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 48px) calc(env(safe-area-inset-left) + 20px); }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1, h2, h3, p { margin: 0; }
+
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+  .top h1 { font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1.1; }
+  .top .sub { color: var(--text2); font-size: 15px; }
+
+  .label { display: block; font-size: 14px; font-weight: 600; color: var(--text2); }
+
+  /* The one job that holds up more than one app. */
+  .blocker { background: color-mix(in srgb,var(--yellow) 13%,var(--s1)); border-left: 6px solid var(--yellow); border-radius: var(--r-group); padding: 20px; margin-bottom: 14px; }
+  .blocker .label { color: var(--yellow); }
+  .blocker h2 { font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.25; margin: 6px 0 8px; }
+  .blocker p { font-size: 15px; }
+
+  .facts { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 36px; }
+  .fact { background: var(--s1); border-radius: var(--r-group); padding: 18px 20px; }
+  .fact .what { font-size: 17px; font-weight: 600; line-height: 1.35; margin-top: 4px; }
+
+  .section { font-family: var(--display); font-size: 22px; font-weight: 700; margin-bottom: 14px; }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .col { display: contents; }
+
+  .card { background: var(--s1); border-radius: var(--r-panel); padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
+  .head { display: flex; align-items: center; gap: 14px; }
+  /* A plain stand-in tile until Jon's art is ready. Full square, square corners. */
+  .tile { flex: none; width: 56px; height: 56px; background: var(--empty); color: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 22px; font-weight: 800; }
+  .head h3 { font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.2; }
+  .head p { color: var(--text2); font-size: 14.5px; margin-top: 3px; }
+
+  .roadline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .roadline .count { font-family: var(--display); font-size: 19px; font-weight: 700; }
+  .bar { display: flex; gap: 4px; }
+  .seg { flex: 1 1 0; height: 12px; border-radius: 6px; background: var(--empty); opacity: .55; }
+  .seg.done { background: var(--green); opacity: 1; }
+  .seg.built { background: var(--accent); opacity: 1; }
+  .seg.now { background: var(--yellow); opacity: 1; }
+  .live { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 19px; font-weight: 700; }
+  .live i { width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
+
+  .next p { font-size: 17px; font-weight: 600; line-height: 1.4; margin-top: 4px; }
+  .who { font-size: 17px; font-weight: 700; margin-top: 4px; }
+  .who.jon { color: var(--yellow); }
+  .who.claude { color: var(--accent-ink); }
+  .who.both { color: var(--green); }
+
+  /* A button always looks like a button: a filled shape with a clear edge, a label and an arrow. */
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+  .btns.solo { grid-template-columns: 1fr; }
+  .btn { -webkit-appearance: none; appearance: none; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--text2); border-radius: var(--r-control); background: var(--s4); color: var(--text); font: 600 16px var(--sans); display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .btn:hover, .btn:active { background: #323c6a; }
+  .btn:focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px; }
+  .btn svg { flex: none; transition: transform .15s; }
+  .btn[aria-expanded="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  .panel[hidden] { display: none; }
+  .panel h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text2); }
+  .panel ol, .panel ul { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: grid; grid-template-columns: 30px 1fr; gap: 4px 10px; padding: 14px 0; border-top: 1px solid var(--hair); }
+  .steps li:first-child { border-top: 0; padding-top: 4px; }
+  .steps .n { width: 28px; height: 28px; border-radius: 50%; background: var(--s3); color: var(--text2); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+  .steps li.done .n { background: var(--green); color: #06281a; }
+  .steps li.built .n { background: var(--accent); color: #0a0d18; }
+  .steps li.now .n { background: var(--yellow); color: #2b2204; }
+  .steps .nm { font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .steps li.later .nm { color: var(--text2); }
+  .steps .st { font-size: 13.5px; font-weight: 700; color: var(--text2); }
+  .steps li.done .st { color: var(--green); }
+  .steps li.built .st { color: var(--accent-ink); }
+  .steps li.now .st { color: var(--yellow); }
+  .steps .dt { grid-column: 2; color: var(--text2); font-size: 14.5px; }
+  .waits li { padding: 12px 0; border-top: 1px solid var(--hair); font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .waits li:first-child { border-top: 0; padding-top: 4px; }
+  .waits .none { color: var(--text2); font-weight: 400; }
+
+  .foot { margin-top: 36px; color: var(--text2); font-size: 14px; line-height: 1.6; }
+  .oops { background: var(--s1); border-radius: var(--r-group); padding: 20px; }
+
+  @media (min-width: 720px) {
+    body { padding-left: calc(env(safe-area-inset-left) + 32px); padding-right: calc(env(safe-area-inset-right) + 32px); padding-top: calc(env(safe-area-inset-top) + 44px); }
+    .top h1 { font-size: 44px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    /* Two columns that stack on their own, so opening one road leaves no holes. */
+    .cards { grid-template-columns: 1fr 1fr; align-items: start; }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  var ARROW = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var WORD = { done: 'Done', built: 'Built. Try it next', now: 'Now', next: 'Next', later: 'Later' };
+
+  function who(m) {
+    var first = /^jon/i.test(m) ? 'jon' : /^claude/i.test(m) ? 'claude' : 'both';
+    var say = { 'Jon': 'Your move', 'Claude Code': "Claude Code's move", 'Claude Code, then Jon': 'Claude Code, then you', 'Jon, then Claude Code': 'You, then Claude Code', 'Both': 'Both of us' }[m] || m;
+    return '<div class="who ' + first + '">' + esc(say) + '</div>';
+  }
+
+  function roadLine(a) {
+    if (!a.road.length) return '<div class="live"><i></i>Live</div>';
+    var total = a.road.length;
+    var now = a.road.filter(function (s) { return s.status === 'now'; })[0];
+    var made = a.road.filter(function (s) { return s.status === 'done' || s.status === 'built'; }).length;
+    var count = now ? 'Step ' + now.n + ' of ' + total : made + ' of ' + total + ' built';
+    var bar = a.road.map(function (s) { return '<span class="seg ' + s.status + '"></span>'; }).join('');
+    return '<div><div class="roadline"><span class="label">The road</span><span class="count">' + count + '</span></div>' +
+      '<div class="bar" role="img" aria-label="' + esc(count) + '">' + bar + '</div></div>';
+  }
+
+  function card(a, i, tile, shared) {
+    var steps = a.road.map(function (s) {
+      return '<li class="' + s.status + '"><span class="n">' + s.n + '</span><div><div class="st">' + WORD[s.status] + '</div><div class="nm">' + esc(s.name) + '</div></div>' +
+        (s.detail ? '<div class="dt">' + esc(s.detail) + '</div>' : '') + '</li>';
+    }).join('');
+    var mine = a.waiting.filter(function (w) { return shared.indexOf(w) < 0; });
+    var waits = mine.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') || '<li class="none">Nothing else. Only the job at the top of the page.</li>';
+    var b1 = steps ? '<button class="btn" type="button" aria-expanded="false" aria-controls="road' + i + '"><span>The road</span>' + ARROW + '</button>' : '';
+    var b2 = '<button class="btn" type="button" aria-expanded="false" aria-controls="wait' + i + '"><span>Waiting (' + mine.length + ')</span>' + ARROW + '</button>';
+    return '<article class="card">' +
+      '<div class="head"><div class="tile" aria-hidden="true">' + esc(tile) + '</div><div><h3>' + esc(a.short) + '</h3><p>' + esc(a.standing) + '</p></div></div>' +
+      roadLine(a) +
+      '<div class="next"><span class="label">Next big step</span><p>' + esc(a.nextBigStep) + '</p></div>' +
+      '<div><span class="label">Whose move</span>' + who(a.whoseMove) + '</div>' +
+      '<div class="btns' + (steps ? '' : ' solo') + '">' + b1 + b2 + '</div>' +
+      (steps ? '<div class="panel" id="road' + i + '" hidden><h4>Every step, in order</h4><ol class="steps">' + steps + '</ol></div>' : '') +
+      '<div class="panel" id="wait' + i + '" hidden><h4>Waiting on you</h4><ul class="waits">' + waits + '</ul></div>' +
+      '</article>';
+  }
+
+  function draw(d) {
+    var shared = d.blockers.map(function (b) { return b.title; });
+    // Stand-in tiles: one letter, or two when two apps start with the same letter.
+    var firsts = d.apps.map(function (a) { return a.short.charAt(0); });
+    var tiles = d.apps.map(function (a, i) {
+      var twice = firsts.filter(function (f) { return f === firsts[i]; }).length > 1;
+      var w = a.short.split(' ');
+      return twice && w[1] ? (w[0].charAt(0) + w[1].charAt(0)).toUpperCase() : firsts[i];
+    });
+    var cards = d.apps.map(function (a, i) { return card(a, i, tiles[i], shared); });
+    var left = cards.filter(function (c, i) { return i % 2 === 0; }).join('');
+    var right = cards.filter(function (c, i) { return i % 2 === 1; }).join('');
+
+    var html = '<header class="top"><h1>Home Base</h1><span class="sub">Cueola suite</span></header>';
+    d.blockers.forEach(function (b) {
+      html += '<section class="blocker"><span class="label">Holding up ' + b.apps.length + ' apps</span><h2>' + esc(b.title) + '</h2>' +
+        '<p>One job. It frees ' + esc(list(b.apps)) + '.</p></section>';
+    });
+    html += '<div class="facts">' +
+      '<div class="fact"><span class="label">Waiting on you</span><div class="what">' + d.waitingCount + ' things, across all the apps</div></div>' +
+      '<div class="fact"><span class="label">Just built</span><div class="what">' + esc(d.latestBuilt) + '</div></div>' +
+      '</div>';
+    html += '<h2 class="section">Your apps</h2><section class="cards" aria-label="Your apps"><div class="col">' + left + '</div><div class="col">' + right + '</div></section>';
+    html += '<p class="foot">Filled from the project board. The square letter tiles are stand-ins until your art is ready.</p>';
+    app.innerHTML = html;
+    // On a phone the cards read in board order: left, right, left, right.
+    if (!window.matchMedia('(min-width: 720px)').matches) {
+      app.querySelector('.cards').innerHTML = cards.join('');
+    }
+  }
+
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('.btn'); if (!b) return;
+    var open = b.getAttribute('aria-expanded') !== 'true';
+    // One panel open per card, so a little shows at a time.
+    b.parentNode.querySelectorAll('.btn').forEach(function (o) {
+      o.setAttribute('aria-expanded', 'false');
+      document.getElementById(o.getAttribute('aria-controls')).hidden = true;
+    });
+    b.setAttribute('aria-expanded', String(open));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  });
+
+  var data = null;
+  var wide = window.matchMedia('(min-width: 720px)');
+  if (wide.addEventListener) wide.addEventListener('change', function () { if (data) draw(data); });
+
+  fetch('home.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { data = d; draw(d); }).catch(function () {
+    app.innerHTML = '<header class="top"><h1>Home Base</h1></header><p class="oops" role="status">Home Base could not load the board. Ask Claude Code to publish it again.</p>';
+  });
+})();
+</script>
+</body>
+</html>

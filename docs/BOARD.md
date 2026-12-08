@@ -12,6 +12,8 @@ This page is the rundown for the work. One row per product. It shows what is bei
 - **Done**: finished steps, with the date.
 - **(Phone)** at the end of a line: Jon can do it from his phone. It is a decision or a go-ahead and needs no gear.
 - **(Pick: A | B)** at the end of a line: an either/or question. The phone page shows the answers as keys to tap.
+- **The road**: every big step for the product, in order. Each line ends with where it stands: (done), (built) for built and pushed but not yet tried by Jon, (now), (next) or (later). The step's name is in bold. Home Base draws its cards from this.
+- **Standing**, **Next big step** and **Whose move**: one line each, for the Home Base card.
 
 A step is **done** when four things are true:
 
@@ -32,6 +34,10 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
+**Latest built:** The rundown fits a small iPad. (Cueola website)
+
+**Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
+
 **Pushed Dec 8.** Everything on this Mac is on the live site. Nothing is waiting for a push.
 
 ---
@@ -43,6 +49,12 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 **Now:** the rundown fits a small iPad (built and pushed Dec 8). On an iPad mini on its side all six departments show at once, Go Live stays on screen, and a clip's length reads on one line.
 
 **Next:** the changelog still calls the November work "Next release (not pushed yet)". It is pushed and live. It needs a release name and number.
+
+**Standing:** Live and used in class. Small fixes only.
+
+**Next big step:** None. Small fixes as they come up.
+
+**Whose move:** Both
 
 **Waiting on Jon**
 
@@ -70,6 +82,22 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **Next:** step 2, build the rundown (add, move, cut and edit rows, and the cue editor).
 
+**Standing:** Step 1 is built. It has not been tried on a real device.
+
+**The road**
+
+1. **Sign in and see your shows.** Sign in, see your sessions, join by code, and watch a show's rundown table live. (built)
+2. **Build the rundown.** Add, move, cut and edit rows, and the cue editor for each department. (next)
+3. **Live.** The Live table with State and Time, the clocks, TAKE and Back, and the preflight. (later)
+4. **Planda Bear, part 1.** The hub, your group and position, the Who worked on what log, Call Sheet, Production Schedule and Safety Plan. (later)
+5. **Planda Bear, part 2.** Patch sheets, the Stage Plot, Position Assignments and Production Notes. (later)
+6. **Instructor tools.** The Admin panel, grading and the PDF paperwork package. (later)
+7. **On the class devices.** TestFlight builds for Mac, iPad and iPhone. (later)
+
+**Next big step:** Try step 1 on a real device. Then step 2, build the rundown.
+
+**Whose move:** Jon, then Claude Code
+
 **Waiting on Jon**
 
 - [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone.
@@ -90,6 +118,20 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 **Now:** step 3, file permission slips. The App Store's safety rules stop the app from reopening a clip after a relaunch. This step lets it remember the clips you picked.
 
 **Next:** step 4, the App Store page (the listing, the privacy page, the age rating). Most of that step is Jon's, with Claude walking through it.
+
+**Standing:** Runs real shows today. On the road to the Mac App Store.
+
+**The road**
+
+1. **Get the app ready for the App Store.** The app is set up the way Apple asks. (built)
+2. **The safety rules.** The app only reaches what it is allowed to. (built)
+3. **The app remembers your clips.** It can reopen them after you quit and come back. (now)
+4. **The App Store page.** The listing, the privacy page and the age rating. (next)
+5. **Send it to Apple.** TestFlight, then Apple's review. (later)
+
+**Next big step:** Finish step 3: the app remembers your clips. Then the App Store page.
+
+**Whose move:** Claude Code, then Jon
 
 **Waiting on Jon**
 
@@ -115,6 +157,19 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Next:** put it on the class iPads through TestFlight. The paid Apple account makes this possible now.
 
+**Standing:** Three steps are built. It has never been tried with a real show.
+
+**The road**
+
+1. **The app on its own.** Type or paste a script, roll it, and the talent screen goes to a plugged-in monitor by itself. (built)
+2. **Link to a show.** The script comes from the rundown and the director's TAKE moves it. (built)
+3. **Script editor and Insert bar.** A real editor, plus a bigger Message box. (built)
+4. **Put it on the class iPads.** TestFlight builds on the class iPads. (next)
+
+**Next big step:** Try it with a real show. Then TestFlight on the class iPads.
+
+**Whose move:** Jon
+
 **Waiting on Jon**
 
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
@@ -130,11 +185,31 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 ## Vixel for Mac
 
-Projection mapping. Plan: `docs/vixel/BRIEF.md`. Ten steps.
+Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 
 **Now:** nothing in progress. Step 1 is built and pushed (one output, four-corner surfaces, test patterns, video).
 
 **Next:** step 2, shapes with more than four points, shared corners and snapping.
+
+**Standing:** Step 1 is built. It has not been on the real projector yet.
+
+**The road**
+
+1. **Light on the wall.** One output, four-corner surfaces, test patterns and video playback. (built)
+2. **Shapes, shared corners, snapping.** Shapes with more than four points, and snapping so seams line up. (next)
+3. **Groups with a shared canvas.** One picture flows across several surfaces. (later)
+4. **Masks, mesh warp, save and recall.** Plus global nudge and show lock. (later)
+5. **Generators and effects.** Built-in looks, see-through video, tap tempo and looks that move with sound. (later)
+6. **Templates and virtual preview.** Export templates, plus a preview without the projector. (later)
+7. **Scenes and show control.** Scenes, the classroom lighting rig, Stream Deck, and the links to Cueola and Outrangutan. (later)
+8. **Many displays and LED walls.** Edge blending, color correction, LED walls and pixel mapping. (later)
+9. **Live inputs and pro show tools.** Camera and network video in, timecode and safety nets. (later)
+10. **iPad and iPhone apps.** With camera auto-calibration and 3D object mapping. (later)
+11. **Web app.** Vixel in the browser. (later)
+
+**Next big step:** Step 2, shapes with more points. The plan for it is not written yet.
+
+**Whose move:** Claude Code
 
 **Waiting on Jon**
 
