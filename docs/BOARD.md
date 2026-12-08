@@ -1,6 +1,6 @@
 # The board
 
-*Last updated: December 7, 2026.*
+*Last updated: December 8, 2026.*
 
 This page is the rundown for the work. One row per product. It shows what is being built now, what is on standby, and what is waiting on Jon. Claude updates it at the end of every session.
 
@@ -32,7 +32,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Say push?** Eight commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board with its phone page.
+**Say push?** Nine commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board with its phone page.
 
 ---
 
