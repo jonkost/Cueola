@@ -2,6 +2,19 @@
 
 ## Next release (not pushed yet)
 
+### Small iPads (Dec 8)
+
+- **The rundown fits an iPad mini.** Held on its side, all six departments
+  show at once. Before, Script hid off the right edge and you had to scroll
+  sideways to find it. The Name column gives up a little width to make room.
+- **Go Live stays on screen.** On a small iPad a full instructor bar pushed
+  Go Live off the edge. Now the badge shows the show code only (the show
+  name is in big letters right under it), Planda Bear keeps its whole name,
+  and the DIRECTOR chip is the one that gets shorter.
+- **A clip's length reads on one line.** In a narrow Playback cell the
+  length broke one digit per line. Now the clip name sits on top and the
+  length and TAKE sit together under it.
+
 ### The admin side (Nov 23)
 
 - **A new admin can now be assigned.** An instructor account made on the

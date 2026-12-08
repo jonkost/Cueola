@@ -3091,9 +3091,11 @@ input.pt-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;backgr
 .cue-out-remain[hidden]{display:none}
 
 /* R2.c: linked-playback row badge, now a designed chip. Same logic as before. */
-.cue-out-badge{display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:2px 8px;border-radius:999px;border: 1px solid transparent;background:color-mix(in srgb,var(--text) 5%,transparent);font-size:10px;color:var(--text2);max-width:100%;min-width:0}
+/* In a narrow column the clip's length used to break one digit per line. Now the
+   name keeps its own line and the length and TAKE drop to a second line whole. */
+.cue-out-badge{display:inline-flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:2px 5px;margin-top:3px;padding:2px 8px;border-radius:10px;border: 1px solid transparent;background:color-mix(in srgb,var(--text) 5%,transparent);font-size:10px;color:var(--text2);max-width:100%;min-width:0}
 .cue-out-badge .brand-ico{width:11px;height:11px;flex-shrink:0}
-.cue-out-name{font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cue-out-name{font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:calc(100% - 16px)}
 .cue-out-live{margin-left:2px;padding:1px 6px;border-radius:999px;font-family:var(--mono);font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0}
 .cue-out-play{background:var(--red);color:#fff}
 .cue-out-pause{background:var(--yellow);color:#1c1404}
@@ -4547,6 +4549,27 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
 @media(min-width:901px) and (max-width:1279px){
   #rundown .tb-right>.tbtn-ghost:has(>.sf-symbol)>span:not(.sf-symbol){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #rundown .tb-right>.tbtn-ghost:has(>.sf-symbol){min-width:44px;justify-content:center;flex-shrink:0}
+}
+/* Small iPads and laptops (an iPad mini on its side is 1133 wide).
+   The rundown: all six departments fit the screen, so nothing hides off the
+   right edge. The table keeps every column; the Name column gives up width.
+   The top bar: Go Live always stays on screen. The show name is already in big
+   letters right under the bar, so the badge keeps the code and drops the name.
+   Planda Bear keeps its whole name; the DIRECTOR chip gives up width first. */
+@media(min-width:901px) and (max-width:1279px){
+  .rd-table{min-width:100%}
+  .col-info{width:180px}
+  .col-cue,.col-script-c{width:auto}
+  #rundown .topbar{padding:0 10px;gap:8px}
+  #rundown .tb-right{gap:5px}
+  #rundown .session-badge{padding:6px 10px;flex-shrink:0}
+  #rundown .session-badge strong{display:none}
+  #rundown .presence-wrap::before{display:none}
+  #rundown .presence-wrap{padding-left:5px}
+  #rundown .tb-right>#plandaBearBtn{flex-shrink:0;overflow:visible}
+  #rundown #rdCallerBtn{flex:0 1 auto;min-width:44px;display:inline-block;line-height:32px}
+  #rundown #rdCallerBtn .sf-symbol{vertical-align:-2px;margin-right:6px}
+  #rundown #goLiveBtn{flex-shrink:0}
 }
 /* A signed-in instructor's bar (Admin, DIRECTOR, crew, OBS/TALK/DECK) is wider:
    keep the icon-only look up to 1599px there so no label is cut. */

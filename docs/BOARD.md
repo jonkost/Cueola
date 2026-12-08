@@ -26,13 +26,13 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Nothing in progress | Name the release in the changelog | 5 things |
+| Cueola website | Small iPad fit built, not pushed | Name the release in the changelog | 6 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built, not pushed | Step 2: build the rundown | 3 things |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 5 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Say push?** Nine commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, and this board with its phone page.
+**Say push?** Ten commits are on this Mac and not on the live site yet: the Cueola app plan and step 1, Outrangutan's two App Store steps, this board with its phone page, and the small iPad fit for the website.
 
 ---
 
@@ -40,12 +40,13 @@ If one is missing, the step stays on the board.
 
 The website students use today: the rundown, Live, Planda Bear, the web prompter, web Outrangutan and KeyWi Bird.
 
-**Now:** nothing in progress.
+**Now:** the rundown fits a small iPad (built Dec 8, not pushed). On an iPad mini on its side all six departments show at once, Go Live stays on screen, and a clip's length reads on one line.
 
 **Next:** the changelog still calls the November work "Next release (not pushed yet)". It is pushed and live. It needs a release name and number.
 
 **Waiting on Jon**
 
+- [ ] **Try the rundown on the iPad mini.** Hold it on its side. All six departments should show with no sideways scroll, and Go Live should be on screen. It only shows on the mini after a push. (Since Dec 8)
 - [ ] **Run the new prompter across two real devices.** It was only tried in several tabs of one browser. Try an operator on one computer and the talent screen on another, with a real Stream Deck. (Since Nov 23)
 - [ ] **Two rule updates in the cloud.** One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.
 - [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
