@@ -1,0 +1,19 @@
+# What cueola.live leaves out.
+# The live site is built from this whole folder. These are the planning notes and
+# the build tools. Students do not need them, so the site does not serve them.
+# The website itself (index.html, the cueola-*.js files, assets, outrangutan/) is not listed.
+exclude:
+  - docs/
+  - scripts/
+  - functions/
+  - CLAUDE.md
+  - CHANGELOG.md
+  - STATUS.md
+  - PROGRESS.md
+  - DESIGN_GUIDELINES.md
+  - PB_COLLAB_PLAN.md
+  - V2_PLAN.md
+  - V2_1_PLAN.md
+  - "CUEOLA MASTER PLAN.md"
+  - firebase.json
+  - firestore.rules
