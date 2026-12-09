@@ -80,7 +80,10 @@ for (const sec of text.split(/^## /m).slice(1)) {
     if (mode === 'done' && /^- /.test(l)) {
       const m = l.match(/^- ([A-Z][a-z]{2} \d{1,2}):\s*(.+)$/);
       if (!m) { warn(`${name}: this Done line has no date in front: "${l}"`); continue; }
-      finished.push({ date: m[1], text: plain(m[2]) });
+      // A finished line is known by its date and its words, whole, so two long lines never share a name.
+      const fid = (m[1] + ' ' + plain(m[2])).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (finished.some((f) => f.id === fid)) warn(`${name}: two Done lines say the same thing on the same day: "${l}"`);
+      finished.push({ id: fid, date: m[1], text: plain(m[2]) });
     }
     if (mode === 'park' && /^- /.test(l)) parking.push(plain(l.slice(2)));
   }

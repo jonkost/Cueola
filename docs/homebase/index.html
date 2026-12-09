@@ -153,6 +153,14 @@
   .blocker.ticked { background: var(--s1); border-left-color: var(--green); }
   .blocker.ticked .label { color: var(--green); }
 
+  /* New from Claude Code since the last look. */
+  .fresh { color: var(--green); font-size: 16px; font-weight: 700; }
+  .tag.new { color: var(--green); }
+  .tabs .btn { min-height: 62px; }
+  .tabs .btn > span { display: flex; flex-direction: column; }
+  .newc { font-size: 13.5px; font-weight: 700; color: var(--green); }
+  .btn[aria-selected="true"] .newc { color: #0a5c36; }
+
   .foot { margin-top: 36px; color: var(--text2); font-size: 14px; line-height: 1.6; }
   .oops { background: var(--s1); border-radius: var(--r-group); padding: 20px; }
 
@@ -194,6 +202,10 @@
   var hint = '';                   // the question whose box was tapped before an answer
   var drafts = {};                 // app/tab -> words typed but not saved yet
   var trouble = '';                // a save that did not go through
+  var seen = {};                   // app id -> { finished id: true }, what Jon has already looked at
+  var seenReady = false;           // true once the store itself (not an old copy on this device) answered
+  var sending = {};                // app id -> a look that is still being saved
+  var fresh = {};                  // app id -> { finished id: true }, shown as New during this visit
 
   function who(m) {
     var first = /^jon/i.test(m) ? 'jon' : /^claude/i.test(m) ? 'claude' : 'both';
@@ -223,6 +235,14 @@
   }
   function byNewest(x, y) { return x.at < y.at ? 1 : x.at > y.at ? -1 : 0; }
   function isDone(w) { return !!(ticks[w.id] && ticks[w.id].done); }
+  // What Claude Code finished since Jon last looked at this app's Finished tab.
+  function unseen(a) {
+    var s = seen[a.id];
+    if (store !== 'ready' || !seenReady) return [];
+    return a.finished.filter(function (f) { return !(s && s[f.id]); });
+  }
+  function isNew(a, f) { return !!(fresh[a.id] && fresh[a.id][f.id]) || unseen(a).indexOf(f) >= 0; }
+  function newCount(a) { return a.finished.filter(function (f) { return isNew(a, f); }).length; }
   function mine(a, kind) { return notes.filter(function (n) { return n.app === a.id && n.kind === kind; }); }
 
   // ---------- Home ----------
@@ -232,7 +252,8 @@
       roadLine(a) +
       '<div class="next"><span class="label">Next big step</span><p>' + esc(a.nextBigStep) + '</p></div>' +
       '<div><span class="label">Whose move</span>' + who(a.whoseMove) + '</div>' +
-      '<button class="btn open" type="button" data-open="' + esc(a.id) + '" data-k="open-' + esc(a.id) + '"><span>Open ' + esc(a.short) + '</span>' + GO + '</button>' +
+      (newCount(a) ? '<p class="fresh">Claude Code finished ' + newCount(a) + ' new ' + (newCount(a) === 1 ? 'thing' : 'things') + '.</p>' : '') +
+      '<button class="btn open" type="button" data-open="' + esc(a.id) + '"' + (newCount(a) ? ' data-news' : '') + ' data-k="open-' + esc(a.id) + '"><span>Open ' + esc(a.short) + '</span>' + GO + '</button>' +
       '</article>';
   }
 
@@ -259,7 +280,7 @@
       '</div>';
     html += '<h2 class="section">Your apps</h2><section class="cards" aria-label="Your apps">' +
       (window.matchMedia('(min-width: 720px)').matches ? '<div class="col">' + left + '</div><div class="col">' + right + '</div>' : cards.join('')) + '</section>';
-    html += '<p class="foot">Filled from the project board. The square letter tiles are stand-ins until your art is ready.</p>';
+    html += '<p class="foot">Filled from the project board.' + (data.updated ? ' Claude Code last reported in on ' + esc(data.updated) + '.' : '') + ' The square letter tiles are stand-ins until your art is ready.</p>';
     return html;
   }
 
@@ -333,12 +354,13 @@
   function finishedTab(a) {
     if (!a.finished.length) return '<p class="none">Nothing finished yet.</p>';
     return '<ul class="list" style="margin-top:0">' + a.finished.map(function (f) {
-      return '<li><p class="txt">' + esc(f.text.charAt(0).toUpperCase() + f.text.slice(1)) + '</p><div class="meta">' + esc(f.date) + '</div></li>';
+      return '<li>' + (isNew(a, f) ? '<div class="tag new">New</div>' : '') + '<p class="txt">' + esc(f.text.charAt(0).toUpperCase() + f.text.slice(1)) + '</p><div class="meta">' + esc(f.date) + '</div></li>';
     }).join('') + '</ul>';
   }
 
   function inside(a) {
     var tile = tiles()[data.apps.indexOf(a)];
+    var nNew = newCount(a);
     var counts = {
       waiting: a.waiting.filter(function (w) { return !isDone(w); }).length,
       notes: mine(a, 'note').length,
@@ -357,7 +379,7 @@
     }
 
     html += '<div class="tabs" role="tablist" aria-label="' + esc(a.short) + '">' + TABS.map(function (t) {
-      return '<button class="btn" type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (view.tab === t[0]) + '" aria-controls="panel" data-tab="' + t[0] + '" data-k="tab-' + t[0] + '"><span>' + t[1] + '</span><b>' + counts[t[0]] + '</b></button>';
+      return '<button class="btn" type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (view.tab === t[0]) + '" aria-controls="panel" data-tab="' + t[0] + '" data-k="tab-' + t[0] + '"><span>' + t[1] + (t[0] === 'finished' && nNew ? '<small class="newc">' + nNew + ' new</small>' : '') + '</span><b>' + counts[t[0]] + '</b></button>';
     }).join('') + '</div>';
     html += '<section class="block" id="panel" role="tabpanel" aria-labelledby="tab-' + view.tab + '">' +
       (view.tab === 'finished' ? '' : stateLine()) +
@@ -380,6 +402,7 @@
     var at = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-k');
     var box = document.getElementById('box');
     var a = current();
+    if (a && view.tab === 'finished') look(a);
     document.body.className = a ? 'inside' : '';
     var html = a ? inside(a) : home();
     var key = view.app + '/' + view.tab;
@@ -419,6 +442,7 @@
   }
 
   function go(id, tab) {
+    if (id !== view.app) delete fresh[view.app];
     view = { app: id || '', tab: tab || 'waiting' };
     sure = ''; hint = '';
     // Opening an app adds one step back, so the phone's back swipe returns to the home screen.
@@ -432,14 +456,30 @@
 
   // ---------- Saving ----------
   var lines = {};   // one write at a time for each saved thing
-  function write(path, body) {
+  function write(path, body, quiet) {
     var run = function () { return body === null ? db.doc(path).delete() : db.doc(path).set(body); };
     var p = (lines[path] || Promise.resolve()).then(run, run);
     lines[path] = p.catch(function () {});
-    p.then(function () { if (trouble) { trouble = ''; draw(); } }, function () {});
+    if (!quiet) p.then(function () { if (trouble) { trouble = ''; draw(); } }, function () {});
     return p;
   }
   function failed(what) { trouble = what + ' did not save. Try it again.'; draw(); }
+
+  // Remember which finished lines Jon has looked at. They keep their New mark until he leaves the app.
+  function remember(a) {
+    var ids = a.finished.map(function (f) { return f.id; });
+    var s = {}; ids.forEach(function (i) { s[i] = true; });
+    seen[a.id] = s; sending[a.id] = s;
+    var settle = function () { if (sending[a.id] === s) delete sending[a.id]; };
+    write('seen/' + a.id, { ids: ids, at: new Date().toISOString() }, true).then(settle, settle);
+  }
+  function look(a) {
+    var news = unseen(a);
+    if (!news.length) return;
+    fresh[a.id] = fresh[a.id] || {};
+    news.forEach(function (f) { fresh[a.id][f.id] = true; });
+    remember(a);
+  }
 
   function findWait(id) {
     var hit = null;
@@ -497,7 +537,8 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     var d = b.dataset;
-    if (d.open) return go(d.open);
+    // A card with news opens on what is new.
+    if (d.open) return go(d.open, 'news' in d ? 'finished' : 'waiting');
     if ('home' in d) return go('');
     if (d.tab) { view.tab = d.tab; sure = ''; hint = ''; return draw(); }
     if (d.steps) { allSteps[d.steps] = !allSteps[d.steps]; return draw(); }
@@ -530,7 +571,7 @@
   function fromHash() {
     var id = decodeURIComponent((location.hash || '').slice(1));
     var ok = data && data.apps.some(function (a) { return a.id === id; });
-    if ((ok ? id : '') !== view.app) { view = { app: ok ? id : '', tab: 'waiting' }; sure = ''; hint = ''; draw(); window.scrollTo(0, 0); }
+    if ((ok ? id : '') !== view.app) { delete fresh[view.app]; view = { app: ok ? id : '', tab: 'waiting' }; sure = ''; hint = ''; draw(); window.scrollTo(0, 0); }
   }
   window.addEventListener('hashchange', fromHash);
   window.addEventListener('popstate', fromHash);
@@ -565,6 +606,24 @@
         n.sort(byNewest);
         notes = n; arrived('notes');
       }, dead);
+      // What Jon has looked at. This is an extra: trouble here never turns ticks and notes off.
+      db.collection('seen').onSnapshot(function (snap) {
+        // An old copy kept on this device is not the answer. Wait for the store itself.
+        if (snap.metadata && snap.metadata.fromCache) return;
+        var s = {};
+        snap.docs.forEach(function (doc) {
+          var v = doc.data() || {}, m = {};
+          (Array.isArray(v.ids) ? v.ids : []).forEach(function (i) { m[i] = true; });
+          s[doc.id] = m;
+        });
+        // A look this page is still saving wins over an older answer from the store.
+        Object.keys(sending).forEach(function (k) { s[k] = sending[k]; });
+        var first = !seenReady && !snap.docs.length;
+        seen = s; seenReady = true;
+        // Nothing saved at all yet: start from here, so day one is not a wall of New marks.
+        if (first) data.apps.forEach(remember);
+        draw();
+      }, function () { seenReady = false; draw(); });
     }, dead);
   }
 
