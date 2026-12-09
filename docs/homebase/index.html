@@ -127,7 +127,7 @@
   .waits .dt, .waits .also { color: var(--text2); font-size: 15px; margin-top: 4px; }
   .waits li.ticked .nm { opacity: .6; }
   .waits li.ticked .dt, .waits li.ticked .also { opacity: .85; }
-  .waits .hint { color: var(--yellow); font-size: 14.5px; font-weight: 600; margin-top: 8px; }
+  .waits .hint, .list .hint, .write .hint { color: var(--yellow); font-size: 14.5px; font-weight: 600; margin-top: 8px; }
   .waits .filed { color: var(--green); font-size: 14.5px; font-weight: 600; margin-top: 6px; }
   .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .picks .btn { justify-content: center; text-align: center; }
@@ -140,8 +140,14 @@
   .list .meta { color: var(--text2); font-size: 14px; margin-top: 4px; }
   .list .btn { margin-top: 10px; min-height: 44px; }
   .list .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .list .pair .btn { justify-content: center; }
+  .list .pair .btn { justify-content: center; text-align: center; }
   .none { color: var(--text2); font-size: 16px; padding: 6px 0; }
+  /* A note sent to Claude Code, and what came back. */
+  .write .btn + .btn { margin-top: 10px; }
+  .tag.sent { color: var(--accent-ink); }
+  .list .tag { margin-bottom: 4px; }
+  .answer { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--green); border-radius: 0 var(--r-control) var(--r-control) 0; background: var(--s3); }
+  .answer .txt { font-size: 16px; }
 
   /* The thumb bar: the two things within reach of one thumb. */
   .thumb { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--hair); padding: 10px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 20px); }
@@ -160,6 +166,7 @@
   .tabs .btn > span { display: flex; flex-direction: column; }
   .newc { font-size: 13.5px; font-weight: 700; color: var(--green); }
   .btn[aria-selected="true"] .newc { color: #0a5c36; }
+  .fresh + .fresh { margin-top: -10px; }
 
   .foot { margin-top: 36px; color: var(--text2); font-size: 14px; line-height: 1.6; }
   .oops { background: var(--s1); border-radius: var(--r-group); padding: 20px; }
@@ -206,6 +213,7 @@
   var seenReady = false;           // true once the store itself (not an old copy on this device) answered
   var sending = {};                // app id -> a look that is still being saved
   var fresh = {};                  // app id -> { finished id: true }, shown as New during this visit
+  var freshAns = {};               // note id -> true, an answer shown as New during this visit
 
   function who(m) {
     var first = /^jon/i.test(m) ? 'jon' : /^claude/i.test(m) ? 'claude' : 'both';
@@ -244,6 +252,9 @@
   function isNew(a, f) { return !!(fresh[a.id] && fresh[a.id][f.id]) || unseen(a).indexOf(f) >= 0; }
   function newCount(a) { return a.finished.filter(function (f) { return isNew(a, f); }).length; }
   function mine(a, kind) { return notes.filter(function (n) { return n.app === a.id && n.kind === kind; }); }
+  // An answer from Claude Code that Jon has not read yet.
+  function newAnswer(n) { return !!n.answer && (!n.read || !!freshAns[n.id]); }
+  function answers(a, kind) { return notes.filter(function (n) { return n.app === a.id && (!kind || n.kind === kind) && newAnswer(n); }); }
 
   // ---------- Home ----------
   function card(a, tile) {
@@ -253,7 +264,8 @@
       '<div class="next"><span class="label">Next big step</span><p>' + esc(a.nextBigStep) + '</p></div>' +
       '<div><span class="label">Whose move</span>' + who(a.whoseMove) + '</div>' +
       (newCount(a) ? '<p class="fresh">Claude Code finished ' + newCount(a) + ' new ' + (newCount(a) === 1 ? 'thing' : 'things') + '.</p>' : '') +
-      '<button class="btn open" type="button" data-open="' + esc(a.id) + '"' + (newCount(a) ? ' data-news' : '') + ' data-k="open-' + esc(a.id) + '"><span>Open ' + esc(a.short) + '</span>' + GO + '</button>' +
+      (answers(a).length ? '<p class="fresh">' + (answers(a).length === 1 ? 'Claude Code answered you.' : 'Claude Code has ' + answers(a).length + ' answers for you.') + '</p>' : '') +
+      '<button class="btn open" type="button" data-open="' + esc(a.id) + '" data-land="' + (newCount(a) ? 'finished' : answers(a).length ? (answers(a, 'note').length ? 'notes' : 'parking') : 'waiting') + '" data-k="open-' + esc(a.id) + '"><span>Open ' + esc(a.short) + '</span>' + GO + '</button>' +
       '</article>';
   }
 
@@ -339,15 +351,27 @@
     var own = mine(a, kind);
     var rows = own.map(function (n) {
       var ask = sure === n.id;
-      return '<li><p class="txt">' + esc(n.text) + '</p><div class="meta">' + esc(when(n.at)) + '</div>' +
+      // Where the note stands with Claude Code: not sent, sent, picked up, answered.
+      var tag = n.answer ? '<div class="tag new">' + (newAnswer(n) ? 'New. ' : '') + 'Claude Code answered</div>'
+        : n.picked ? '<div class="tag sent">Claude Code picked this up' + (when(n.picked) ? ' on ' + esc(when(n.picked)) : '') + '</div>'
+        : n.send ? '<div class="tag sent">Sent. Claude Code reads it the next time you start work with it.</div>' : '';
+      var first = n.answer || n.picked ? ''
+        : n.send ? '<button class="btn" type="button" data-unsend="' + esc(n.id) + '" data-k="send-' + esc(n.id) + '"' + off + '>Take it back</button>'
+        : '<button class="btn" type="button" data-send="' + esc(n.id) + '" data-k="send-' + esc(n.id) + '"' + off + '>Send to Claude Code</button>';
+      var del = '<button class="btn" type="button" data-del="' + esc(n.id) + '" data-k="del-' + esc(n.id) + '"' + off + '>Remove</button>';
+      return '<li>' + tag + '<p class="txt">' + esc(n.text) + '</p><div class="meta">' + esc(when(n.at)) + '</div>' +
+        (n.answer ? '<div class="answer"><span class="label">Claude Code</span><p class="txt">' + esc(n.answer) + '</p></div>' : '') +
+        (ask && n.picked && !n.answer ? '<div class="hint">Claude Code is working on this. Remove it and the answer will not show here.</div>' : '') +
         (ask ? '<div class="pair"><button class="btn" type="button" data-keep data-k="del-' + esc(n.id) + '">Keep</button>' +
           '<button class="btn sure" type="button" data-gone="' + esc(n.id) + '" data-k="gone-' + esc(n.id) + '"' + off + '>Remove it</button></div>'
-          : '<button class="btn" type="button" data-del="' + esc(n.id) + '" data-k="del-' + esc(n.id) + '"' + off + '>Remove</button>') + '</li>';
+          : '<div class="pair">' + first + del + '</div>') + '</li>';
     });
     if (idea) rows = rows.concat(a.parking.map(function (p) { return '<li><p class="txt">' + esc(p) + '</p><div class="meta">From the project board</div></li>'; }));
     return '<div class="write"><label class="label" for="box">' + (idea ? 'Park an idea for later' : 'Write a note') + '</label>' +
       '<textarea id="box" data-k="box"' + off + '></textarea>' +
-      '<button class="btn save" type="button" data-add="' + kind + '" data-k="add"' + off + '>' + (idea ? 'Save idea' : 'Save note') + '</button></div>' +
+      '<button class="btn save" type="button" data-add="' + kind + '" data-k="add"' + off + '>' + (idea ? 'Save idea' : 'Save note') + '</button>' +
+      (idea ? '' : '<button class="btn mid" type="button" data-add="note" data-now data-k="add-send"' + off + '>Save and send to Claude Code</button>') +
+      (hint === 'empty' ? '<div class="hint" role="status">Write ' + (idea ? 'the idea' : 'the note') + ' first.</div>' : '') + '</div>' +
       (rows.length ? '<ul class="list">' + rows.join('') + '</ul>' : '<p class="none" style="margin-top:18px">' + (idea ? 'Nothing parked yet.' : 'No notes yet.') + '</p>');
   }
 
@@ -379,7 +403,9 @@
     }
 
     html += '<div class="tabs" role="tablist" aria-label="' + esc(a.short) + '">' + TABS.map(function (t) {
-      return '<button class="btn" type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (view.tab === t[0]) + '" aria-controls="panel" data-tab="' + t[0] + '" data-k="tab-' + t[0] + '"><span>' + t[1] + (t[0] === 'finished' && nNew ? '<small class="newc">' + nNew + ' new</small>' : '') + '</span><b>' + counts[t[0]] + '</b></button>';
+      return '<button class="btn" type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (view.tab === t[0]) + '" aria-controls="panel" data-tab="' + t[0] + '" data-k="tab-' + t[0] + '"><span>' + t[1] + (t[0] === 'finished' && nNew ? '<small class="newc">' + nNew + ' new</small>' : '') +
+        (t[0] === 'notes' && answers(a, 'note').length ? '<small class="newc">' + answers(a, 'note').length + ' answered</small>' : '') +
+        (t[0] === 'parking' && answers(a, 'idea').length ? '<small class="newc">' + answers(a, 'idea').length + ' answered</small>' : '') + '</span><b>' + counts[t[0]] + '</b></button>';
     }).join('') + '</div>';
     html += '<section class="block" id="panel" role="tabpanel" aria-labelledby="tab-' + view.tab + '">' +
       (view.tab === 'finished' ? '' : stateLine()) +
@@ -403,6 +429,8 @@
     var box = document.getElementById('box');
     var a = current();
     if (a && view.tab === 'finished') look(a);
+    if (a && view.tab === 'notes') readAnswers(a, 'note');
+    if (a && view.tab === 'parking') readAnswers(a, 'idea');
     document.body.className = a ? 'inside' : '';
     var html = a ? inside(a) : home();
     var key = view.app + '/' + view.tab;
@@ -442,7 +470,7 @@
   }
 
   function go(id, tab) {
-    if (id !== view.app) delete fresh[view.app];
+    if (id !== view.app) { delete fresh[view.app]; freshAns = {}; }
     view = { app: id || '', tab: tab || 'waiting' };
     sure = ''; hint = '';
     // Opening an app adds one step back, so the phone's back swipe returns to the home screen.
@@ -457,7 +485,7 @@
   // ---------- Saving ----------
   var lines = {};   // one write at a time for each saved thing
   function write(path, body, quiet) {
-    var run = function () { return body === null ? db.doc(path).delete() : db.doc(path).set(body); };
+    var run = function () { return body === null ? db.doc(path).delete() : body.only ? db.doc(path).update(body.only) : db.doc(path).set(body); };
     var p = (lines[path] || Promise.resolve()).then(run, run);
     lines[path] = p.catch(function () {});
     if (!quiet) p.then(function () { if (trouble) { trouble = ''; draw(); } }, function () {});
@@ -473,12 +501,38 @@
     var settle = function () { if (sending[a.id] === s) delete sending[a.id]; };
     write('seen/' + a.id, { ids: ids, at: new Date().toISOString() }, true).then(settle, settle);
   }
+  // Nothing counts as looked at while the page is in the background.
+  function watching() { return document.visibilityState !== 'hidden'; }
   function look(a) {
+    if (!watching()) return;
     var news = unseen(a);
     if (!news.length) return;
     fresh[a.id] = fresh[a.id] || {};
     news.forEach(function (f) { fresh[a.id][f.id] = true; });
     remember(a);
+  }
+
+  // Jon has now seen these answers. They keep their New mark until he leaves the app.
+  function readAnswers(a, kind) {
+    if (store !== 'ready' || !watching()) return;
+    mine(a, kind).forEach(function (n) {
+      if (!n.answer || n.read) return;
+      freshAns[n.id] = true; n.read = true;
+      write('notes/' + n.id, { only: { read: true } }, true).catch(function () {});
+    });
+  }
+
+  // Mark a note for Claude Code, or take it back before it is picked up.
+  function sendNote(id, on) {
+    if (store !== 'ready') return;
+    var n = notes.filter(function (x) { return x.id === id; })[0];
+    if (!n || n.picked || n.answer) return;
+    n.send = on; draw();
+    write('notes/' + id, { only: { send: on, sentAt: on ? new Date().toISOString() : '' } }).catch(function () {
+      var now = notes.filter(function (x) { return x.id === id; })[0];
+      if (now) now.send = !on;
+      failed(on ? 'Sending that to Claude Code' : 'Taking that back');
+    });
   }
 
   function findWait(id) {
@@ -500,15 +554,17 @@
     });
   }
 
-  function addNote(kind) {
+  function addNote(kind, send) {
     var a = current(), box = document.getElementById('box');
     if (!a || !box || store !== 'ready') return;
     var text = box.value.trim();
-    if (!text) { box.focus(); return; }
+    if (!text) { hint = 'empty'; draw(); var b0 = document.getElementById('box'); if (b0) b0.focus(); return; }
+    hint = '';
     var ref = db.collection('notes').doc();
     var body = { app: a.id, kind: kind, text: text.slice(0, 4000), at: new Date().toISOString() };
+    if (send) { body.send = true; body.sentAt = body.at; }
     var key = box.getAttribute('data-for');
-    notes.unshift({ id: ref.id, app: body.app, kind: kind, text: body.text, at: body.at });
+    notes.unshift({ id: ref.id, app: body.app, kind: kind, text: body.text, at: body.at, send: !!send, picked: '', answer: '', read: false });
     box.value = ''; delete drafts[key];
     draw();
     write('notes/' + ref.id, body).catch(function () {
@@ -517,7 +573,7 @@
       drafts[key] = text + (drafts[key] ? '\n\n' + drafts[key] : '');
       var b = document.getElementById('box');
       if (b && b.getAttribute('data-for') === key) b.value = drafts[key];
-      failed(kind === 'idea' ? 'Your idea' : 'Your note');
+      failed(send ? 'Sending your note to Claude Code' : kind === 'idea' ? 'Your idea' : 'Your note');
     });
   }
 
@@ -538,7 +594,7 @@
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     var d = b.dataset;
     // A card with news opens on what is new.
-    if (d.open) return go(d.open, 'news' in d ? 'finished' : 'waiting');
+    if (d.open) return go(d.open, d.land || 'waiting');
     if ('home' in d) return go('');
     if (d.tab) { view.tab = d.tab; sure = ''; hint = ''; return draw(); }
     if (d.steps) { allSteps[d.steps] = !allSteps[d.steps]; return draw(); }
@@ -555,7 +611,9 @@
       return saveTick(d.tick, t && t.done ? { done: false } : { done: true, choice: '' });
     }
     if (d.pick) { var c = ticks[d.pick]; return saveTick(d.pick, c && c.choice === d.choice ? { done: false } : { done: true, choice: d.choice }); }
-    if (d.add) return addNote(d.add);
+    if (d.add) return addNote(d.add, 'now' in d);
+    if (d.send) return sendNote(d.send, true);
+    if (d.unsend) return sendNote(d.unsend, false);
     if (d.del) { sure = d.del; return draw(); }
     if ('keep' in d) { sure = ''; return draw(); }
     if (d.gone) return removeNote(d.gone);
@@ -563,6 +621,7 @@
 
   app.addEventListener('input', function (e) {
     if (e.target.id !== 'box') return;
+    if (hint === 'empty' && e.target.value.trim()) { hint = ''; draw(); }
     var key = e.target.getAttribute('data-for');
     if (e.target.value) drafts[key] = e.target.value; else delete drafts[key];
   });
@@ -571,8 +630,9 @@
   function fromHash() {
     var id = decodeURIComponent((location.hash || '').slice(1));
     var ok = data && data.apps.some(function (a) { return a.id === id; });
-    if ((ok ? id : '') !== view.app) { delete fresh[view.app]; view = { app: ok ? id : '', tab: 'waiting' }; sure = ''; hint = ''; draw(); window.scrollTo(0, 0); }
+    if ((ok ? id : '') !== view.app) { delete fresh[view.app]; freshAns = {}; view = { app: ok ? id : '', tab: 'waiting' }; sure = ''; hint = ''; draw(); window.scrollTo(0, 0); }
   }
+  document.addEventListener('visibilitychange', function () { if (watching()) draw(); });
   window.addEventListener('hashchange', fromHash);
   window.addEventListener('popstate', fromHash);
   var wide = window.matchMedia('(min-width: 720px)');
@@ -601,7 +661,8 @@
         snap.docs.forEach(function (doc) {
           var v = doc.data() || {};
           if (typeof v.text !== 'string' || typeof v.app !== 'string') return;
-          n.push({ id: doc.id, app: v.app, kind: v.kind === 'idea' ? 'idea' : 'note', text: v.text, at: typeof v.at === 'string' ? v.at : '' });
+          n.push({ id: doc.id, app: v.app, kind: v.kind === 'idea' ? 'idea' : 'note', text: v.text, at: typeof v.at === 'string' ? v.at : '',
+            send: v.send === true, picked: typeof v.picked === 'string' ? v.picked : '', answer: typeof v.answer === 'string' ? v.answer : '', read: v.read === true });
         });
         n.sort(byNewest);
         notes = n; arrived('notes');
