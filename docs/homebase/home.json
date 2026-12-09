@@ -4,6 +4,7 @@
  "waitingCount": 17,
  "blockers": [
   {
+   "id": "all-add-your-paid-apple-team-in-xcode",
    "title": "Add your paid Apple team in Xcode",
    "apps": [
     "Outrangutan for Mac",
@@ -16,9 +17,14 @@
   {
    "name": "Outrangutan for Mac",
    "short": "Outrangutan for Mac",
+   "id": "outrangutan-for-mac",
    "standing": "Runs real shows today. On the road to the Mac App Store.",
    "nextBigStep": "Finish step 3: the app remembers your clips. Then the App Store page.",
    "whoseMove": "Claude Code, then Jon",
+   "leftOff": {
+    "date": "Dec 7",
+    "text": "Steps 1 and 2 were built. Step 3, the app remembers your clips, is up next."
+   },
    "road": [
     {
      "n": 1,
@@ -52,18 +58,70 @@
     }
    ],
    "waiting": [
-    "Add your paid Apple team in Xcode",
-    "Drag a cue to reorder it with the real mouse",
-    "Pick how a sound cue behaves",
-    "Try on the real rig"
+    {
+     "title": "Add your paid Apple team in Xcode",
+     "detail": "Needed before anything can be sent to Apple.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "all-add-your-paid-apple-team-in-xcode",
+     "alsoHolds": [
+      "Flowmingo app",
+      "Cueola app"
+     ]
+    },
+    {
+     "title": "Drag a cue to reorder it with the real mouse",
+     "detail": "The fix is in, but only a real drag proves it. Try it idle and with a clip playing.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "outrangutan-for-mac-drag-a-cue-to-reorder-it-with-the-real-mouse",
+     "alsoHolds": []
+    },
+    {
+     "title": "Pick how a sound cue behaves",
+     "detail": "On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right?",
+     "tag": "Decide",
+     "pick": [
+      "Picture off air",
+      "Side by side"
+     ],
+     "id": "outrangutan-for-mac-pick-how-a-sound-cue-behaves",
+     "alsoHolds": []
+    },
+    {
+     "title": "Try on the real rig",
+     "detail": "Sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "outrangutan-for-mac-try-on-the-real-rig",
+     "alsoHolds": []
+    }
+   ],
+   "finished": [
+    {
+     "date": "Dec 7",
+     "text": "App Store step 1 (the app set up the way Apple asks) and step 2 (the safety rules and what the app is allowed to reach)."
+    },
+    {
+     "date": "Oct 16",
+     "text": "the round after the first real show (faster starts, no stutter, drag media in)."
+    }
+   ],
+   "parking": [
+    "SDI and NDI out. It needs the cards first."
    ]
   },
   {
    "name": "Flowmingo app (iPad, Mac)",
    "short": "Flowmingo app",
+   "id": "flowmingo-app",
    "standing": "Three steps are built. It has never been tried with a real show.",
    "nextBigStep": "Try it with a real show. Then TestFlight on the class iPads.",
    "whoseMove": "Jon",
+   "leftOff": {
+    "date": "Dec 7",
+    "text": "The script editor, the Insert bar and a bigger Message box were built."
+   },
    "road": [
     {
      "n": 1,
@@ -91,17 +149,57 @@
     }
    ],
    "waiting": [
-    "Try it with a real show",
-    "Try a real iPad with a real monitor",
-    "Add your paid Apple team in Xcode"
-   ]
+    {
+     "title": "Try it with a real show",
+     "detail": "Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "flowmingo-app-try-it-with-a-real-show",
+     "alsoHolds": []
+    },
+    {
+     "title": "Try a real iPad with a real monitor",
+     "detail": "The talent picture should go to the monitor by itself and the controls stay on the iPad.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "flowmingo-app-try-a-real-ipad-with-a-real-monitor",
+     "alsoHolds": []
+    },
+    {
+     "title": "Add your paid Apple team in Xcode",
+     "detail": "Until then it cannot go on the class iPads.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "all-add-your-paid-apple-team-in-xcode",
+     "alsoHolds": [
+      "Outrangutan for Mac",
+      "Cueola app"
+     ]
+    }
+   ],
+   "finished": [
+    {
+     "date": "Dec 7",
+     "text": "script editor, insert bar, a bigger Message box."
+    },
+    {
+     "date": "Dec 6",
+     "text": "the app on its own, then the link to a show."
+    }
+   ],
+   "parking": []
   },
   {
    "name": "Cueola app (Mac, iPad, iPhone)",
    "short": "Cueola app",
+   "id": "cueola-app",
    "standing": "Step 1 is built. It has not been tried on a real device.",
    "nextBigStep": "Try step 1 on a real device. Then step 2, build the rundown.",
    "whoseMove": "Jon, then Claude Code",
+   "leftOff": {
+    "date": "Dec 7",
+    "text": "Step 1 was built: sign in, your shows and the live rundown table."
+   },
    "road": [
     {
      "n": 1,
@@ -147,16 +245,45 @@
     }
    ],
    "waiting": [
-    "Add your paid Apple team in Xcode",
-    "Try step 1"
-   ]
+    {
+     "title": "Add your paid Apple team in Xcode",
+     "detail": "Until then the app cannot go on a real iPad or iPhone.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "all-add-your-paid-apple-team-in-xcode",
+     "alsoHolds": [
+      "Outrangutan for Mac",
+      "Flowmingo app"
+     ]
+    },
+    {
+     "title": "Try step 1",
+     "detail": "On the Mac, then on an iPad and an iPhone once the team is in.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "cueola-app-try-step-1",
+     "alsoHolds": []
+    }
+   ],
+   "finished": [
+    {
+     "date": "Dec 7",
+     "text": "the plan, and step 1 built on this Mac."
+    }
+   ],
+   "parking": []
   },
   {
    "name": "Vixel for Mac",
    "short": "Vixel for Mac",
+   "id": "vixel-for-mac",
    "standing": "Step 1 is built. It has not been on the real projector yet.",
    "nextBigStep": "Step 2, shapes with more points. The plan for it is not written yet.",
    "whoseMove": "Claude Code",
+   "leftOff": {
+    "date": "Oct 24",
+    "text": "Step 1 was built: light on the wall."
+   },
    "road": [
     {
      "n": 1,
@@ -226,27 +353,128 @@
     }
    ],
    "waiting": [
-    "Try it on the real projector",
-    "Drag a corner with the real mouse",
-    "Say OK to Vixel's new words",
-    "Pick the first real wall or project"
-   ]
+    {
+     "title": "Try it on the real projector",
+     "detail": "Set the Mac to extend the display, not mirror it. Check full screen and that the pointer hides.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "vixel-for-mac-try-it-on-the-real-projector",
+     "alsoHolds": []
+    },
+    {
+     "title": "Drag a corner with the real mouse",
+     "detail": "Only a real drag proves it.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "vixel-for-mac-drag-a-corner-with-the-real-mouse",
+     "alsoHolds": []
+    },
+    {
+     "title": "Say OK to Vixel's new words",
+     "detail": "So they can go in the glossary: output, surface, corner, test pattern, keystone, perspective, Edit, Grid on All, Learn Mode. What each one means is in the Vixel word list.",
+     "tag": "Decide",
+     "pick": [],
+     "id": "vixel-for-mac-say-ok-to-vixel-s-new-words",
+     "alsoHolds": []
+    },
+    {
+     "title": "Pick the first real wall or project",
+     "detail": "To aim the app at.",
+     "tag": "Decide",
+     "pick": [],
+     "id": "vixel-for-mac-pick-the-first-real-wall-or-project",
+     "alsoHolds": []
+    }
+   ],
+   "finished": [
+    {
+     "date": "Oct 24",
+     "text": "step 1."
+    }
+   ],
+   "parking": []
   },
   {
    "name": "Cueola website",
    "short": "Cueola website",
+   "id": "cueola-website",
    "standing": "Live and used in class. Small fixes only.",
    "nextBigStep": "None. Small fixes as they come up.",
    "whoseMove": "Both",
+   "leftOff": {
+    "date": "Dec 8",
+    "text": "The rundown fits a small iPad. It is on the live site."
+   },
    "road": [],
    "waiting": [
-    "Try the rundown on the iPad mini",
-    "Run the new prompter across two real devices",
-    "Two rule updates in the cloud",
-    "Say OK to the new prompter words",
-    "The prompter lessons describe the old controls",
-    "Design calls in the trim plan"
-   ]
+    {
+     "title": "Try the rundown on the iPad mini",
+     "detail": "Hold it on its side. All six departments should show with no sideways scroll, and Go Live should be on screen. It is on the live site now.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "cueola-website-try-the-rundown-on-the-ipad-mini",
+     "alsoHolds": []
+    },
+    {
+     "title": "Run the new prompter across two real devices",
+     "detail": "It was only tried in several tabs of one browser. Try an operator on one computer and the talent screen on another, with a real Stream Deck.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "cueola-website-run-the-new-prompter-across-two-real-devices",
+     "alsoHolds": []
+    },
+    {
+     "title": "Two rule updates in the cloud",
+     "detail": "One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.",
+     "tag": "OK to publish",
+     "pick": [],
+     "id": "cueola-website-two-rule-updates-in-the-cloud",
+     "alsoHolds": []
+    },
+    {
+     "title": "Say OK to the new prompter words",
+     "detail": "So they can go in the glossary: Back, Ahead, Follow, Send change.",
+     "tag": "Decide",
+     "pick": [],
+     "id": "cueola-website-say-ok-to-the-new-prompter-words",
+     "alsoHolds": []
+    },
+    {
+     "title": "The prompter lessons describe the old controls",
+     "detail": "They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "cueola-website-the-prompter-lessons-describe-the-old-controls",
+     "alsoHolds": []
+    },
+    {
+     "title": "Design calls in the trim plan",
+     "detail": "About ten are still open. No rush.",
+     "tag": "Decide",
+     "pick": [],
+     "id": "cueola-website-design-calls-in-the-trim-plan",
+     "alsoHolds": []
+    }
+   ],
+   "finished": [
+    {
+     "date": "Nov 23",
+     "text": "the new teleprompter (one control set on every screen, script lives in the rundown rows)."
+    },
+    {
+     "date": "Nov 23",
+     "text": "the admin side (assign a new admin, share a show, the Apple look)."
+    },
+    {
+     "date": "Oct 17",
+     "text": "the grading view, one student at a time."
+    },
+    {
+     "date": "Oct 16",
+     "text": "cue words per department, the user agreement."
+    }
+   ],
+   "parking": []
   }
  ]
 }

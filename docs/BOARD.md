@@ -14,6 +14,10 @@ This page is the rundown for the work. One row per product. It shows what is bei
 - **(Pick: A | B)** at the end of a line: an either/or question. The phone page shows the answers as keys to tap.
 - **The road**: every big step for the product, in order. Each line ends with where it stands: (done), (built) for built and pushed but not yet tried by Jon, (now), (next) or (later). The step's name is in bold. Home Base draws its cards from this.
 - **Standing**, **Next big step** and **Whose move**: one line each, for the Home Base card.
+- **Left off**: the last thing worked on, with its date first. Home Base shows it under Pick up where you left off.
+- **Parking lot**: ideas that are not for now, one per line. Home Base shows them in the app's Parking lot tab.
+- **(Shared)** at the end of a Waiting line: one job that holds up more than one app. Put it on the line in every app it holds up, with the same title. Home Base shows it once on top, and one tick covers them all.
+- **(Tag: ...)** at the end of a Waiting line: the one tag Home Base shows on it (Try on gear, Decide, OK to publish or Yours to do). Leave it off and Home Base works it out from the title.
 
 A step is **done** when four things are true:
 
@@ -56,6 +60,8 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
+**Left off:** Dec 8. The rundown fits a small iPad. It is on the live site.
+
 **Waiting on Jon**
 
 - [ ] **Try the rundown on the iPad mini.** Hold it on its side. All six departments should show with no sideways scroll, and Go Live should be on screen. It is on the live site now. (Since Dec 8)
@@ -63,7 +69,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Two rule updates in the cloud.** One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.
 - [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
 - [ ] **The prompter lessons describe the old controls.** They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours. (Since Nov 23)
-- [ ] **Design calls in the trim plan.** About ten are still open in `docs/v3-debloat-plan.md`. No rush.
+- [ ] **Design calls in the trim plan.** About ten are still open. No rush.
 
 **Done**
 
@@ -98,9 +104,11 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **Whose move:** Jon, then Claude Code
 
+**Left off:** Dec 7. Step 1 was built: sign in, your shows and the live rundown table.
+
 **Waiting on Jon**
 
-- [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone.
+- [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone. (Shared)
 - [ ] **Try step 1** on the Mac, then on an iPad and an iPhone once the team is in.
 
 **Done**
@@ -133,19 +141,25 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 
 **Whose move:** Claude Code, then Jon
 
+**Left off:** Dec 7. Steps 1 and 2 were built. Step 3, the app remembers your clips, is up next.
+
 **Waiting on Jon**
 
-- [ ] **Add your paid Apple team in Xcode.** Same as the Cueola app. Needed before anything can be sent to Apple.
+- [ ] **Add your paid Apple team in Xcode.** Needed before anything can be sent to Apple. (Shared)
 - [ ] **Drag a cue to reorder it with the real mouse.** The fix is in, but only a real drag proves it. Try it idle and with a clip playing. (Since Nov 17)
 - [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28) (Phone) (Pick: Picture off air | Side by side)
 - [ ] **Try on the real rig:** sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen. (Since Sep 30)
 
 **Done**
 
-- Dec 7: App Store step 1 (an Xcode project) and step 2 (the safety rules and what the app is allowed to reach).
+- Dec 7: App Store step 1 (the app set up the way Apple asks) and step 2 (the safety rules and what the app is allowed to reach).
 - Oct 16: the round after the first real show (faster starts, no stutter, drag media in).
 
 **Steps still ahead:** 5 send it to Apple (TestFlight, then review). Later, not on this road: SDI and NDI out, which needs the cards.
+
+**Parking lot**
+
+- SDI and NDI out. It needs the cards first.
 
 ---
 
@@ -170,15 +184,17 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
+**Left off:** Dec 7. The script editor, the Insert bar and a bigger Message box were built.
+
 **Waiting on Jon**
 
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
 - [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
-- [ ] **Add your paid Apple team in Xcode.** Same one step as the other apps.
+- [ ] **Add your paid Apple team in Xcode.** Until then it cannot go on the class iPads. (Shared)
 
 **Done**
 
-- Dec 7: script editor, insert bar, a bigger Message box (pushed).
+- Dec 7: script editor, insert bar, a bigger Message box.
 - Dec 6: the app on its own, then the link to a show.
 
 ---
@@ -211,11 +227,13 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 
 **Whose move:** Claude Code
 
+**Left off:** Oct 24. Step 1 was built: light on the wall.
+
 **Waiting on Jon**
 
 - [ ] **Try it on the real projector.** Set the Mac to extend the display, not mirror it. Check full screen and that the pointer hides. (Since Oct 24)
-- [ ] **Drag a corner with the real mouse.** Test mode cannot prove a real drag. (Since Oct 24)
-- [ ] **Say OK to Vixel's new words** so they can go in the glossary: output, surface, corner, test pattern, keystone, perspective, Edit, Grid on All, Learn Mode. What each one means is in `docs/vixel/WORDS.md`. (Phone)
+- [ ] **Drag a corner with the real mouse.** Only a real drag proves it. (Since Oct 24)
+- [ ] **Say OK to Vixel's new words** so they can go in the glossary: output, surface, corner, test pattern, keystone, perspective, Edit, Grid on All, Learn Mode. What each one means is in the Vixel word list. (Phone)
 - [ ] **Pick the first real wall or project** to aim the app at. (Phone)
 
 **Done**

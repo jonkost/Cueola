@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Base</title>
-<meta name="claude:search" content="Home Base is the home screen for a suite of TV production apps. It shows one card per app with its road as a step count and a progress bar, the next big step, and whose move it is. A banner on top shows any job that holds up more than one app. Each card can open its road and the list of things waiting. Dark, calm, built for a phone held in one hand. Also called a project home page or product overview.">
+<meta name="claude:search" content="Home Base is the home screen for a suite of TV production apps. It shows one card per app with its road as a step count and a progress bar, the next big step, and whose move it is. A banner on top shows any job that holds up more than one app. Opening an app shows its own screen: every step of its road, where the work left off, and four tabs for what is waiting, notes, finished work and a parking lot of ideas. Boxes can be ticked and notes written, and both are saved. Dark, calm, built for a phone held in one hand. Also called a project home page or product overview.">
 <style>
   /* Colors, corners and buttons come from cueola.live (the Glacier theme). No web fonts, no shadows. */
   :root {
@@ -12,7 +12,7 @@
     --text:#e4ecf8; --text2:#94a8c8;
     --empty:#4a5a8c;
     --accent:#5b8df8; --accent-ink:#a9c3ff;
-    --green:#3dd590; --yellow:#f5c842;
+    --green:#3dd590; --yellow:#f5c842; --save:#d63a31;
     --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
     --display:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Arial,sans-serif;
     --r-control:12px; --r-group:16px; --r-panel:22px;
@@ -21,8 +21,10 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
   body { padding: calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 48px) calc(env(safe-area-inset-left) + 20px); }
+  body.inside { padding-bottom: calc(env(safe-area-inset-bottom) + 120px); }
   main { max-width: 1080px; margin: 0 auto; }
-  h1, h2, h3, p { margin: 0; }
+  body.inside main { max-width: 720px; }
+  h1, h2, h3, h4, p { margin: 0; }
 
   .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
   .top h1 { font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1.1; }
@@ -48,7 +50,8 @@
   .head { display: flex; align-items: center; gap: 14px; }
   /* A plain stand-in tile until Jon's art is ready. Full square, square corners. */
   .tile { flex: none; width: 56px; height: 56px; background: var(--empty); color: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 22px; font-weight: 800; }
-  .head h3 { font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.2; }
+  .head h3, .head h1 { font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.2; }
+  .head h1 { font-size: 26px; font-weight: 800; }
   .head p { color: var(--text2); font-size: 14.5px; margin-top: 3px; }
 
   .roadline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -67,21 +70,33 @@
   .who.claude { color: var(--accent-ink); }
   .who.both { color: var(--green); }
 
-  /* A button always looks like a button: a filled shape with a clear edge, a label and an arrow. */
-  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
-  .btns.solo { grid-template-columns: 1fr; }
-  .btn { -webkit-appearance: none; appearance: none; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--text2); border-radius: var(--r-control); background: var(--s4); color: var(--text); font: 600 16px var(--sans); display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
-  .btn:hover, .btn:active { background: #323c6a; }
-  .btn:focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px; }
-  .btn svg { flex: none; transition: transform .15s; }
-  .btn[aria-expanded="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  /* A button always looks like a button: a filled shape with a clear edge and a label. */
+  .btn { -webkit-appearance: none; appearance: none; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--text2); border-radius: var(--r-control); background: var(--s4); color: var(--text); font: 600 16px var(--sans); display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; }
+  .btn:active { background: #323c6a; }
+  @media (hover: hover) { .btn:hover { background: #323c6a; } .btn.save:hover { background: #bf3129; } }
+  .btn:focus-visible, .check:focus-visible, textarea:focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px; }
+  .btn svg { flex: none; }
+  .btn.open { margin-top: auto; }
+  .btn.mid { justify-content: center; }
+  .btn.lead { justify-content: flex-start; }
+  .btn[aria-selected="true"], .btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.save { background: var(--save); border-color: var(--save); color: #fff; justify-content: center; }
+  .btn.save:active { background: #bf3129; }
+  .btn.sure { border-color: var(--yellow); color: var(--yellow); }
+  .btn[disabled], .check[disabled] { opacity: .5; cursor: default; }
 
-  .panel[hidden] { display: none; }
-  .panel h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text2); }
-  .panel ol, .panel ul { list-style: none; margin: 0; padding: 0; }
+  /* Inside one app. */
+  .crumbs { margin-bottom: 22px; }
+  .crumbs .btn { display: inline-flex; }
+  .phead { margin-bottom: 26px; }
+  .block { background: var(--s1); border-radius: var(--r-panel); padding: 20px; margin-bottom: 14px; }
+  .block > h2 { font-family: var(--display); font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .left p { font-size: 17px; font-weight: 600; line-height: 1.4; margin-top: 4px; }
+  .left .when { color: var(--text2); font-size: 14.5px; margin-top: 6px; }
+
+  ol, ul { list-style: none; margin: 0; padding: 0; }
+  .steps { margin-top: 14px; }
   .steps li { display: grid; grid-template-columns: 30px 1fr; gap: 4px 10px; padding: 14px 0; border-top: 1px solid var(--hair); }
-  .steps li:first-child { border-top: 0; padding-top: 4px; }
   .steps .n { width: 28px; height: 28px; border-radius: 50%; background: var(--s3); color: var(--text2); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
   .steps li.done .n { background: var(--green); color: #06281a; }
   .steps li.built .n { background: var(--accent); color: #0a0d18; }
@@ -93,9 +108,50 @@
   .steps li.built .st { color: var(--accent-ink); }
   .steps li.now .st { color: var(--yellow); }
   .steps .dt { grid-column: 2; color: var(--text2); font-size: 14.5px; }
-  .waits li { padding: 12px 0; border-top: 1px solid var(--hair); font-size: 16px; font-weight: 600; line-height: 1.35; }
-  .waits li:first-child { border-top: 0; padding-top: 4px; }
-  .waits .none { color: var(--text2); font-weight: 400; }
+  .more { width: 100%; margin-top: 6px; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 26px 0 14px; }
+  .tabs .btn b { font-family: var(--display); font-size: 18px; font-weight: 800; }
+  .state { color: var(--text2); font-size: 14.5px; margin-bottom: 12px; }
+  .state.warn { color: var(--yellow); font-weight: 600; }
+
+  .waits li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--hair); }
+  .waits li:first-child, .list li:first-child { border-top: 0; padding-top: 4px; }
+  .check { -webkit-appearance: none; appearance: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--text2); border-radius: 10px; background: var(--s4); color: transparent; display: grid; place-items: center; cursor: pointer; }
+  .check[aria-checked="true"] { background: var(--green); border-color: var(--green); color: #06281a; }
+  .tag { font-size: 13.5px; font-weight: 700; color: var(--text2); }
+  .tag.gear { color: var(--accent-ink); }
+  .tag.decide { color: var(--yellow); }
+  .tag.publish { color: var(--green); }
+  .waits .nm { font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .waits .dt, .waits .also { color: var(--text2); font-size: 15px; margin-top: 4px; }
+  .waits li.ticked .nm { opacity: .6; }
+  .waits li.ticked .dt, .waits li.ticked .also { opacity: .85; }
+  .waits .hint { color: var(--yellow); font-size: 14.5px; font-weight: 600; margin-top: 8px; }
+  .waits .filed { color: var(--green); font-size: 14.5px; font-weight: 600; margin-top: 6px; }
+  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .picks .btn { justify-content: center; text-align: center; }
+
+  textarea { display: block; width: 100%; min-height: 96px; margin: 6px 0 10px; padding: 12px 14px; border: 1.5px solid var(--text2); border-radius: var(--r-control); background: var(--bg); color: var(--text); font: 400 17px/1.45 var(--sans); resize: vertical; }
+  .write .btn { width: 100%; }
+  .list { margin-top: 18px; }
+  .list li { padding: 16px 0; border-top: 1px solid var(--hair); }
+  .list .txt { font-size: 17px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .list .meta { color: var(--text2); font-size: 14px; margin-top: 4px; }
+  .list .btn { margin-top: 10px; min-height: 44px; }
+  .list .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .list .pair .btn { justify-content: center; }
+  .none { color: var(--text2); font-size: 16px; padding: 6px 0; }
+
+  /* The thumb bar: the two things within reach of one thumb. */
+  .thumb { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--hair); padding: 10px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 20px); }
+  .thumb div { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .thumb .btn { min-height: 52px; justify-content: center; }
+  .trouble { color: var(--yellow); font-size: 15px; font-weight: 600; }
+  .thumb .trouble { max-width: 720px; margin: 0 auto 8px; }
+  .trouble:empty { display: none; }
+  .blocker.ticked { background: var(--s1); border-left-color: var(--green); }
+  .blocker.ticked .label { color: var(--green); }
 
   .foot { margin-top: 36px; color: var(--text2); font-size: 14px; line-height: 1.6; }
   .oops { background: var(--s1); border-radius: var(--r-group); padding: 20px; }
@@ -104,9 +160,10 @@
     body { padding-left: calc(env(safe-area-inset-left) + 32px); padding-right: calc(env(safe-area-inset-right) + 32px); padding-top: calc(env(safe-area-inset-top) + 44px); }
     .top h1 { font-size: 44px; }
     .facts { grid-template-columns: 1fr 1fr; }
-    /* Two columns that stack on their own, so opening one road leaves no holes. */
+    /* Two columns that stack on their own, so cards of different heights leave no holes. */
     .cards { grid-template-columns: 1fr 1fr; align-items: start; }
     .col { display: flex; flex-direction: column; gap: 14px; }
+    .tabs { grid-template-columns: repeat(4, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -116,10 +173,27 @@
 <script>
 (function () {
   var app = document.getElementById('app');
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-  var ARROW = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var WORD = { done: 'Done', built: 'Built. Try it next', now: 'Now', next: 'Next', later: 'Later' };
+  function icon(d) { return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  var GO = icon('M7 4l5 5-5 5'), BACK = icon('M11 4L6 9l5 5'), PLUS = icon('M9 3v12M3 9h12');
+  var TICK = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var WORD = { done: 'Done', built: 'Built, not tried yet', now: 'Now', next: 'Next', later: 'Later' };
+  var TAGCLASS = { 'Try on gear': 'gear', 'Decide': 'decide', 'OK to publish': 'publish', 'Yours to do': 'yours' };
+  var TABS = [['waiting', 'Waiting'], ['notes', 'Notes'], ['finished', 'Finished'], ['parking', 'Parking lot']];
+
+  // What the page knows.
+  var data = null;                 // the board, from home.json
+  var view = { app: '', tab: 'waiting' };
+  var allSteps = {};               // app id -> true once "show every step" was tapped
+  var ticks = {};                  // waiting id -> { done, choice }
+  var notes = [];                  // { id, app, kind: note | idea, text, at }
+  var store = 'wait';              // wait | ready | slow | off
+  var db = null;
+  var sure = '';                   // the note whose Remove was tapped once
+  var hint = '';                   // the question whose box was tapped before an answer
+  var drafts = {};                 // app/tab -> words typed but not saved yet
+  var trouble = '';                // a save that did not go through
 
   function who(m) {
     var first = /^jon/i.test(m) ? 'jon' : /^claude/i.test(m) ? 'claude' : 'both';
@@ -138,74 +212,365 @@
       '<div class="bar" role="img" aria-label="' + esc(count) + '">' + bar + '</div></div>';
   }
 
-  function card(a, i, tile, shared) {
-    var steps = a.road.map(function (s) {
-      return '<li class="' + s.status + '"><span class="n">' + s.n + '</span><div><div class="st">' + WORD[s.status] + '</div><div class="nm">' + esc(s.name) + '</div></div>' +
-        (s.detail ? '<div class="dt">' + esc(s.detail) + '</div>' : '') + '</li>';
-    }).join('');
-    var mine = a.waiting.filter(function (w) { return shared.indexOf(w) < 0; });
-    var waits = mine.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') || '<li class="none">Nothing else. Only the job at the top of the page.</li>';
-    var b1 = steps ? '<button class="btn" type="button" aria-expanded="false" aria-controls="road' + i + '"><span>The road</span>' + ARROW + '</button>' : '';
-    var b2 = '<button class="btn" type="button" aria-expanded="false" aria-controls="wait' + i + '"><span>Waiting (' + mine.length + ')</span>' + ARROW + '</button>';
+  function tiles() {
+    // Stand-in tiles: one letter, or two when two apps start with the same letter.
+    var firsts = data.apps.map(function (a) { return a.short.charAt(0); });
+    return data.apps.map(function (a, i) {
+      var twice = firsts.filter(function (f) { return f === firsts[i]; }).length > 1;
+      var w = a.short.split(' ');
+      return twice && w[1] ? (w[0].charAt(0) + w[1].charAt(0)).toUpperCase() : firsts[i];
+    });
+  }
+  function byNewest(x, y) { return x.at < y.at ? 1 : x.at > y.at ? -1 : 0; }
+  function isDone(w) { return !!(ticks[w.id] && ticks[w.id].done); }
+  function mine(a, kind) { return notes.filter(function (n) { return n.app === a.id && n.kind === kind; }); }
+
+  // ---------- Home ----------
+  function card(a, tile) {
     return '<article class="card">' +
       '<div class="head"><div class="tile" aria-hidden="true">' + esc(tile) + '</div><div><h3>' + esc(a.short) + '</h3><p>' + esc(a.standing) + '</p></div></div>' +
       roadLine(a) +
       '<div class="next"><span class="label">Next big step</span><p>' + esc(a.nextBigStep) + '</p></div>' +
       '<div><span class="label">Whose move</span>' + who(a.whoseMove) + '</div>' +
-      '<div class="btns' + (steps ? '' : ' solo') + '">' + b1 + b2 + '</div>' +
-      (steps ? '<div class="panel" id="road' + i + '" hidden><h4>Every step, in order</h4><ol class="steps">' + steps + '</ol></div>' : '') +
-      '<div class="panel" id="wait' + i + '" hidden><h4>Waiting on you</h4><ul class="waits">' + waits + '</ul></div>' +
+      '<button class="btn open" type="button" data-open="' + esc(a.id) + '" data-k="open-' + esc(a.id) + '"><span>Open ' + esc(a.short) + '</span>' + GO + '</button>' +
       '</article>';
   }
 
-  function draw(d) {
-    var shared = d.blockers.map(function (b) { return b.title; });
-    // Stand-in tiles: one letter, or two when two apps start with the same letter.
-    var firsts = d.apps.map(function (a) { return a.short.charAt(0); });
-    var tiles = d.apps.map(function (a, i) {
-      var twice = firsts.filter(function (f) { return f === firsts[i]; }).length > 1;
-      var w = a.short.split(' ');
-      return twice && w[1] ? (w[0].charAt(0) + w[1].charAt(0)).toUpperCase() : firsts[i];
-    });
-    var cards = d.apps.map(function (a, i) { return card(a, i, tiles[i], shared); });
+  function home() {
+    var t = tiles();
+    var cards = data.apps.map(function (a, i) { return card(a, t[i]); });
     var left = cards.filter(function (c, i) { return i % 2 === 0; }).join('');
     var right = cards.filter(function (c, i) { return i % 2 === 1; }).join('');
+    // What still waits: every waiting line not ticked yet. A shared job counts once.
+    var open = {};
+    data.apps.forEach(function (a) { a.waiting.forEach(function (w) { if (!isDone(w)) open[w.id] = 1; }); });
+    var count = Object.keys(open).length;
 
-    var html = '<header class="top"><h1>Home Base</h1><span class="sub">Cueola suite</span></header>';
-    d.blockers.forEach(function (b) {
-      html += '<section class="blocker"><span class="label">Holding up ' + b.apps.length + ' apps</span><h2>' + esc(b.title) + '</h2>' +
+    var html = '<header class="top"><h1>Home Base</h1><span class="sub">Cueola suite</span></header>' +
+      '<p class="trouble" role="status" style="margin-bottom:14px">' + esc(trouble) + '</p>';
+    data.blockers.forEach(function (b) {
+      var ticked = !!(ticks[b.id] && ticks[b.id].done);
+      html += '<section class="blocker' + (ticked ? ' ticked' : '') + '"><span class="label">' + (ticked ? 'Ticked. Claude Code will file it.' : 'Holding up ' + b.apps.length + ' apps') + '</span><h2>' + esc(b.title) + '</h2>' +
         '<p>One job. It frees ' + esc(list(b.apps)) + '.</p></section>';
     });
     html += '<div class="facts">' +
-      '<div class="fact"><span class="label">Waiting on you</span><div class="what">' + d.waitingCount + ' things, across all the apps</div></div>' +
-      '<div class="fact"><span class="label">Just built</span><div class="what">' + esc(d.latestBuilt) + '</div></div>' +
+      '<div class="fact"><span class="label">Waiting on you</span><div class="what">' + count + (count === 1 ? ' thing' : ' things') + ', across all the apps</div></div>' +
+      '<div class="fact"><span class="label">Just built</span><div class="what">' + esc(data.latestBuilt) + '</div></div>' +
       '</div>';
-    html += '<h2 class="section">Your apps</h2><section class="cards" aria-label="Your apps"><div class="col">' + left + '</div><div class="col">' + right + '</div></section>';
+    html += '<h2 class="section">Your apps</h2><section class="cards" aria-label="Your apps">' +
+      (window.matchMedia('(min-width: 720px)').matches ? '<div class="col">' + left + '</div><div class="col">' + right + '</div>' : cards.join('')) + '</section>';
     html += '<p class="foot">Filled from the project board. The square letter tiles are stand-ins until your art is ready.</p>';
-    app.innerHTML = html;
-    // On a phone the cards read in board order: left, right, left, right.
-    if (!window.matchMedia('(min-width: 720px)').matches) {
-      app.querySelector('.cards').innerHTML = cards.join('');
-    }
+    return html;
   }
 
-  app.addEventListener('click', function (e) {
-    var b = e.target.closest('.btn'); if (!b) return;
-    var open = b.getAttribute('aria-expanded') !== 'true';
-    // One panel open per card, so a little shows at a time.
-    b.parentNode.querySelectorAll('.btn').forEach(function (o) {
-      o.setAttribute('aria-expanded', 'false');
-      document.getElementById(o.getAttribute('aria-controls')).hidden = true;
+  // ---------- Inside one app ----------
+  function steps(a) {
+    if (!a.road.length) return '';
+    var laters = a.road.filter(function (s) { return s.status === 'later'; });
+    var fold = laters.length > 2 && !allSteps[a.id];
+    var shown = fold ? a.road.filter(function (s) { return s.status !== 'later' || s === laters[0]; }) : a.road;
+    var html = '<ol class="steps">' + shown.map(function (s) {
+      return '<li class="' + s.status + '"><span class="n">' + s.n + '</span><div><div class="st">' + WORD[s.status] + '</div><div class="nm">' + esc(s.name) + '</div></div>' +
+        (s.detail && (s.status === 'now' || s.status === 'next') ? '<div class="dt">' + esc(s.detail) + '</div>' : '') + '</li>';
+    }).join('') + '</ol>';
+    if (laters.length > 2) {
+      html += '<button class="btn mid more" type="button" data-steps="' + esc(a.id) + '" data-k="steps">' +
+        (fold ? 'Show ' + (laters.length - 1) + ' more steps' : 'Show fewer steps') + '</button>';
+    }
+    return html;
+  }
+
+  function stateLine() {
+    if (store === 'wait') return '<p class="state" role="status">Getting your ticks and notes.</p>';
+    if (store === 'slow') return '<p class="state warn" role="status">Your ticks and notes are slow to arrive. Ticking and writing are off until they do.</p>';
+    if (store === 'off') return '<p class="state warn" role="status">Ticks and notes cannot be saved right now. Close this page and open Home Base again. If it keeps happening, tell Claude Code.</p>';
+    return '';
+  }
+
+  function waitingTab(a) {
+    if (!a.waiting.length) return '<p class="none">Nothing is waiting on you here.</p>';
+    var off = store !== 'ready' ? ' disabled' : '';
+    return '<ul class="waits">' + a.waiting.map(function (w) {
+      var t = ticks[w.id] || {};
+      var picks = w.pick.length ? '<div class="picks">' + w.pick.map(function (p, i) {
+        return '<button class="btn" type="button" aria-pressed="' + (t.choice === p) + '" data-pick="' + esc(w.id) + '" data-choice="' + esc(p) + '" data-k="pick-' + esc(w.id) + '-' + i + '"' + off + '>' + esc(p) + '</button>';
+      }).join('') + '</div>' : '';
+      return '<li class="' + (t.done ? 'ticked' : '') + '">' +
+        '<button class="check" type="button" role="checkbox" aria-checked="' + !!t.done + '" aria-label="' + esc(w.title) + '" data-tick="' + esc(w.id) + '" data-k="tick-' + esc(w.id) + '"' + off + '>' + TICK + '</button>' +
+        '<div><div class="tag ' + TAGCLASS[w.tag] + '">' + esc(w.tag) + '</div><div class="nm">' + esc(w.title) + '</div>' +
+        (w.detail ? '<div class="dt">' + esc(w.detail) + '</div>' : '') +
+        (w.alsoHolds.length ? '<div class="also">One tick covers ' + esc(list(w.alsoHolds)) + ' too.</div>' : '') +
+        picks +
+        (hint === w.id && !t.done ? '<div class="hint">Tap one of the two answers.</div>' : '') +
+        (t.done ? '<div class="filed">Ticked' + (t.choice ? ': ' + esc(t.choice) : '') + '. Claude Code will file it.</div>' : '') +
+        '</div></li>';
+    }).join('') + '</ul>';
+  }
+
+  function when(at) {
+    var d = new Date(at);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function writeTab(a, kind) {
+    var idea = kind === 'idea';
+    var off = store !== 'ready' ? ' disabled' : '';
+    var own = mine(a, kind);
+    var rows = own.map(function (n) {
+      var ask = sure === n.id;
+      return '<li><p class="txt">' + esc(n.text) + '</p><div class="meta">' + esc(when(n.at)) + '</div>' +
+        (ask ? '<div class="pair"><button class="btn" type="button" data-keep data-k="del-' + esc(n.id) + '">Keep</button>' +
+          '<button class="btn sure" type="button" data-gone="' + esc(n.id) + '" data-k="gone-' + esc(n.id) + '"' + off + '>Remove it</button></div>'
+          : '<button class="btn" type="button" data-del="' + esc(n.id) + '" data-k="del-' + esc(n.id) + '"' + off + '>Remove</button>') + '</li>';
     });
-    b.setAttribute('aria-expanded', String(open));
-    document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+    if (idea) rows = rows.concat(a.parking.map(function (p) { return '<li><p class="txt">' + esc(p) + '</p><div class="meta">From the project board</div></li>'; }));
+    return '<div class="write"><label class="label" for="box">' + (idea ? 'Park an idea for later' : 'Write a note') + '</label>' +
+      '<textarea id="box" data-k="box"' + off + '></textarea>' +
+      '<button class="btn save" type="button" data-add="' + kind + '" data-k="add"' + off + '>' + (idea ? 'Save idea' : 'Save note') + '</button></div>' +
+      (rows.length ? '<ul class="list">' + rows.join('') + '</ul>' : '<p class="none" style="margin-top:18px">' + (idea ? 'Nothing parked yet.' : 'No notes yet.') + '</p>');
+  }
+
+  function finishedTab(a) {
+    if (!a.finished.length) return '<p class="none">Nothing finished yet.</p>';
+    return '<ul class="list" style="margin-top:0">' + a.finished.map(function (f) {
+      return '<li><p class="txt">' + esc(f.text.charAt(0).toUpperCase() + f.text.slice(1)) + '</p><div class="meta">' + esc(f.date) + '</div></li>';
+    }).join('') + '</ul>';
+  }
+
+  function inside(a) {
+    var tile = tiles()[data.apps.indexOf(a)];
+    var counts = {
+      waiting: a.waiting.filter(function (w) { return !isDone(w); }).length,
+      notes: mine(a, 'note').length,
+      finished: a.finished.length,
+      parking: a.parking.length + mine(a, 'idea').length
+    };
+    var html = '<nav class="crumbs"><button class="btn lead" type="button" data-home data-k="back">' + BACK + '<span>Back to Home</span></button></nav>' +
+      '<header class="head phead"><div class="tile" aria-hidden="true">' + esc(tile) + '</div><div><h1>' + esc(a.short) + '</h1><p>' + esc(a.standing) + '</p></div></header>';
+
+    html += '<section class="block">' + roadLine(a) + steps(a) + '</section>';
+    html += '<section class="block next"><span class="label">Next big step</span><p>' + esc(a.nextBigStep) + '</p>' +
+      '<span class="label" style="margin-top:14px">Whose move</span>' + who(a.whoseMove) + '</section>';
+    if (a.leftOff) {
+      html += '<section class="block left"><span class="label">Pick up where you left off</span><p>' + esc(a.leftOff.text) + '</p>' +
+        '<div class="when">Last worked on ' + esc(a.leftOff.date) + '</div></section>';
+    }
+
+    html += '<div class="tabs" role="tablist" aria-label="' + esc(a.short) + '">' + TABS.map(function (t) {
+      return '<button class="btn" type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (view.tab === t[0]) + '" aria-controls="panel" data-tab="' + t[0] + '" data-k="tab-' + t[0] + '"><span>' + t[1] + '</span><b>' + counts[t[0]] + '</b></button>';
+    }).join('') + '</div>';
+    html += '<section class="block" id="panel" role="tabpanel" aria-labelledby="tab-' + view.tab + '">' +
+      (view.tab === 'finished' ? '' : stateLine()) +
+      (view.tab === 'waiting' ? waitingTab(a) : view.tab === 'notes' ? writeTab(a, 'note') : view.tab === 'finished' ? finishedTab(a) : writeTab(a, 'idea')) +
+      '</section>';
+
+    html += '<div class="thumb"><p class="trouble" role="status">' + esc(trouble) + '</p><div>' +
+      '<button class="btn" type="button" data-home data-k="thumb-home">' + BACK + '<span>Home</span></button>' +
+      '<button class="btn" type="button" data-note data-k="thumb-note">' + PLUS + '<span>Add note</span></button>' +
+      '</div></div>';
+    return html;
+  }
+
+  // ---------- Drawing ----------
+  function current() { return data && data.apps.filter(function (a) { return a.id === view.app; })[0]; }
+
+  function draw() {
+    if (!data) return;
+    // Keep what was being typed and where the finger was.
+    var at = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-k');
+    var box = document.getElementById('box');
+    var a = current();
+    document.body.className = a ? 'inside' : '';
+    var html = a ? inside(a) : home();
+    var key = view.app + '/' + view.tab;
+    // Same note box as before: leave that very box where it is and change only what is around it,
+    // so the keyboard, the cursor and the words stay put.
+    var kept = false;
+    if (a && box && box.getAttribute('data-for') === key) {
+      var fresh = document.createElement('div');
+      fresh.innerHTML = html;
+      kept = merge(app, fresh, box);
+    }
+    if (!kept) {
+      app.innerHTML = html;
+      var nb = document.getElementById('box');
+      if (nb) { nb.setAttribute('data-for', key); nb.value = drafts[key] || ''; }
+    }
+    if (kept && at === 'box') return;
+    if (at) { var el = app.querySelector('[data-k="' + at + '"]'); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+  }
+
+  // Swap in the new screen around one node that must not be touched.
+  function merge(live, fresh, box) {
+    var L = [].slice.call(live.childNodes), F = [].slice.call(fresh.childNodes), i = -1, j = -1;
+    L.forEach(function (n, k) { if (n === box || (n.contains && n.contains(box))) i = k; });
+    F.forEach(function (n, k) { if (n.nodeType === 1 && (n.id === 'box' || n.querySelector('#box'))) j = k; });
+    if (i < 0 || j < 0) return false;
+    var mine = L[i], theirs = F[j];
+    if (mine !== box && !merge(mine, theirs, box)) return false;
+    L.forEach(function (n, k) { if (k !== i) live.removeChild(n); });
+    F.forEach(function (n, k) { if (k < j) live.insertBefore(n, mine); else if (k > j) live.appendChild(n); });
+    if (mine === box) box.disabled = theirs.disabled;
+    else {
+      [].slice.call(mine.attributes).forEach(function (t) { mine.removeAttribute(t.name); });
+      [].slice.call(theirs.attributes).forEach(function (t) { mine.setAttribute(t.name, t.value); });
+    }
+    return true;
+  }
+
+  function go(id, tab) {
+    view = { app: id || '', tab: tab || 'waiting' };
+    sure = ''; hint = '';
+    // Opening an app adds one step back, so the phone's back swipe returns to the home screen.
+    try {
+      if (id && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+      if (!id && location.hash) history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+    draw();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Saving ----------
+  var lines = {};   // one write at a time for each saved thing
+  function write(path, body) {
+    var run = function () { return body === null ? db.doc(path).delete() : db.doc(path).set(body); };
+    var p = (lines[path] || Promise.resolve()).then(run, run);
+    lines[path] = p.catch(function () {});
+    p.then(function () { if (trouble) { trouble = ''; draw(); } }, function () {});
+    return p;
+  }
+  function failed(what) { trouble = what + ' did not save. Try it again.'; draw(); }
+
+  function findWait(id) {
+    var hit = null;
+    data.apps.forEach(function (a) { a.waiting.forEach(function (w) { if (w.id === id && !hit) hit = { w: w, a: a }; }); });
+    return hit;
+  }
+  function saveTick(id, next) {
+    if (store !== 'ready') return;
+    var hit = findWait(id); if (!hit) return;
+    var before = ticks[id];
+    hint = '';
+    if (next.done) ticks[id] = next; else delete ticks[id];
+    draw();
+    var body = next.done ? { done: true, choice: next.choice || '', title: hit.w.title, app: hit.w.alsoHolds.length ? 'all' : hit.a.id, at: new Date().toISOString() } : null;
+    write('ticks/' + id, body).catch(function () {
+      if (before) ticks[id] = before; else delete ticks[id];
+      failed('Your tick on "' + hit.w.title + '"');
+    });
+  }
+
+  function addNote(kind) {
+    var a = current(), box = document.getElementById('box');
+    if (!a || !box || store !== 'ready') return;
+    var text = box.value.trim();
+    if (!text) { box.focus(); return; }
+    var ref = db.collection('notes').doc();
+    var body = { app: a.id, kind: kind, text: text.slice(0, 4000), at: new Date().toISOString() };
+    var key = box.getAttribute('data-for');
+    notes.unshift({ id: ref.id, app: body.app, kind: kind, text: body.text, at: body.at });
+    box.value = ''; delete drafts[key];
+    draw();
+    write('notes/' + ref.id, body).catch(function () {
+      notes = notes.filter(function (n) { return n.id !== ref.id; });
+      // Put the words back in their box, in front of anything typed since.
+      drafts[key] = text + (drafts[key] ? '\n\n' + drafts[key] : '');
+      var b = document.getElementById('box');
+      if (b && b.getAttribute('data-for') === key) b.value = drafts[key];
+      failed(kind === 'idea' ? 'Your idea' : 'Your note');
+    });
+  }
+
+  function removeNote(id) {
+    if (store !== 'ready') return;
+    var gone = notes.filter(function (n) { return n.id === id; })[0];
+    sure = '';
+    notes = notes.filter(function (n) { return n.id !== id; });
+    draw();
+    write('notes/' + id, null).catch(function () {
+      if (gone && !notes.some(function (n) { return n.id === id; })) { notes.push(gone); notes.sort(byNewest); }
+      failed('Removing that');
+    });
+  }
+
+  // ---------- Taps ----------
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var d = b.dataset;
+    if (d.open) return go(d.open);
+    if ('home' in d) return go('');
+    if (d.tab) { view.tab = d.tab; sure = ''; hint = ''; return draw(); }
+    if (d.steps) { allSteps[d.steps] = !allSteps[d.steps]; return draw(); }
+    if ('note' in d) {
+      view.tab = 'notes'; sure = ''; hint = ''; draw();
+      var box = document.getElementById('box');
+      if (box) { box.scrollIntoView({ block: 'center' }); if (!box.disabled) box.focus({ preventScroll: true }); }
+      return;
+    }
+    if (d.tick) {
+      var t = ticks[d.tick], hit = findWait(d.tick);
+      // A question is ticked by its answer, never by the box alone.
+      if (!(t && t.done) && hit && hit.w.pick.length) { hint = d.tick; return draw(); }
+      return saveTick(d.tick, t && t.done ? { done: false } : { done: true, choice: '' });
+    }
+    if (d.pick) { var c = ticks[d.pick]; return saveTick(d.pick, c && c.choice === d.choice ? { done: false } : { done: true, choice: d.choice }); }
+    if (d.add) return addNote(d.add);
+    if (d.del) { sure = d.del; return draw(); }
+    if ('keep' in d) { sure = ''; return draw(); }
+    if (d.gone) return removeNote(d.gone);
   });
 
-  var data = null;
-  var wide = window.matchMedia('(min-width: 720px)');
-  if (wide.addEventListener) wide.addEventListener('change', function () { if (data) draw(data); });
+  app.addEventListener('input', function (e) {
+    if (e.target.id !== 'box') return;
+    var key = e.target.getAttribute('data-for');
+    if (e.target.value) drafts[key] = e.target.value; else delete drafts[key];
+  });
 
-  fetch('home.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { data = d; draw(d); }).catch(function () {
+  // ---------- Start ----------
+  function fromHash() {
+    var id = decodeURIComponent((location.hash || '').slice(1));
+    var ok = data && data.apps.some(function (a) { return a.id === id; });
+    if ((ok ? id : '') !== view.app) { view = { app: ok ? id : '', tab: 'waiting' }; sure = ''; hint = ''; draw(); window.scrollTo(0, 0); }
+  }
+  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('popstate', fromHash);
+  var wide = window.matchMedia('(min-width: 720px)');
+  if (wide.addEventListener) wide.addEventListener('change', function () { if (!view.app) draw(); });
+
+  function startStore() {
+    if (!window.claude || typeof window.claude.use !== 'function') { store = 'off'; draw(); return; }
+    var got = { ticks: false, notes: false };
+    var timer = setTimeout(function () { if (store === 'wait') { store = 'slow'; draw(); } }, 10000);
+    function arrived(k) {
+      got[k] = true;
+      if (got.ticks && got.notes && store !== 'off') { clearTimeout(timer); store = 'ready'; }
+      draw();
+    }
+    function dead() { clearTimeout(timer); store = 'off'; draw(); }
+    window.claude.use('db').then(function (s) {
+      if (!s) return dead();
+      db = s;
+      db.collection('ticks').onSnapshot(function (snap) {
+        var t = {};
+        snap.docs.forEach(function (doc) { var v = doc.data() || {}; if (v.done) t[doc.id] = { done: true, choice: typeof v.choice === 'string' ? v.choice : '' }; });
+        ticks = t; arrived('ticks');
+      }, dead);
+      db.collection('notes').onSnapshot(function (snap) {
+        var n = [];
+        snap.docs.forEach(function (doc) {
+          var v = doc.data() || {};
+          if (typeof v.text !== 'string' || typeof v.app !== 'string') return;
+          n.push({ id: doc.id, app: v.app, kind: v.kind === 'idea' ? 'idea' : 'note', text: v.text, at: typeof v.at === 'string' ? v.at : '' });
+        });
+        n.sort(byNewest);
+        notes = n; arrived('notes');
+      }, dead);
+    }, dead);
+  }
+
+  fetch('home.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    data = d; draw(); fromHash(); startStore();
+  }).catch(function () {
     app.innerHTML = '<header class="top"><h1>Home Base</h1></header><p class="oops" role="status">Home Base could not load the board. Ask Claude Code to publish it again.</p>';
   });
 })();
