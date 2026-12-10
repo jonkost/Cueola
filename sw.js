@@ -348,6 +348,8 @@ self.addEventListener('fetch', event => {
       // A guest link (guest.html) is its own page and needs the network to
       // check the link, so it is never swapped for the app's front page.
       if (p.endsWith('/guest.html') || p.endsWith('/guest')) return fetch(request);
+      // The privacy page is its own page too (the App Store links to it).
+      if (p.endsWith('/privacy.html') || p.endsWith('/privacy')) return fetch(request);
       const shellPage = (p.endsWith('/dashboard.html') || p.endsWith('/dashboard'))
         ? './dashboard.html'
         : (p.endsWith('/script-operator.html') || p.endsWith('/script-operator'))
