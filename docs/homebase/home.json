@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo. (Flowmingo app)",
+ "latestBuilt": "The store name will be Vixel by Cueola. (Vixel for Mac)",
  "waitingCount": 23,
  "blockers": [],
  "apps": [
@@ -12,8 +12,8 @@
    "nextBigStep": "Finish step 3: the app remembers your clips. Then the App Store page.",
    "whoseMove": "Claude Code, then Jon",
    "leftOff": {
-    "date": "Dec 7",
-    "text": "Steps 1 and 2 were built. Step 3, the app remembers your clips, is up next."
+    "date": "Dec 10",
+    "text": "The store name will be Outrangutan by Cueola."
    },
    "road": [
     {
@@ -77,6 +77,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-store-name-will-be-outrangutan-by-cueola",
+     "date": "Dec 10",
+     "text": "The store name will be Outrangutan by Cueola."
+    },
     {
      "id": "dec-7-app-store-step-1-the-app-set-up-the-way-apple-asks-and-step-2-the-safety-rules-and-what-the-app-is-allowed-to-reach",
      "date": "Dec 7",
@@ -393,8 +398,8 @@
    "nextBigStep": "Try step 1 on a real device. Then step 2, build the rundown.",
    "whoseMove": "Jon, then Claude Code",
    "leftOff": {
-    "date": "Dec 7",
-    "text": "Step 1 was built: sign in, your shows and the live rundown table."
+    "date": "Dec 10",
+    "text": "The store name will be Cueola.live by Cueola."
    },
    "road": [
     {
@@ -451,6 +456,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-store-name-will-be-cueola-live-by-cueola",
+     "date": "Dec 10",
+     "text": "The store name will be Cueola.live by Cueola."
+    },
     {
      "id": "dec-7-the-plan-and-step-1-built-on-this-mac",
      "date": "Dec 7",
@@ -565,8 +575,8 @@
    "nextBigStep": "Step 2, shapes with more points. The plan for it is not written yet.",
    "whoseMove": "Claude Code",
    "leftOff": {
-    "date": "Oct 24",
-    "text": "Step 1 was built: light on the wall."
+    "date": "Dec 10",
+    "text": "The store name will be Vixel by Cueola."
    },
    "road": [
     {
@@ -671,6 +681,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-store-name-will-be-vixel-by-cueola",
+     "date": "Dec 10",
+     "text": "The store name will be Vixel by Cueola."
+    },
     {
      "id": "oct-24-step-1",
      "date": "Oct 24",

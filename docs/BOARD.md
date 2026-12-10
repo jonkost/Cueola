@@ -39,7 +39,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo. (Flowmingo app)
+**Latest built:** The store name will be Vixel by Cueola. (Vixel for Mac)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -119,7 +119,7 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **Whose move:** Jon, then Claude Code
 
-**Left off:** Dec 7. Step 1 was built: sign in, your shows and the live rundown table.
+**Left off:** Dec 10. The store name will be Cueola.live by Cueola.
 
 **App Store checklist**
 
@@ -146,6 +146,7 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **Done**
 
+- Dec 10: The store name will be Cueola.live by Cueola.
 - Dec 7: the plan, and step 1 built on this Mac.
 
 **Steps still ahead:** 3 Live. 4 and 5 Planda Bear. 6 Instructor tools. 7 TestFlight on the class devices.
@@ -174,7 +175,7 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 
 **Whose move:** Claude Code, then Jon
 
-**Left off:** Dec 7. Steps 1 and 2 were built. Step 3, the app remembers your clips, is up next.
+**Left off:** Dec 10. The store name will be Outrangutan by Cueola.
 
 **App Store checklist**
 
@@ -203,6 +204,7 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 
 **Done**
 
+- Dec 10: The store name will be Outrangutan by Cueola.
 - Dec 7: App Store step 1 (the app set up the way Apple asks) and step 2 (the safety rules and what the app is allowed to reach).
 - Oct 16: the round after the first real show (faster starts, no stutter, drag media in).
 
@@ -300,7 +302,7 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 
 **Whose move:** Claude Code
 
-**Left off:** Oct 24. Step 1 was built: light on the wall.
+**Left off:** Dec 10. The store name will be Vixel by Cueola.
 
 **App Store checklist**
 
@@ -327,6 +329,7 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 
 **Done**
 
+- Dec 10: The store name will be Vixel by Cueola.
 - Oct 24: step 1.
 
 ---
