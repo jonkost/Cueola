@@ -34,16 +34,16 @@ If one is missing, the step stays on the board.
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
 | Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 11 things |
-| Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 2 things |
-| Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 4 things |
-| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
+| Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 1 thing |
+| Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 3 things |
+| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow. (Cueola website)
+**Latest built:** The app now signs with your paid Apple team, and a TestFlight copy builds. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -142,7 +142,6 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **Waiting on Jon**
 
-- [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone. (Shared)
 - [ ] **Try step 1** on the Mac, then on an iPad and an iPhone once the team is in.
 
 **Done**
@@ -198,7 +197,6 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 
 **Waiting on Jon**
 
-- [ ] **Add your paid Apple team in Xcode.** Needed before anything can be sent to Apple. (Shared)
 - [ ] **Drag a cue to reorder it with the real mouse.** The fix is in, but only a real drag proves it. Try it idle and with a clip playing. (Since Nov 17)
 - [ ] **Pick how a sound cue behaves.** On the website a sound cue takes the picture off air. In the Mac app, picture and sound run side by side. Which one is right? (Asked Sep 28) (Phone) (Pick: Picture off air | Side by side)
 - [ ] **Try on the real rig:** sound on a channel pair other than 1 and 2, pads lowering the cue sound, and the Multiview on the director's screen. (Since Sep 30)
@@ -237,16 +235,16 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 7. The script editor, the Insert bar and a bigger Message box were built.
+**Left off:** Dec 10. The app now signs with your paid Apple team, and a TestFlight copy builds.
 
 **App Store checklist**
 
-- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (done) (Jon)
 - **The app set up for the store.** The name, version number and category are in. It cannot make a store build until the team, the icon and the Mac safety rules are in. (started)
 - **The app icon.** There is none yet, not even a stand in. It needs your art as one large square. (left) (Jon)
 - **The safety rules on the Mac.** Apple's safety box is not switched on for the Mac version yet. (left)
 - **The privacy sheet inside the app.** A short form that ships with the app and says what it keeps. (left)
-- **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
+- **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (done)
 - **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
 - **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
 - **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
@@ -261,10 +259,12 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
 - [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
-- [ ] **Add your paid Apple team in Xcode.** Until then it cannot go on the class iPads. (Shared)
+- [ ] **Make Flowmingo's record at Apple.** On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo, SKU flowmingo. (Since Dec 10) (Phone)
+- [ ] **Icon for the first TestFlight build.** A plain stand-in now, or your square art first? (Since Dec 10) (Phone) (Pick: Stand-in | My art)
 
 **Done**
 
+- Dec 10: The app now signs with your paid Apple team, and a TestFlight copy builds.
 - Dec 7: script editor, insert bar, a bigger Message box.
 - Dec 6: the app on its own, then the link to a show.
 

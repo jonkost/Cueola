@@ -1,18 +1,8 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow. (Cueola website)",
- "waitingCount": 22,
- "blockers": [
-  {
-   "id": "all-add-your-paid-apple-team-in-xcode",
-   "title": "Add your paid Apple team in Xcode",
-   "apps": [
-    "Outrangutan for Mac",
-    "Flowmingo app",
-    "Cueola app"
-   ]
-  }
- ],
+ "latestBuilt": "The app now signs with your paid Apple team, and a TestFlight copy builds. (Flowmingo app)",
+ "waitingCount": 23,
+ "blockers": [],
  "apps": [
   {
    "name": "Outrangutan for Mac",
@@ -58,17 +48,6 @@
     }
    ],
    "waiting": [
-    {
-     "title": "Add your paid Apple team in Xcode",
-     "detail": "Needed before anything can be sent to Apple.",
-     "tag": "Yours to do",
-     "pick": [],
-     "id": "all-add-your-paid-apple-team-in-xcode",
-     "alsoHolds": [
-      "Flowmingo app",
-      "Cueola app"
-     ]
-    },
     {
      "title": "Drag a cue to reorder it with the real mouse",
      "detail": "The fix is in, but only a real drag proves it. Try it idle and with a clip playing.",
@@ -219,8 +198,8 @@
    "nextBigStep": "Try it with a real show. Then TestFlight on the class iPads.",
    "whoseMove": "Jon",
    "leftOff": {
-    "date": "Dec 7",
-    "text": "The script editor, the Insert bar and a bigger Message box were built."
+    "date": "Dec 10",
+    "text": "The app now signs with your paid Apple team, and a TestFlight copy builds."
    },
    "road": [
     {
@@ -266,18 +245,31 @@
      "alsoHolds": []
     },
     {
-     "title": "Add your paid Apple team in Xcode",
-     "detail": "Until then it cannot go on the class iPads.",
+     "title": "Make Flowmingo's record at Apple",
+     "detail": "On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo, SKU flowmingo.",
      "tag": "Yours to do",
      "pick": [],
-     "id": "all-add-your-paid-apple-team-in-xcode",
-     "alsoHolds": [
-      "Outrangutan for Mac",
-      "Cueola app"
-     ]
+     "id": "flowmingo-app-make-flowmingo-s-record-at-apple",
+     "alsoHolds": []
+    },
+    {
+     "title": "Icon for the first TestFlight build",
+     "detail": "A plain stand-in now, or your square art first?",
+     "tag": "Decide",
+     "pick": [
+      "Stand-in",
+      "My art"
+     ],
+     "id": "flowmingo-app-icon-for-the-first-testflight-build",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-app-now-signs-with-your-paid-apple-team-and-a-testflight-copy-builds",
+     "date": "Dec 10",
+     "text": "The app now signs with your paid Apple team, and a TestFlight copy builds."
+    },
     {
      "id": "dec-7-script-editor-insert-bar-a-bigger-message-box",
      "date": "Dec 7",
@@ -294,7 +286,7 @@
     {
      "name": "Your paid Apple team in Xcode",
      "detail": "Nothing can go to Apple until it is in.",
-     "status": "left",
+     "status": "done",
      "who": "Jon"
     },
     {
@@ -324,7 +316,7 @@
     {
      "name": "The encryption question",
      "detail": "One line in the app that answers it, so Apple does not ask at every upload.",
-     "status": "left",
+     "status": "done",
      "who": "Claude Code"
     },
     {
@@ -439,17 +431,6 @@
     }
    ],
    "waiting": [
-    {
-     "title": "Add your paid Apple team in Xcode",
-     "detail": "Until then the app cannot go on a real iPad or iPhone.",
-     "tag": "Yours to do",
-     "pick": [],
-     "id": "all-add-your-paid-apple-team-in-xcode",
-     "alsoHolds": [
-      "Outrangutan for Mac",
-      "Flowmingo app"
-     ]
-    },
     {
      "title": "Try step 1",
      "detail": "On the Mac, then on an iPad and an iPhone once the team is in.",
