@@ -107,6 +107,13 @@ public struct Motion: Equatable {
         velocity = cruise
     }
 
+    /// A hand on the script (a drag or a scroll wheel): move it right away.
+    /// Any glide toward a cue ends; a roll carries on from the new spot.
+    public mutating func nudge(by delta: Double) {
+        glide = nil
+        position = Motion.clamp(position + delta, 0, end)
+    }
+
     /// The copy itself moved (a text size change): carry the position with
     /// it so the line under the read line stays put.
     public mutating func shift(by delta: Double) {

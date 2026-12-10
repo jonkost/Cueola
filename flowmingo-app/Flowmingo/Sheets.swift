@@ -38,26 +38,21 @@ struct SettingsSheet: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Mirror for the glass", isOn: $store.look.mirror)
-                    Toggle("Next and Holding at the bottom", isOn: $store.look.rowInfo)
-                    Toggle("Outrangutan clip clock", isOn: $store.showPlaybackClock)
+                    Toggle("Next and Holding", isOn: $store.look.rowInfo)
+                    Toggle("Clip clock", isOn: $store.showPlaybackClock)
                 }
                 #if os(iOS)
                 Section {
-                    Text("Plug a display into the iPad. The talent screen fills the whole display, at its full resolution, and the controls stay here.")
-                    Text("Mirrored display: the talent screen goes there by itself.")
-                        .foregroundStyle(.secondary)
-                    Text("Extended display: tap Talent Window at the top, drag the window onto the display, and make it full screen.")
-                        .foregroundStyle(.secondary)
+                    LabeledContent("Mirrored", value: "Goes there by itself")
+                    LabeledContent("Extended", value: "Tap Talent Window, drag it over, full screen")
                 } header: {
                     Text("Display")
                 }
                 #else
                 Section {
-                    Toggle("Send the talent screen to a second display by itself", isOn: $store.autoExternal)
+                    Toggle("Use a second display", isOn: $store.autoExternal)
                 } header: {
                     Text("Display")
-                } footer: {
-                    Text("Plug in a second display. The talent screen fills it and the controls stay on this Mac's screen.")
                 }
                 #endif
             }
@@ -107,7 +102,7 @@ struct LinkSheet: View {
                         .textInputAutocapitalization(.characters)
                         #endif
                 } footer: {
-                    Text("The script comes from the rundown. The director's TAKE, the operator and KeyWi Bird drive this prompter through the show.")
+                    Text("The script comes from the rundown.")
                 }
                 if link.phase == .trouble {
                     Section {
@@ -122,7 +117,7 @@ struct LinkSheet: View {
                             dismiss()
                         }
                     } footer: {
-                        Text("The script stays. You run it from here.")
+                        Text("The script stays.")
                     }
                 }
             }
@@ -208,7 +203,7 @@ struct MessageSheet: View {
                         .onSubmit(send)
                         .padding(.vertical, 8)
                 } footer: {
-                    Text("It shows at the top right of the talent screen until you press Message or Clear.")
+                    Text("Stays up until you clear it.")
                 }
 
                 if !recent.isEmpty {
@@ -224,16 +219,16 @@ struct MessageSheet: View {
                 }
 
                 if let now = store.message {
-                    Section("On the talent screen now") {
+                    Section("On screen now") {
                         Text(now).font(.body.weight(.semibold))
-                        Button("Take It Down", role: .destructive) {
+                        Button("Clear", role: .destructive) {
                             store.sendMessage("")
                             dismiss()
                         }
                     }
                 }
             }
-            .navigationTitle("Message for the Talent")
+            .navigationTitle("Message")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

@@ -141,8 +141,8 @@ private struct DisplayStatus: View {
     }
 
     private var words: String {
-        if store.externalConnected { return "On the Display" }
-        if store.displayPlugged { return store.talentWindowOpen ? "Move the Window to the Display" : "Open Talent Window" }
+        if store.externalConnected { return "On Display" }
+        if store.displayPlugged { return store.talentWindowOpen ? "Move to Display" : "Talent Window" }
         return "No Display"
     }
 }

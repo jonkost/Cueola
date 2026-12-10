@@ -146,6 +146,14 @@ final class PrompterStore {
         bump()
     }
 
+    /// A hand on the script: a drag or a scroll wheel, in canvas points.
+    func nudge(by delta: Double) {
+        let row = core.currentRowIndex
+        core.nudge(by: delta)
+        position = core.motion.position
+        if core.currentRowIndex != row { bump() }
+    }
+
     /// The lead talent screen laid the words out.
     func layout(rowTops: [Double], landTops: [Double], stopTops: [Double], end: Double, from role: TalentRole) {
         guard role == leadRole else { return }

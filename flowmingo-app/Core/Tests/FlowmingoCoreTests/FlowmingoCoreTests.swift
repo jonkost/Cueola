@@ -135,6 +135,33 @@ final class PrompterTests: XCTestCase {
         XCTAssertEqual(p.currentRow?.number, 3)
     }
 
+    func testScrollMovesTheScriptAnyTime() {
+        var p = laidOut()
+        p.nudge(by: 250)
+        XCTAssertEqual(p.motion.position, 250, accuracy: 0.01)
+        p.nudge(by: -1000)
+        XCTAssertEqual(p.motion.position, 0, accuracy: 0.01)
+        p.nudge(by: 5000)
+        XCTAssertEqual(p.motion.position, 2000, accuracy: 0.01)
+        // While rolling, the roll carries on from the new spot.
+        p.press(.top)
+        p.press(.play)
+        p.nudge(by: 500)
+        p.tick(0.5)
+        XCTAssertTrue(p.motion.rolling)
+        XCTAssertGreaterThan(p.motion.position, 500)
+        // A scroll ends a glide toward a cue.
+        p.press(.play)
+        p.press(.next)
+        p.tick(0.05)
+        let here = p.motion.position
+        p.nudge(by: 10)
+        settle(&p)
+        // It stays near where the hand left it (Pause still eases to a
+        // stop), well short of row 3 at 900 that the cue was headed for.
+        XCTAssertLessThan(p.motion.position, here + 100)
+    }
+
     func testTopStopsAndGoesHome() {
         var p = laidOut()
         p.press(.play)

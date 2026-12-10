@@ -202,6 +202,13 @@ public struct Prompter: Equatable {
         pendingResume = false
     }
 
+    /// The operator dragged or scrolled the script. Works any time, rolling
+    /// or not, and moves the script by that many canvas points.
+    public mutating func nudge(by delta: Double) {
+        motion.nudge(by: delta)
+        recalcHolds()
+    }
+
     private mutating func toTop() {
         stop()
         motion.jump(to: 0)

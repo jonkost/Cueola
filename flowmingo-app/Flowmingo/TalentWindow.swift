@@ -80,12 +80,12 @@ struct TalentWindow: View {
                 .foregroundStyle(.secondary)
             Text("Talent Screen")
                 .font(.largeTitle.bold())
-            Text("Drag this window onto the display, then make it full screen with the window buttons at its top left. It fills the display, and the controls stay on the iPad.")
+            Text("Drag it to the display, then go full screen.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 520)
-            Button("Close This Window") {
+            Button("Close") {
                 if let session = scene?.session {
                     UIApplication.shared.requestSceneSessionDestruction(session, options: nil)
                 }

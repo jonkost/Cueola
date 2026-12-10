@@ -1,5 +1,8 @@
 import SwiftUI
 import FlowmingoCore
+#if os(macOS)
+import AppKit
+#endif
 
 /// What the talent reads, drawn to the website's talent screen: the same
 /// themes, text size, line height, widths, read line, row headings, clock,
@@ -38,6 +41,7 @@ struct TalentView: View {
             .frame(width: geo.size.width, height: geo.size.height)
             .clipped()
             .scaleEffect(x: store.mirror ? -1 : 1, y: 1)
+            .modifier(HandScroll(store: store, scale: s))
         }
         .background(store.theme.bg)
     }
@@ -712,3 +716,57 @@ private struct ColorBars: View {
         }
     }
 }
+
+
+/// A hand moves the script up and down at any time, rolling or not: drag it
+/// with a finger, or use a mouse's scroll wheel or a trackpad. Drag up to go
+/// forward, as on any scrolling page.
+private struct HandScroll: ViewModifier {
+    let store: PrompterStore
+    let scale: Double
+    @State private var last: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 6)
+                    .onChanged { drag in
+                        let dy = drag.translation.height - last
+                        last = drag.translation.height
+                        store.nudge(by: -Double(dy) / max(scale, 0.0001))
+                    }
+                    .onEnded { _ in last = 0 }
+            )
+            #if os(macOS)
+            .overlay(WheelCatcher { dy in store.nudge(by: -dy / max(scale, 0.0001)) })
+            #endif
+    }
+}
+
+#if os(macOS)
+/// Catches only the scroll wheel and trackpad scrolls over the script; every
+/// click goes on through to what is under it.
+private struct WheelCatcher: NSViewRepresentable {
+    let onScroll: (Double) -> Void
+
+    final class Catcher: NSView {
+        var onScroll: (Double) -> Void = { _ in }
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            NSApp.currentEvent?.type == .scrollWheel ? super.hitTest(point) : nil
+        }
+        override func scrollWheel(with event: NSEvent) {
+            let lines = event.hasPreciseScrollingDeltas ? 1.0 : 12.0
+            onScroll(Double(event.scrollingDeltaY) * lines)
+        }
+    }
+
+    func makeNSView(context: Context) -> Catcher {
+        let v = Catcher()
+        v.onScroll = onScroll
+        return v
+    }
+
+    func updateNSView(_ v: Catcher, context: Context) { v.onScroll = onScroll }
+}
+#endif
