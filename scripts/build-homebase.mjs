@@ -49,12 +49,14 @@ for (const sec of text.split(/^## /m).slice(1)) {
   const waiting = [];
   const finished = [];
   const parking = [];
+  const store = [];
   for (const raw of lines) {
     const l = raw.trim();
     if (/^\*\*The road\*\*/.test(l)) { mode = 'road'; continue; }
     if (/^\*\*Waiting on Jon\*\*/.test(l)) { mode = 'wait'; continue; }
     if (/^\*\*Done\*\*/.test(l)) { mode = 'done'; continue; }
     if (/^\*\*Parking lot\*\*/.test(l)) { mode = 'park'; continue; }
+    if (/^\*\*App Store checklist\*\*/.test(l)) { mode = 'store'; continue; }
     if (/^\*\*[^*]+\*\*/.test(l) || /^---/.test(l)) { mode = ''; continue; }
     if (mode === 'road' && /^\d+\./.test(l)) {
       const m = l.match(/^(\d+)\.\s+\*\*(.+?)\*\*\s*(.*?)\s*\(\**(done|built|now|next|later)\**\)\.?$/i);
@@ -86,6 +88,14 @@ for (const sec of text.split(/^## /m).slice(1)) {
       finished.push({ id: fid, date: m[1], text: plain(m[2]) });
     }
     if (mode === 'park' && /^- /.test(l)) parking.push(plain(l.slice(2)));
+    // App Store checklist:  - **Name.** Detail. (done | started | left)  with (Jon) after it when the job is his.
+    if (mode === 'store' && /^- /.test(l)) {
+      const m = l.match(/^- \*\*(.+?)\*\*\s*(.*?)\s*\((done|started|left)\)(?:\s*\((Jon|Both)\))?$/i);
+      if (!m) { warn(`${name}: this App Store checklist line is not in the right shape: "${l}"`); continue; }
+      const nm = plain(m[1]).replace(/\.$/, '');
+      if (store.some((x) => x.name === nm)) warn(`${name}: two App Store checklist lines are named "${nm}".`);
+      store.push({ name: nm, detail: plain(m[2]), status: m[3].toLowerCase(), who: m[4] ? m[4].charAt(0).toUpperCase() + m[4].slice(1).toLowerCase() : 'Claude Code' });
+    }
   }
   if (!one(sec, 'Standing')) warn(`${name}: no Standing line.`);
   if (!one(sec, 'Whose move')) warn(`${name}: no Whose move line.`);
@@ -105,6 +115,7 @@ for (const sec of text.split(/^## /m).slice(1)) {
     waiting,
     finished,
     parking,
+    store,
   });
 }
 

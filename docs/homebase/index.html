@@ -109,6 +109,14 @@
   .steps li.now .st { color: var(--yellow); }
   .steps .dt { grid-column: 2; color: var(--text2); font-size: 14.5px; }
   .more { width: 100%; margin-top: 6px; }
+  /* The App Store checklist: what is done and what is left before the app can go up. */
+  .store .bar { margin-bottom: 14px; }
+  .store .steps { margin: 0 0 8px; }
+  .store .steps li.left .nm { color: var(--text); }
+  .store .mine { color: var(--yellow); }
+  .store .keep { color: var(--text2); font-size: 14.5px; padding: 0 0 12px; }
+  .store .steps li:first-child { border-top: 1px solid var(--hair); }
+  .store .steps .n { font-size: 13px; }
 
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 26px 0 14px; }
   .tabs .btn b { font-family: var(--display); font-size: 18px; font-weight: 800; }
@@ -201,6 +209,7 @@
   var data = null;                 // the board, from home.json
   var view = { app: '', tab: 'waiting' };
   var allSteps = {};               // app id -> true once "show every step" was tapped
+  var storeOpen = {};              // app id -> true while its App Store checklist is unfolded
   var ticks = {};                  // waiting id -> { done, choice }
   var notes = [];                  // { id, app, kind: note | idea, text, at }
   var store = 'wait';              // wait | ready | slow | off
@@ -313,6 +322,29 @@
     return html;
   }
 
+  // The App Store checklist. Folded until Jon asks for it.
+  var STOREWORD = { done: 'Done', started: 'Started', left: 'Not started' };
+  var STORECLASS = { done: 'done', started: 'now', left: 'left' };
+  function storeBlock(a) {
+    var s = a.store || [];
+    if (!s.length) return '';
+    var made = s.filter(function (x) { return x.status === 'done'; }).length;
+    var count = made + ' of ' + s.length + ' done';
+    var open = !!storeOpen[a.id];
+    var html = '<section class="block store"><div class="roadline"><span class="label">App Store checklist</span><span class="count">' + count + '</span></div>' +
+      '<div class="bar" role="img" aria-label="' + esc(count) + '">' + s.map(function (x) { return '<span class="seg ' + STORECLASS[x.status] + '"></span>'; }).join('') + '</div>';
+    if (open) {
+      html += '<p class="keep">You cannot tick these here. Claude Code updates this list. Did one yourself? Tick it under Waiting, or send a note.</p>' +
+        '<ul class="steps">' + s.map(function (x, i) {
+        var whose = x.who === 'Jon' ? 'Yours to do' : x.who === 'Both' ? 'For both of us' : '';
+        return '<li class="' + STORECLASS[x.status] + '"><span class="n" aria-hidden="true">' + (x.status === 'done' ? '\u2713' : i + 1) + '</span><div><div class="st">' + STOREWORD[x.status] +
+          (whose && x.status !== 'done' ? '. <span class="mine">' + whose + '</span>' : '') + '</div><div class="nm">' + esc(x.name) + '</div></div>' +
+          (x.detail && x.status !== 'done' ? '<div class="dt">' + esc(x.detail) + '</div>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    return html + '<button class="btn mid more" type="button" aria-expanded="' + open + '" data-store="' + esc(a.id) + '" data-k="store">' + (open ? 'Hide the checklist' : 'Show the checklist') + '</button></section>';
+  }
+
   function stateLine() {
     if (store === 'wait') return '<p class="state" role="status">Getting your ticks and notes.</p>';
     if (store === 'slow') return '<p class="state warn" role="status">Your ticks and notes are slow to arrive. Ticking and writing are off until they do.</p>';
@@ -401,6 +433,8 @@
       html += '<section class="block left"><span class="label">Pick up where you left off</span><p>' + esc(a.leftOff.text) + '</p>' +
         '<div class="when">Last worked on ' + esc(a.leftOff.date) + '</div></section>';
     }
+
+    html += storeBlock(a);
 
     html += '<div class="tabs" role="tablist" aria-label="' + esc(a.short) + '">' + TABS.map(function (t) {
       return '<button class="btn" type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (view.tab === t[0]) + '" aria-controls="panel" data-tab="' + t[0] + '" data-k="tab-' + t[0] + '"><span>' + t[1] + (t[0] === 'finished' && nNew ? '<small class="newc">' + nNew + ' new</small>' : '') +
@@ -598,6 +632,12 @@
     if ('home' in d) return go('');
     if (d.tab) { view.tab = d.tab; sure = ''; hint = ''; return draw(); }
     if (d.steps) { allSteps[d.steps] = !allSteps[d.steps]; return draw(); }
+    if (d.store) {
+      storeOpen[d.store] = !storeOpen[d.store]; draw();
+      // Folding a long list: keep the block on screen, not whatever was far below it.
+      if (!storeOpen[d.store]) { var sb = app.querySelector('.store'); if (sb) sb.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
     if ('note' in d) {
       view.tab = 'notes'; sure = ''; hint = ''; draw();
       var box = document.getElementById('box');

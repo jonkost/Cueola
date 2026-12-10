@@ -154,6 +154,26 @@ assert.equal(checkWords('The clock counts 29.97 drop-frame at 1080i.'), 'The clo
 assert.match(markPushed(r, day), /^\*\*Pushed Dec 9\.\*\* Everything on this Mac is on the live site\./m);
 assert.match(markPushed(board, day), /^\*Last updated: December 1, 2026\.\*$/m);
 
+// The App Store checklist: one line moves, the others stay.
+{
+  const withList = board.replace('**Next big step:** Finish step 1.', '**Next big step:** Finish step 1.\n\n**App Store checklist**\n\n- **The app icon.** Your art. (left) (Jon)\n- **The safety rules.** Only what it needs. (started)');
+  const t = applyReport(withList, 'Alpha for Mac', { store: ['the safety=done'] }, day).text;
+  assert.match(t, /^- \*\*The safety rules\.\*\* Only what it needs\. \(done\)$/m);
+  assert.match(t, /^- \*\*The app icon\.\*\* Your art\. \(left\) \(Jon\)$/m);
+  assert.throws(() => applyReport(withList, 'Alpha for Mac', { store: ['the=done'] }, day), /matches 2/);
+  // A bracket inside the words is not where it stands.
+  const odd = withList.replace('Your art. (left) (Jon)', 'A stand in (left) over. (started) (Jon)');
+  assert.match(applyReport(odd, 'Alpha for Mac', { store: ['the app icon=done'] }, day).text, /A stand in \(left\) over\. \(done\) \(Jon\)$/m);
+  // The same line in another app: a reminder, not a silent change.
+  const two = withList + '\n## Beta app (iPad, Mac)\n\n**Now:** nothing.\n\n**App Store checklist**\n\n- **The safety rules.** Same job. (left)\n';
+  const rr = applyReport(two, 'Alpha for Mac', { store: ['the safety=done'] }, day);
+  assert.equal(rr.reminders.length, 1);
+  assert.match(rr.reminders[0], /Beta app/);
+  assert.match(rr.text, /Same job\. \(left\)/);
+  assert.throws(() => applyReport(withList, 'Alpha for Mac', { store: ['the app icon=finished'] }, day), /like/);
+  assert.throws(() => applyReport(board, 'Alpha for Mac', { store: ['the app icon=done'] }, day), /no App Store checklist/);
+}
+
 // Which product a file belongs to.
 assert.equal(productFor('outrangutan-mac/Sources/App.swift'), 'Outrangutan for Mac');
 assert.equal(productFor('cueola-app.js'), 'Cueola website');

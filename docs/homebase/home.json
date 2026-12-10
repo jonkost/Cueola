@@ -1,5 +1,5 @@
 {
- "updated": "December 8, 2026",
+ "updated": "December 10, 2026",
  "latestBuilt": "The rundown fits a small iPad. (Cueola website)",
  "waitingCount": 17,
  "blockers": [
@@ -111,6 +111,104 @@
    ],
    "parking": [
     "SDI and NDI out. It needs the cards first."
+   ],
+   "store": [
+    {
+     "name": "Your paid Apple team in Xcode",
+     "detail": "Nothing can go to Apple until it is in.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The app set up for the store",
+     "detail": "Its name, version number and category.",
+     "status": "done",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The app icon",
+     "detail": "Your art, in every size Apple asks for.",
+     "status": "done",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The safety rules",
+     "detail": "The app only reaches what it is allowed to.",
+     "status": "done",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The app remembers your clips",
+     "detail": "After a quit it can reopen the clips and the show you picked. This is step 3 on the road.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "Why the app asks",
+     "detail": "The microphone message is in. The message for reaching OBS on another computer is missing.",
+     "status": "started",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The encryption question",
+     "detail": "One line in the app that answers it, so Apple does not ask at every upload.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "A way to delete an account",
+     "detail": "Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "A test sign in for Apple's reviewer",
+     "detail": "A sign in and a show code that work for the whole review.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "A privacy page and a support page",
+     "detail": "Two public pages on the website. One of each serves every app.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The app's record at Apple",
+     "detail": "You make it once on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The App Store page",
+     "detail": "The name, the description, the search words and the pictures.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The privacy questions",
+     "detail": "A short set of questions on Apple's site about what the app keeps.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The age rating",
+     "detail": "A short set of questions on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "A TestFlight build",
+     "detail": "A build goes up to Apple and you try it on real gear.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "Send it to Apple's review",
+     "detail": "",
+     "status": "left",
+     "who": "Jon"
+    }
    ]
   },
   {
@@ -191,7 +289,99 @@
      "text": "the app on its own, then the link to a show."
     }
    ],
-   "parking": []
+   "parking": [],
+   "store": [
+    {
+     "name": "Your paid Apple team in Xcode",
+     "detail": "Nothing can go to Apple until it is in.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The app set up for the store",
+     "detail": "The name, version number and category are in. It cannot make a store build until the team, the icon and the Mac safety rules are in.",
+     "status": "started",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The app icon",
+     "detail": "There is none yet, not even a stand in. It needs your art as one large square.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The safety rules on the Mac",
+     "detail": "Apple's safety box is not switched on for the Mac version yet.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The privacy sheet inside the app",
+     "detail": "A short form that ships with the app and says what it keeps.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The encryption question",
+     "detail": "One line in the app that answers it, so Apple does not ask at every upload.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "A way to delete an account",
+     "detail": "Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "A test sign in for Apple's reviewer",
+     "detail": "A sign in and a show code that work for the whole review.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "A privacy page and a support page",
+     "detail": "Two public pages on the website. One of each serves every app.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The app's record at Apple",
+     "detail": "You make it once on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The App Store page",
+     "detail": "The name, the description, the search words and the pictures.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The privacy questions",
+     "detail": "A short set of questions on Apple's site about what the app keeps.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The age rating",
+     "detail": "A short set of questions on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "A TestFlight build",
+     "detail": "A build goes up to Apple and you try it on real gear.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "Send it to Apple's review",
+     "detail": "",
+     "status": "left",
+     "who": "Jon"
+    }
+   ]
   },
   {
    "name": "Cueola app (Mac, iPad, iPhone)",
@@ -276,7 +466,105 @@
      "text": "the plan, and step 1 built on this Mac."
     }
    ],
-   "parking": []
+   "parking": [],
+   "store": [
+    {
+     "name": "Your paid Apple team in Xcode",
+     "detail": "Nothing can go to Apple until it is in.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The app set up for the store",
+     "detail": "The name, version number and category are in. It cannot make a store build until the team, the icon and the Mac safety rules are in.",
+     "status": "started",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The app icon",
+     "detail": "The app has none yet. Your Cueola icon is on the website, and the app needs it as one large square.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "Runs on the class devices",
+     "detail": "Right now it only installs on the newest iPad, iPhone and Mac system. It should match Flowmingo so older class devices can take it.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The safety rules on the Mac",
+     "detail": "Apple's safety box is not switched on for the Mac version yet.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The privacy sheet inside the app",
+     "detail": "A short form that ships with the app and says what it keeps.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The encryption question",
+     "detail": "One line in the app that answers it, so Apple does not ask at every upload.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "A way to delete an account",
+     "detail": "Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "A test sign in for Apple's reviewer",
+     "detail": "A sign in and a show code that work for the whole review.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "A privacy page and a support page",
+     "detail": "Two public pages on the website. One of each serves every app.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The app's record at Apple",
+     "detail": "You make it once on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The App Store page",
+     "detail": "The name, the description, the search words and the pictures.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The privacy questions",
+     "detail": "A short set of questions on Apple's site about what the app keeps.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The age rating",
+     "detail": "A short set of questions on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "A TestFlight build",
+     "detail": "A build goes up to Apple and you try it on real gear.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "Send it to Apple's review",
+     "detail": "",
+     "status": "left",
+     "who": "Jon"
+    }
+   ]
   },
   {
    "name": "Vixel for Mac",
@@ -398,7 +686,87 @@
      "text": "step 1."
     }
    ],
-   "parking": []
+   "parking": [],
+   "store": [
+    {
+     "name": "Your paid Apple team in Xcode",
+     "detail": "Nothing can go to Apple until it is in.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The app set up for the store",
+     "detail": "The name, version number and category are in. It still needs the project that packs it for the store.",
+     "status": "started",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The app icon",
+     "detail": "A stand in is there until your art is ready.",
+     "status": "started",
+     "who": "Jon"
+    },
+    {
+     "name": "The safety rules",
+     "detail": "Apple's safety box is not switched on yet.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The app remembers your videos",
+     "detail": "With the safety box on, a video you picked must still open after a quit.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "The encryption question",
+     "detail": "One line in the app that answers it, so Apple does not ask at every upload.",
+     "status": "left",
+     "who": "Claude Code"
+    },
+    {
+     "name": "A privacy page and a support page",
+     "detail": "Two public pages on the website. One of each serves every app.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The app's record at Apple",
+     "detail": "You make it once on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "The App Store page",
+     "detail": "The name, the description, the search words and the pictures.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The privacy questions",
+     "detail": "A short set of questions on Apple's site about what the app keeps.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "The age rating",
+     "detail": "A short set of questions on Apple's site.",
+     "status": "left",
+     "who": "Jon"
+    },
+    {
+     "name": "A TestFlight build",
+     "detail": "A build goes up to Apple and you try it on real gear.",
+     "status": "left",
+     "who": "Both"
+    },
+    {
+     "name": "Send it to Apple's review",
+     "detail": "",
+     "status": "left",
+     "who": "Jon"
+    }
+   ]
   },
   {
    "name": "Cueola website",
@@ -484,7 +852,8 @@
      "text": "cue words per department, the user agreement."
     }
    ],
-   "parking": []
+   "parking": [],
+   "store": []
   }
  ]
 }

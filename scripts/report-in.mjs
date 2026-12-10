@@ -19,6 +19,7 @@
 //   --waiting "Title. The rest. (Phone) (Pick: A | B) (Tag: Decide) (Shared)"   (repeat)
 //   --clear "Title"         take a Waiting line off; a (Shared) one comes off every app (repeat)
 //   --park "..."            an idea for the Parking lot (repeat)
+//   --store "Name=status"   an App Store checklist line: done | started | left; the start of its name is enough (repeat)
 //   --standing "..."  --next-big-step "..."  --whose-move "..."
 //   --now "..."  --next "..."   the Now and Next lines; their first sentence goes in the table on top
 //   --date "Dec 9"          when it is not today
@@ -218,6 +219,26 @@ function editSection(sec, o, day) {
     changed.push('parked');
   }
 
+  for (const c of o.store || []) {
+    const m = String(c).match(/^(.+?)\s*=\s*(done|started|left)$/i);
+    if (!m) throw new Error(`--store wants a checklist line and where it stands, like "The app icon=done". It got "${c}".`);
+    const b = block('App Store checklist');
+    if (!b) throw new Error('This product has no App Store checklist on the board.');
+    const want = slug(m[1]);
+    const hits = [];
+    for (let i = b.at + 1; i < b.end; i++) {
+      const t = lines[i].match(/^- \*\*(.+?)\*\*/);
+      if (t && slug(t[1]).startsWith(want)) hits.push(i);
+    }
+    if (hits.length !== 1) throw new Error(`--store "${m[1]}" matches ${hits.length} checklist lines here. Use the start of one name.`);
+    // Where it stands is the last bracket on the line, before (Jon) or (Both). The same place Home Base reads.
+    const STATUS = /\((done|started|left)\)(?=(?:\s*\((?:Jon|Both)\))?\s*$)/i;
+    const next = lines[hits[0]].replace(STATUS, '(' + m[2].toLowerCase() + ')');
+    if (!STATUS.test(lines[hits[0]])) throw new Error(`That checklist line does not say where it stands: "${lines[hits[0]]}"`);
+    lines[hits[0]] = next;
+    changed.push('App Store checklist: ' + m[1]);
+  }
+
   if (o.whoseMove) {
     const mv = MOVES.find((x) => x.toLowerCase() === o.whoseMove.trim().toLowerCase());
     if (!mv) throw new Error(`--whose-move is one of: ${MOVES.join(' | ')}.`);
@@ -249,6 +270,19 @@ export function applyReport(text, product, o, today = new Date()) {
       out = out.slice(0, other.start) + editSection(body, { clear: [t] }, day).text + out.slice(other.end);
     }
   }
+  // The same checklist line in another app does not move by itself. Say so.
+  const reminders = [];
+  const storeLine = (body, nm) => body.split('\n').find((l) => (l.match(/^- \*\*(.+?)\*\*/) || [])[1] === nm && /\((done|started|left)\)/i.test(l));
+  for (const c of o.store || []) {
+    const want = slug(c.replace(/\s*=\s*\w+$/, ''));
+    const mine = out.slice(sec.start).split('\n').find((l) => /^- \*\*/.test(l) && slug((l.match(/^- \*\*(.+?)\*\*/) || [])[1] || '').startsWith(want) && /\((done|started|left)\)/i.test(l));
+    if (!mine) continue;
+    const nm = mine.match(/^- \*\*(.+?)\*\*/)[1];
+    const st = (mine.match(/\((done|started|left)\)(?=(?:\s*\((?:Jon|Both)\))?\s*$)/i) || [])[1];
+    const others = sections(out).filter((s) => s.name !== sec.name).filter((s) => { const l = storeLine(out.slice(s.start, s.end), nm); return l && !new RegExp('\\(' + st + '\\)', 'i').test(l); }).map((s) => short(s.name));
+    if (others.length) reminders.push(`"${nm.replace(/\.$/, '')}" is also on the checklist for ${others.join(', ')} and stands differently there. Run --store there too if it is one job.`);
+  }
+  for (const t of sharedClears) reminders.push(`"${t}" came off Waiting in every app. Check the App Store checklist lines for the same job.`);
   if (!done.changed.length) throw new Error('Nothing to report. Say what changed, like --finished "..." or --road 3=built.');
 
   out = out.replace(/^\*Last updated:.*\*$/m, `*Last updated: ${longDate(today)}.*`);
@@ -268,7 +302,7 @@ export function applyReport(text, product, o, today = new Date()) {
     if (s.name === sec.name && o.next) cells[2] = firstSentence(o.next).replace(/\|/g, '/');
     return '| ' + cells.join(' | ') + ' |';
   }).join('\n');
-  return { text: out, product: sec.name, changed: done.changed };
+  return { text: out, product: sec.name, changed: done.changed, reminders };
 }
 
 export function markPushed(text, today = new Date()) {
@@ -357,8 +391,8 @@ function check() {
 
 // ---------- The command line ----------
 function parse(argv) {
-  const o = { road: [], waiting: [], clear: [], park: [] };
-  const many = { '--road': 'road', '--waiting': 'waiting', '--clear': 'clear', '--park': 'park' };
+  const o = { road: [], waiting: [], clear: [], park: [], store: [] };
+  const many = { '--road': 'road', '--waiting': 'waiting', '--clear': 'clear', '--park': 'park', '--store': 'store' };
   const single = { '--finished': 'finished', '--left-off': 'leftOff', '--standing': 'standing', '--next-big-step': 'nextBigStep', '--whose-move': 'whoseMove', '--now': 'now', '--next': 'next', '--date': 'date' };
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
@@ -397,6 +431,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (o.dry) { process.stdout.write(r.text); process.exit(0); }
       writeFileSync(file, r.text);
       console.log(`Reported in for ${r.product}: ${r.changed.join(', ')}.`);
+      for (const n of r.reminders) console.log('Remember: ' + n);
       const built = spawnSync(process.execPath, [join(root, 'scripts/build-homebase.mjs')], { cwd: root, stdio: 'inherit' });
       if (built.status !== 0) { console.error('Fix the board lines above, then run node scripts/build-homebase.mjs.'); process.exit(1); }
       console.log('Now publish Home Base again so Jon sees it, then run: node scripts/report-in.mjs published');

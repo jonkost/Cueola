@@ -1,6 +1,6 @@
 # The board
 
-*Last updated: December 8, 2026.*
+*Last updated: December 10, 2026.*
 
 This page is the rundown for the work. One row per product. It shows what is being built now, what is on standby, and what is waiting on Jon. Claude updates it at the end of every session.
 
@@ -16,6 +16,7 @@ This page is the rundown for the work. One row per product. It shows what is bei
 - **Standing**, **Next big step** and **Whose move**: one line each, for the Home Base card.
 - **Left off**: the last thing worked on, with its date first. Home Base shows it under Pick up where you left off.
 - **Parking lot**: ideas that are not for now, one per line. Home Base shows them in the app's Parking lot tab.
+- **App Store checklist**: what is done and what is left before the app can go up. Each line ends with (done), (started) or (left), then (Jon) or (Both) when the job is not Claude Code's alone. Home Base shows it folded on the app's screen.
 - **(Shared)** at the end of a Waiting line: one job that holds up more than one app. Put it on the line in every app it holds up, with the same title. Home Base shows it once on top, and one tick covers them all.
 - **(Tag: ...)** at the end of a Waiting line: the one tag Home Base shows on it (Try on gear, Decide, OK to publish or Yours to do). Leave it off and Home Base works it out from the title.
 
@@ -106,6 +107,25 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **Left off:** Dec 7. Step 1 was built: sign in, your shows and the live rundown table.
 
+**App Store checklist**
+
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **The app set up for the store.** The name, version number and category are in. It cannot make a store build until the team, the icon and the Mac safety rules are in. (started)
+- **The app icon.** The app has none yet. Your Cueola icon is on the website, and the app needs it as one large square. (left) (Jon)
+- **Runs on the class devices.** Right now it only installs on the newest iPad, iPhone and Mac system. It should match Flowmingo so older class devices can take it. (left)
+- **The safety rules on the Mac.** Apple's safety box is not switched on for the Mac version yet. (left)
+- **The privacy sheet inside the app.** A short form that ships with the app and says what it keeps. (left)
+- **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
+- **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
+- **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
+- **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
+- **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
+- **The age rating.** A short set of questions on Apple's site. (left) (Jon)
+- **A TestFlight build.** A build goes up to Apple and you try it on real gear. (left) (Both)
+- **Send it to Apple's review.** (left) (Jon)
+
 **Waiting on Jon**
 
 - [ ] **Add your paid Apple team in Xcode.** Until then the app cannot go on a real iPad or iPhone. (Shared)
@@ -142,6 +162,25 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 **Whose move:** Claude Code, then Jon
 
 **Left off:** Dec 7. Steps 1 and 2 were built. Step 3, the app remembers your clips, is up next.
+
+**App Store checklist**
+
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **The app set up for the store.** Its name, version number and category. (done)
+- **The app icon.** Your art, in every size Apple asks for. (done)
+- **The safety rules.** The app only reaches what it is allowed to. (done)
+- **The app remembers your clips.** After a quit it can reopen the clips and the show you picked. This is step 3 on the road. (left)
+- **Why the app asks.** The microphone message is in. The message for reaching OBS on another computer is missing. (started)
+- **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
+- **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
+- **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
+- **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
+- **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
+- **The age rating.** A short set of questions on Apple's site. (left) (Jon)
+- **A TestFlight build.** A build goes up to Apple and you try it on real gear. (left) (Both)
+- **Send it to Apple's review.** (left) (Jon)
 
 **Waiting on Jon**
 
@@ -186,6 +225,24 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Left off:** Dec 7. The script editor, the Insert bar and a bigger Message box were built.
 
+**App Store checklist**
+
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **The app set up for the store.** The name, version number and category are in. It cannot make a store build until the team, the icon and the Mac safety rules are in. (started)
+- **The app icon.** There is none yet, not even a stand in. It needs your art as one large square. (left) (Jon)
+- **The safety rules on the Mac.** Apple's safety box is not switched on for the Mac version yet. (left)
+- **The privacy sheet inside the app.** A short form that ships with the app and says what it keeps. (left)
+- **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
+- **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
+- **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
+- **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
+- **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
+- **The age rating.** A short set of questions on Apple's site. (left) (Jon)
+- **A TestFlight build.** A build goes up to Apple and you try it on real gear. (left) (Both)
+- **Send it to Apple's review.** (left) (Jon)
+
 **Waiting on Jon**
 
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
@@ -228,6 +285,22 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 **Whose move:** Claude Code
 
 **Left off:** Oct 24. Step 1 was built: light on the wall.
+
+**App Store checklist**
+
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **The app set up for the store.** The name, version number and category are in. It still needs the project that packs it for the store. (started)
+- **The app icon.** A stand in is there until your art is ready. (started) (Jon)
+- **The safety rules.** Apple's safety box is not switched on yet. (left)
+- **The app remembers your videos.** With the safety box on, a video you picked must still open after a quit. (left)
+- **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
+- **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
+- **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
+- **The age rating.** A short set of questions on Apple's site. (left) (Jon)
+- **A TestFlight build.** A build goes up to Apple and you try it on real gear. (left) (Both)
+- **Send it to Apple's review.** (left) (Jon)
 
 **Waiting on Jon**
 
