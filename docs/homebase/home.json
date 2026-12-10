@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit. (Cueola website)",
+ "latestBuilt": "Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left. (Cueola website)",
  "waitingCount": 18,
  "blockers": [
   {
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit."
+    "text": "Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left."
    },
    "road": [],
    "waiting": [
@@ -830,15 +830,20 @@
      "alsoHolds": []
     },
     {
-     "title": "Send the guest links up to the cloud",
-     "detail": "The cloud check and its rules have to go up from your Mac before a guest link works. Say the word and I walk you through it, or I send them up if you say so.",
-     "tag": "OK to publish",
+     "title": "Push guest links, then try one",
+     "detail": "Say push and the guest page and the dashboard's Guest links box go live. Then make a link on the dashboard and open it on your phone.",
+     "tag": "Try on gear",
      "pick": [],
-     "id": "cueola-website-send-the-guest-links-up-to-the-cloud",
+     "id": "cueola-website-push-guest-links-then-try-one",
      "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-guest-links-are-switched-on-in-the-cloud-the-guest-check-and-its-rules-went-up-only-the-website-push-is-left",
+     "date": "Dec 10",
+     "text": "Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left."
+    },
     {
      "id": "dec-10-guest-links-invite-someone-to-look-at-one-show-with-no-sign-in-they-see-the-rundown-and-script-download-a-rundown-pdf-and-leave-notes-marked-guest-you-make-extend-and-turn-off-links-on-the-dashboard-and-see-every-visit",
      "date": "Dec 10",

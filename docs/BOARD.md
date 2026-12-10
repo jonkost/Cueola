@@ -39,7 +39,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit. (Cueola website)
+**Latest built:** Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 10. Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit.
+**Left off:** Dec 10. Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left.
 
 **Waiting on Jon**
 
@@ -71,10 +71,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
 - [ ] **The prompter lessons describe the old controls.** They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours. (Since Nov 23)
 - [ ] **Design calls in the trim plan.** About ten are still open. No rush.
-- [ ] **Send the guest links up to the cloud.** The cloud check and its rules have to go up from your Mac before a guest link works. Say the word and I walk you through it, or I send them up if you say so. (Since Dec 10) (Phone) (Tag: OK to publish)
+- [ ] **Push guest links, then try one.** Say push and the guest page and the dashboard's Guest links box go live. Then make a link on the dashboard and open it on your phone. (Since Dec 10) (Tag: Try on gear)
 
 **Done**
 
+- Dec 10: Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left.
 - Dec 10: Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit.
 - Nov 23: the new teleprompter (one control set on every screen, script lives in the rundown rows).
 - Nov 23: the admin side (assign a new admin, share a show, the Apple look).
