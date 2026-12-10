@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The steps and the words for Apple's reviewer sign-in are written up. (Flowmingo app)",
+ "latestBuilt": "A privacy page is written at cueola.live/privacy. It goes live when you say push. (Flowmingo app)",
  "waitingCount": 23,
  "blockers": [],
  "apps": [
@@ -154,7 +154,7 @@
     {
      "name": "A privacy page and a support page",
      "detail": "Two public pages on the website. One of each serves every app.",
-     "status": "left",
+     "status": "started",
      "who": "Both"
     },
     {
@@ -204,7 +204,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The steps and the words for Apple's reviewer sign-in are written up."
+    "text": "A privacy page is written at cueola.live/privacy. It goes live when you say push."
    },
    "road": [
     {
@@ -267,6 +267,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-a-privacy-page-is-written-at-cueola-live-privacy-it-goes-live-when-you-say-push",
+     "date": "Dec 10",
+     "text": "A privacy page is written at cueola.live/privacy. It goes live when you say push."
+    },
     {
      "id": "dec-10-the-steps-and-the-words-for-apple-s-reviewer-sign-in-are-written-up",
      "date": "Dec 10",
@@ -356,7 +361,7 @@
     {
      "name": "A privacy page and a support page",
      "detail": "Two public pages on the website. One of each serves every app.",
-     "status": "left",
+     "status": "started",
      "who": "Both"
     },
     {
@@ -533,7 +538,7 @@
     {
      "name": "A privacy page and a support page",
      "detail": "Two public pages on the website. One of each serves every app.",
-     "status": "left",
+     "status": "started",
      "who": "Both"
     },
     {
@@ -740,7 +745,7 @@
     {
      "name": "A privacy page and a support page",
      "detail": "Two public pages on the website. One of each serves every app.",
-     "status": "left",
+     "status": "started",
      "who": "Both"
     },
     {

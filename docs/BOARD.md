@@ -39,7 +39,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The steps and the words for Apple's reviewer sign-in are written up. (Flowmingo app)
+**Latest built:** A privacy page is written at cueola.live/privacy. It goes live when you say push. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -132,7 +132,7 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 - **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
 - **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
 - **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
-- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (started) (Both)
 - **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
 - **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
 - **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
@@ -188,7 +188,7 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 - **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
 - **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
 - **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
-- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (started) (Both)
 - **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
 - **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
 - **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
@@ -237,7 +237,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 10. The steps and the words for Apple's reviewer sign-in are written up.
+**Left off:** Dec 10. A privacy page is written at cueola.live/privacy. It goes live when you say push.
 
 **App Store checklist**
 
@@ -249,7 +249,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 - **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (done)
 - **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
 - **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (started) (Both)
-- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (started) (Both)
 - **The app's record at Apple.** You make it once on Apple's site. (done) (Jon)
 - **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
 - **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
@@ -266,6 +266,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Done**
 
+- Dec 10: A privacy page is written at cueola.live/privacy. It goes live when you say push.
 - Dec 10: The steps and the words for Apple's reviewer sign-in are written up.
 - Dec 10: The first TestFlight build went up to Apple with your flamingo icon.
 - Dec 10: The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo.
@@ -314,7 +315,7 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 - **The safety rules.** Apple's safety box is not switched on yet. (left)
 - **The app remembers your videos.** With the safety box on, a video you picked must still open after a quit. (left)
 - **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (left)
-- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
+- **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (started) (Both)
 - **The app's record at Apple.** You make it once on Apple's site. (left) (Jon)
 - **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
 - **The privacy questions.** A short set of questions on Apple's site about what the app keeps. (left) (Both)
