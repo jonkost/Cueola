@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save. (Cueola website)",
+ "latestBuilt": "Checked the old student accounts: all 44 already have what the stricter rules need. (Cueola website)",
  "waitingCount": 21,
  "blockers": [
   {
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save."
+    "text": "Checked the old student accounts: all 44 already have what the stricter rules need."
    },
    "road": [],
    "waiting": [
@@ -838,14 +838,6 @@
      "alsoHolds": []
     },
     {
-     "title": "Fix up old student accounts",
-     "detail": "In Cloud Shell in the Firebase console, run the account fix-up: first the count only, then for real, until it says none are left. Claude walks you through it.",
-     "tag": "Yours to do",
-     "pick": [],
-     "id": "cueola-website-fix-up-old-student-accounts",
-     "alsoHolds": []
-    },
-    {
      "title": "Pick a no-class day for the stricter rules",
      "detail": "Claude sends them up, then tries a show signed in and signed out. Today anyone with a show code can open and change a show.",
      "tag": "Decide",
@@ -860,9 +852,22 @@
      "pick": [],
      "id": "cueola-website-push-the-sign-in-check",
      "alsoHolds": []
+    },
+    {
+     "title": "Move PIN codes to the locked place. 12 student profiles still keep their PIN's scrambled copy where other signed-in people could read it",
+     "detail": "In Cloud Shell, Claude copies them to a place nobody can read, you try one student sign-in, then the old copies come off.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "cueola-website-move-pin-codes-to-the-locked-place-12-student-profiles-still-keep-their-pin-s-sc",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-checked-the-old-student-accounts-all-44-already-have-what-the-stricter-rules-need",
+     "date": "Dec 10",
+     "text": "Checked the old student accounts: all 44 already have what the stricter rules need."
+    },
     {
      "id": "dec-10-sign-in-now-checks-the-real-cloud-sign-in-a-device-that-only-looks-signed-in-asks-for-the-pin-or-password-again-so-nobody-gets-into-a-show-that-will-not-load-or-save",
      "date": "Dec 10",
