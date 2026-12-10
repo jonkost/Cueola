@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cueola Guest View</title>
+<link rel="icon" type="image/svg+xml" href="assets/Brand/Cueola_Icon.svg">
+<link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png">
+<meta name="theme-color" content="#080b12">
+<link rel="stylesheet" href="assets/sf-symbols.css?v=a5c5015e64">
+<!-- Guest view (2026-12-10). Someone the instructor invited looks at one
+     show with no sign-in: the rundown and the script, a rundown PDF to
+     download, and a box to leave production notes. Everything goes through
+     the guestPass Cloud Function, which checks the link every time. This
+     page never reads the cloud database itself. -->
+<style>
+:root{
+  --bg:#080b12;--s1:#0d1020;--s2:#131728;--s3:#1a1f32;--s4:#222840;
+  --border:#1e253a;--bord2:#28304a;--text:#dde4f5;--text2:#8090b8;--text3:#6b7ca0;
+  --accent:#5b8df8;--green:#22d3a0;--yellow:#f5b731;--red:#f05252;--purple:#b06ef8;--cyan:#22d3d3;
+  --video:#5b8df8;
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
+  --mono-num:ui-monospace,'SF Mono','SFMono-Regular',Menlo,Consolas,monospace;
+  --r-control:12px;--r-group:16px;--r-panel:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.eyebrow img{width:18px;height:18px;border-radius:5px}
+h1{font-size:26px;font-weight:700;line-height:1.15}
+.who{font-size:14px;color:var(--text2);margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Buttons: Apple's push button scaled up. Same size for the pair (Jon's rule). */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:170px;padding:10px 18px;border-radius:var(--r-control);font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--bord2);background:var(--s3);transition:background .15s,transform .1s}
+.btn:hover{background:var(--s4)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#4a7be6}
+.btn:focus-visible,.tab:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+
+.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--s2);border-radius:var(--r-control);margin-bottom:14px}
+.tab{min-height:36px;min-width:110px;padding:6px 16px;border-radius:9px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--s4);color:var(--text)}
+
+.panel{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-panel);padding:14px}
+.scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r-group)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;font-size:13px}
+th{position:sticky;top:0;background:var(--s2);text-align:left;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);padding:9px 8px;border-bottom:1px solid var(--bord2);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th.dept{border-top:3px solid var(--dc)}
+td.num,td.time{font-family:var(--mono-num);font-size:12px;color:var(--text2);white-space:nowrap}
+td.title strong{display:block;font-size:14px}
+td.title .sub{color:var(--text3);font-size:12px}
+.cue{display:block;margin-bottom:3px}
+.cue b{font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--dc);margin-right:4px}
+.dash{color:var(--text3)}
+tr.segment td{background:var(--s2);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);border-left:3px solid var(--text3)}
+.d-video{--dc:var(--video)}.d-audio{--dc:var(--green)}.d-playback{--dc:var(--red)}
+.d-gfx{--dc:var(--yellow)}.d-lighting{--dc:var(--purple)}.d-script{--dc:var(--cyan)}
+
+.script-list{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.script-item{background:var(--s2);border-radius:var(--r-group);padding:14px 16px}
+.script-item h3{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.script-item h3 span{font-family:var(--mono-num);color:var(--cyan);margin-right:8px}
+.script-item p{white-space:pre-wrap;font-size:17px;line-height:1.55}
+
+.notes{max-width:760px;display:flex;flex-direction:column;gap:12px}
+.notes-intro{color:var(--text2);font-size:14px}
+textarea{width:100%;min-height:120px;resize:vertical;background:var(--s2);border:1px solid var(--bord2);border-radius:var(--r-group);padding:12px 14px;font-size:16px;line-height:1.45}
+.note-row{display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.note-count{font-size:12px;color:var(--text3);margin-right:auto}
+.my-note{background:var(--s2);border-radius:var(--r-group);padding:12px 14px}
+.my-note p{white-space:pre-wrap}
+.my-note time{display:block;font-size:12px;color:var(--text3);margin-top:4px}
+.empty{color:var(--text3);font-size:14px;padding:10px 2px}
+
+.stop{max-width:480px;margin:18vh auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.stop img{width:64px;height:64px;border-radius:14px}
+.stop h1{font-size:22px}
+.stop p{color:var(--text2)}
+
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--s4);border:1px solid var(--bord2);border-radius:var(--r-control);padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.foot{margin-top:14px;font-size:12px;color:var(--text3)}
+
+@media (max-width:640px){
+  h1{font-size:22px}
+  .actions{width:100%}
+  .actions .btn{flex:1 1 0;min-width:0}
+  .tabs{display:flex;width:100%}
+  .tab{flex:1;min-width:0}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite">
+  <div class="stop"><p>Opening the show…</p></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="cueola-guest-link.js?v=e435871b46"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+
+const G = window.CueolaGuestLink;
+const app = document.getElementById('app');
+const passId = new URLSearchParams(location.search).get('p') || '';
+const local = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+const state = { tab: 'rundown', show: null, pass: null, notes: [], sending: false };
+
+const firebaseApp = initializeApp({
+  apiKey: "AIzaSyCr5ZuIB1kjPRxdDd2X2-FnFef-r1ZUFIA",
+  authDomain: "cueola.firebaseapp.com",
+  projectId: "cueola",
+  storageBucket: "cueola.firebasestorage.app",
+  messagingSenderId: "796559668931",
+  appId: "1:796559668931:web:69e54b49de99644ee79476"
+}, 'cueola-guest');
+const guestPassCall = httpsCallable(getFunctions(firebaseApp, 'us-central1'), 'guestPass');
+
+// On this computer only, ?p=demo shows a made-up show so the page can be
+// checked before the cloud part is live. It never runs on cueola.live.
+async function callGuest(data) {
+  if (local && passId === 'demo') return window.CueolaGuestDemo(data);
+  const res = await guestPassCall(data);
+  return res.data;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function icon(name) { return `<span class="sf-symbol" data-symbol="${name}" aria-hidden="true"></span>`; }
+let toastTimer = 0;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 3200);
+}
+
+function stopScreen(title, body) {
+  document.title = 'Cueola Guest View';
+  app.innerHTML = `<div class="stop">
+    <img src="assets/Brand/Cueola_Icon.svg" alt="">
+    <h1>${esc(title)}</h1>
+    <p>${esc(body)}</p>
+  </div>`;
+}
+
+function failMessage(err) {
+  const msg = String(err && err.message || '');
+  if (/ran out/i.test(msg)) return ['This guest link ran out', 'Ask the person who sent it for more time.'];
+  if (/turned off/i.test(msg)) return ['This guest link was turned off', 'Ask the person who sent it if you still need to see the show.'];
+  if (/not right|not there/i.test(msg)) return ['This guest link does not work', msg];
+  return ['Could not open the show', 'Check your internet connection, then reload the page.'];
+}
+
+function rundownHTML() {
+  const rows = G.tableRows(state.show.rows, state.show.startTime);
+  if (!rows.length) return '<p class="empty">This show has no rows yet.</p>';
+  const head = G.DEPARTMENTS.map(d => `<th class="dept d-${d.key}">${esc(d.label)}</th>`).join('');
+  const body = rows.map(r => {
+    if (r.kind === 'segment') return `<tr class="segment"><td colspan="11">${esc(r.title)}</td></tr>`;
+    const cells = r.cells.map(c => `<td class="d-${c.dept}">${c.lines.length
+      ? c.lines.map(l => `<span class="cue"><b>${esc(l.word)}</b>${esc(l.text)}</span>`).join('')
+      : '<span class="dash">-</span>'}</td>`).join('');
+    return `<tr>
+      <td class="num">${r.num}</td>
+      <td class="title"><strong>${esc(r.title || '-')}</strong>${r.notes ? `<span class="sub">${esc(r.notes)}</span>` : ''}</td>
+      <td class="time">${esc(r.start || '-')}</td>
+      <td class="time">${esc(r.length || '-')}</td>
+      <td class="time">${esc(r.total)}</td>
+      ${cells}
+    </tr>`;
+  }).join('');
+  return `<div class="panel"><div class="scroller"><table>
+    <thead><tr><th>#</th><th>Row</th><th>Start</th><th>Length</th><th>Total</th>${head}</tr></thead>
+    <tbody>${body}</tbody></table></div></div>`;
+}
+
+function scriptHTML() {
+  const rows = G.tableRows(state.show.rows, state.show.startTime).filter(r => r.kind === 'row' && r.script);
+  if (!rows.length) return '<p class="empty">No script is written for this show yet.</p>';
+  return `<div class="script-list">${rows.map(r => `<article class="script-item">
+    <h3><span>${r.num}</span>${esc(r.title || 'Row ' + r.num)}</h3>
+    <p>${esc(r.script)}</p></article>`).join('')}</div>`;
+}
+
+function notesHTML() {
+  const draft = document.getElementById('noteBox')?.value || sessionStorage.getItem('guest_note_' + passId) || '';
+  const mine = state.notes.slice().sort((a, b) => b.at - a.at).map(n => `<div class="my-note">
+    <p>${esc(n.text)}</p><time>${esc(G.shortDate(n.at))}</time></div>`).join('');
+  return `<div class="notes">
+    <p class="notes-intro">Your notes go to the crew's Production Notes with your name and a Guest tag.</p>
+    <label for="noteBox" class="eyebrow">Your note</label>
+    <textarea id="noteBox" maxlength="2000" placeholder="What did you notice?">${esc(draft)}</textarea>
+    <div class="note-row">
+      <span class="note-count" id="noteCount"></span>
+      <button class="btn btn-primary" id="sendNote" type="button">${icon('action.share')}<span>Send note</span></button>
+    </div>
+    <div class="eyebrow">Notes you sent</div>
+    ${mine || '<p class="empty">None yet.</p>'}
+  </div>`;
+}
+
+function render() {
+  const s = state.show, p = state.pass;
+  document.title = `${s.showName} · Guest View`;
+  const until = p.expiresAt ? `This link works until ${G.shortDate(p.expiresAt)}.` : '';
+  const tabs = [['rundown', 'Rundown'], ['script', 'Script'], ['notes', 'Notes']];
+  const focused = document.activeElement && document.activeElement.id;
+  app.innerHTML = `
+    <header class="top">
+      <div>
+        <div class="eyebrow"><img src="assets/Brand/Cueola_Icon.svg" alt="">Guest view</div>
+        <h1>${esc(s.showName)}</h1>
+        <p class="who">Hi, ${esc(p.guestName)}. This is view only. ${esc(until)}</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="dlBtn">${icon('action.download')}<span>Download PDF</span></button>
+        <button class="btn" type="button" id="noteBtn">${icon('content.note')}<span>Add a note</span></button>
+      </div>
+    </header>
+    <div class="tabs" role="tablist">${tabs.map(([k, label]) =>
+      `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${label}</button>`).join('')}</div>
+    <section id="pane">${state.tab === 'script' ? scriptHTML() : state.tab === 'notes' ? notesHTML() : rundownHTML()}</section>
+    <p class="foot">The show updates on its own every minute.</p>`;
+  app.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); }));
+  document.getElementById('dlBtn').addEventListener('click', downloadPDF);
+  document.getElementById('noteBtn').addEventListener('click', () => {
+    state.tab = 'notes'; render(); document.getElementById('noteBox')?.focus();
+  });
+  const box = document.getElementById('noteBox');
+  if (box) {
+    const count = () => { document.getElementById('noteCount').textContent = `${box.value.length} / 2000`; sessionStorage.setItem('guest_note_' + passId, box.value); };
+    box.addEventListener('input', count); count();
+    document.getElementById('sendNote').addEventListener('click', sendNote);
+    if (focused === 'noteBox') box.focus();
+  }
+}
+
+async function load(action) {
+  const data = await callGuest({ pass: passId, action });
+  state.show = data.show; state.pass = data.pass; state.notes = data.notes || [];
+}
+
+async function sendNote() {
+  const box = document.getElementById('noteBox');
+  const text = box.value.trim();
+  if (!text) { toast('Write a note first.'); box.focus(); return; }
+  if (state.sending) return;
+  state.sending = true;
+  const btn = document.getElementById('sendNote');
+  btn.disabled = true;
+  try {
+    const data = await callGuest({ pass: passId, action: 'note', text });
+    state.notes = data.notes || state.notes;
+    box.value = '';
+    sessionStorage.removeItem('guest_note_' + passId);
+    render();
+    toast('Note sent to the crew.');
+  } catch (err) {
+    toast(String(err && err.message || 'Could not send the note. Try again.'));
+    btn.disabled = false;
+  } finally {
+    state.sending = false;
+  }
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Could not load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+// The rundown PDF: letter, on its side, every department column, then the
+// script. Drawn as real text so it stays sharp and searchable.
+async function downloadPDF() {
+  const btn = document.getElementById('dlBtn');
+  btn.disabled = true;
+  try {
+    if (!window.jspdf) await loadScript('assets/vendor/jspdf.umd.min.js');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape', compress: true });
+    const W = 792, H = 612, M = 32;
+    const s = state.show;
+    const rows = G.tableRows(s.rows, s.startTime);
+    const colors = { video: [37, 99, 235], audio: [22, 163, 74], playback: [220, 38, 38], gfx: [202, 138, 4], lighting: [147, 51, 234], script: [8, 145, 178] };
+    const fixed = [{ w: 22, h: '#' }, { w: 112, h: 'ROW' }, { w: 46, h: 'START' }, { w: 38, h: 'LENGTH' }, { w: 38, h: 'TOTAL' }];
+    const deptW = (W - 2 * M - fixed.reduce((a, c) => a + c.w, 0)) / 6;
+    const cols = fixed.concat(G.DEPARTMENTS.map(d => ({ w: deptW, h: d.label.toUpperCase(), dept: d.key })));
+    doc.setProperties({ title: `${s.showName} · Rundown`, subject: 'Rundown', author: s.showName, creator: s.showName });
+    let y = 0, page = 0;
+    const pageTop = () => {
+      if (page) doc.addPage('letter', 'landscape');
+      page++;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(20);
+      doc.text(s.showName, M, M + 6);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110);
+      doc.text(`Rundown · page ${page}`, W - M, M + 6, { align: 'right' });
+      y = M + 22;
+    };
+    const tableHead = () => {
+      let x = M;
+      doc.setFillColor(244, 245, 247); doc.rect(M, y, W - 2 * M, 16, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7);
+      cols.forEach(c => {
+        if (c.dept) { doc.setFillColor(...colors[c.dept]); doc.rect(x, y, c.w - 2, 2, 'F'); }
+        doc.setTextColor(80); doc.text(c.h, x + 3, y + 11);
+        x += c.w;
+      });
+      y += 18;
+    };
+    pageTop(); tableHead();
+    const LH = 8.6;
+    for (const r of rows) {
+      if (r.kind === 'segment') {
+        if (y + 18 > H - M) { pageTop(); tableHead(); }
+        doc.setFillColor(232, 234, 238); doc.rect(M, y, W - 2 * M, 15, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(60);
+        doc.text(r.title.toUpperCase(), M + 4, y + 10.5);
+        y += 17;
+        continue;
+      }
+      doc.setFontSize(7.5);
+      const cellLines = cols.map((c, i) => {
+        if (i === 0) return [{ t: String(r.num) }];
+        if (i === 1) {
+          doc.setFont('helvetica', 'bold');
+          const out = doc.splitTextToSize(r.title || '-', c.w - 6).map(t => ({ t, bold: true }));
+          doc.setFont('helvetica', 'normal');
+          if (r.notes) out.push(...doc.splitTextToSize(r.notes, c.w - 6).map(t => ({ t, muted: true })));
+          return out;
+        }
+        if (i === 2) return [{ t: r.start || '-' }];
+        if (i === 3) return [{ t: r.length || '-' }];
+        if (i === 4) return [{ t: r.total }];
+        const cell = r.cells.find(x => x.dept === c.dept);
+        if (!cell.lines.length) return [{ t: '-', muted: true }];
+        return cell.lines.flatMap(l => doc.splitTextToSize(`${l.word}  ${l.text}`, c.w - 6)
+          .map((t, k) => ({ t, word: k === 0 ? l.word : '', dept: c.dept })));
+      });
+      const height = Math.max(...cellLines.map(l => l.length)) * LH + 7;
+      if (y + height > H - M) { pageTop(); tableHead(); }
+      let x = M;
+      cellLines.forEach((lines, i) => {
+        lines.forEach((l, k) => {
+          const ty = y + 9 + k * LH;
+          doc.setFont('helvetica', l.bold ? 'bold' : 'normal');
+          if (l.word && l.t.startsWith(l.word)) {
+            doc.setFont('helvetica', 'bold'); doc.setTextColor(...colors[l.dept]);
+            doc.text(l.word, x + 3, ty);
+            const ww = doc.getTextWidth(l.word + '  ');
+            doc.setFont('helvetica', 'normal'); doc.setTextColor(30);
+            doc.text(l.t.slice(l.word.length).trimStart(), x + 3 + ww, ty);
+          } else {
+            doc.setTextColor(l.muted ? 130 : 30);
+            doc.text(l.t, x + 3, ty);
+          }
+        });
+        x += cols[i].w;
+      });
+      doc.setDrawColor(225); doc.line(M, y + height - 1, W - M, y + height - 1);
+      y += height;
+    }
+    // The script, row by row.
+    const scripted = rows.filter(r => r.kind === 'row' && r.script);
+    if (scripted.length) {
+      doc.addPage('letter', 'landscape'); page++;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(20);
+      doc.text(`${s.showName} · Script`, M, M + 6);
+      y = M + 28;
+      for (const r of scripted) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+        const body = doc.splitTextToSize(r.script, W - 2 * M - 20);
+        const need = 16 + body.length * 14 + 10;
+        if (y + Math.min(need, 60) > H - M) { doc.addPage('letter', 'landscape'); page++; y = M + 10; }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...colors.script);
+        doc.text(`${r.num}  ${r.title || 'Row ' + r.num}`, M, y);
+        y += 15;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(30);
+        for (const line of body) {
+          if (y > H - M) { doc.addPage('letter', 'landscape'); page++; y = M + 10; }
+          doc.text(line, M + 10, y);
+          y += 14;
+        }
+        y += 10;
+      }
+    }
+    const blob = doc.output('blob');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = G.fileName(s.showName);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast('Rundown PDF downloaded.');
+    callGuest({ pass: passId, action: 'download' }).catch(() => {});
+  } catch (err) {
+    console.warn(err);
+    toast('Could not make the PDF. Try again.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function start() {
+  if (!/^[A-Za-z0-9]{24}$/.test(passId) && !(local && passId === 'demo')) {
+    stopScreen('This guest link does not work', 'The link is missing a part. Ask the person who sent it for a new one.');
+    return;
+  }
+  if (local && passId === 'demo') await loadScript('scripts/guest-demo.js');
+  try {
+    await load('open');
+    render();
+  } catch (err) {
+    const [title, body] = failMessage(err);
+    stopScreen(title, body);
+    return;
+  }
+  // Quiet update every minute while the page is on screen. If the link
+  // runs out or is turned off meanwhile, the page closes the show.
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      await load('refresh');
+      if (state.tab !== 'notes') render();
+    } catch (err) {
+      if (err && /permission-denied|not-found/.test(String(err.code || ''))) {
+        const [title, body] = failMessage(err);
+        stopScreen(title, body);
+      }
+    }
+  }, 60000);
+}
+start();
+</script>
+</body>
+</html>

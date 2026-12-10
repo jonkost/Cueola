@@ -38,6 +38,7 @@ export const ASSETS = [
   'cueola-prompter-desk.js',
   'cueola-prompter-controls.js',
   'cueola-qr.js',
+  'cueola-guest-link.js',
   'cueola-prompter-controls.css',
   'cueola-prompter-session.js',
   'cueola-script-operator-protocol.js',
@@ -63,7 +64,7 @@ export const ASSETS = [
 ];
 // sw.js repeats the explicit versioned shell URLs. Rewriting it from the same
 // hashes makes the service-worker cache name change mechanically with assets.
-export const PAGES = ['index.html', 'dashboard.html', 'script-operator.html', 'outrangutan/output.html', 'sw.js'];
+export const PAGES = ['index.html', 'dashboard.html', 'script-operator.html', 'outrangutan/output.html', 'guest.html', 'sw.js'];
 
 const VERSIONED_REF_RE = /["'(]([\w./-]+\.(?:js|css))\?v=([\w.-]+)/g;
 

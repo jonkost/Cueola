@@ -25121,7 +25121,11 @@ const PB_NOTE_TAGS = {
   gfx:      { label:'GFX',      symbol:'department.graphics' },
   question: { label:'Question', symbol:'content.question' },
   todo:     { label:'To-Do',    symbol:'content.checklist' },
+  // 2026-12-10: notes a guest leaves from a guest link. Only the cloud
+  // writes this tag; the crew's composer never offers it.
+  guest:    { label:'Guest',    symbol:'action.profile' },
 };
+const PB_COMPOSER_TAGS = Object.keys(PB_NOTE_TAGS).filter(k => k !== 'guest');
 
 const PB_FILE_CHUNK_CHARS = 800000;          // dataURL chars per Firestore doc (~600 KB binary)
 const PB_FILE_MAX_BYTES = 4 * 1024 * 1024;   // document upload cap
@@ -26720,7 +26724,7 @@ function pbMentionKeydown(e) {
 function pbRenderComposerTags() {
   const slot = document.getElementById('pbTagPicker');
   if (!slot) return;
-  const chips = Object.entries(PB_NOTE_TAGS).map(([k, v]) =>
+  const chips = Object.entries(PB_NOTE_TAGS).filter(([k]) => PB_COMPOSER_TAGS.includes(k)).map(([k, v]) =>
     `<button type="button" class="pb-tag-chip t-${k}${pbComposerTag === k ? ' on' : ''}" onclick="pbSelectComposerTag('${k}')" data-tip="${k === 'todo' ? 'Post as an action item with a checkbox' : `Tag this note ${v.label}`}">${sfIcon(v.symbol)} ${v.label}</button>`).join('');
   // Assign: tap one name or several. Nobody picked means Anyone.
   const assign = pbComposerTag === 'todo'
@@ -26742,7 +26746,7 @@ function pbToggleComposerAssignee(name) {
 }
 
 function pbSelectComposerTag(tag) {
-  pbComposerTag = PB_NOTE_TAGS[tag] ? tag : 'general';
+  pbComposerTag = PB_COMPOSER_TAGS.includes(tag) ? tag : 'general';
   if (pbComposerTag !== 'todo') pbComposerAssignees = [];
   // Picking To-Do reveals the multi-item checklist builder with a first row ready.
   if (pbComposerTag === 'todo' && !pbChecklistOpen && !pbComposerChecklist.length) {

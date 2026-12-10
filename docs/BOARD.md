@@ -33,17 +33,17 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 6 things |
+| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 7 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 2 things |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 4 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The rundown fits a small iPad. (Cueola website)
+**Latest built:** Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 9.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 8. The rundown fits a small iPad. It is on the live site.
+**Left off:** Dec 10. Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit.
 
 **Waiting on Jon**
 
@@ -71,9 +71,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
 - [ ] **The prompter lessons describe the old controls.** They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours. (Since Nov 23)
 - [ ] **Design calls in the trim plan.** About ten are still open. No rush.
+- [ ] **Send the guest links up to the cloud.** The cloud check and its rules have to go up from your Mac before a guest link works. Say the word and I walk you through it, or I send them up if you say so. (Since Dec 10) (Phone) (Tag: OK to publish)
 
 **Done**
 
+- Dec 10: Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit.
 - Nov 23: the new teleprompter (one control set on every screen, script lives in the rundown rows).
 - Nov 23: the admin side (assign a new admin, share a show, the Apple look).
 - Oct 17: the grading view, one student at a time.

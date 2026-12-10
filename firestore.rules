@@ -639,6 +639,46 @@ service cloud.firestore {
         && request.resource.data.key.matches("^[A-Za-z0-9]{10,80}$");
     }
 
+    // 2026-12-10 guest links. A guest looks at one show with no sign-in. The
+    // guest never touches this collection or the show: the guestPass Cloud
+    // Function (Admin SDK) checks the link and sends back a cleaned copy.
+    // The doc id IS the link's secret, so only instructors may read the
+    // list. Instructors make links, change when they run out and turn them
+    // off from the dashboard. The visit counters and the events list are
+    // written by the function only. ADDITIVE.
+    match /guestPasses/{passId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && passId.matches('^[A-Za-z0-9]{24}$')
+        && validGuestPass(request.resource.data)
+        && request.resource.data.revoked == false;
+      allow update: if isAdmin() && validGuestPass(request.resource.data)
+        && request.resource.data.code == resource.data.code;
+      allow delete: if isAdmin();
+      match /events/{eventId} {
+        allow get, list: if isAdmin();
+        allow delete: if isAdmin();
+        allow create, update: if false;
+      }
+    }
+    function validGuestPass(data) {
+      return data is map
+        && data.keys().hasAll(['code', 'guestName', 'expiresAt', 'revoked', 'createdAt'])
+        && data.keys().hasOnly([
+          'code', 'showName', 'guestName', 'expiresAt', 'revoked', 'createdAt',
+          'createdBy', 'updatedAt', 'updatedBy',
+          'opens', 'firstOpenAt', 'lastOpenAt', 'lastSeenAt', 'lastDevice',
+          'downloads', 'lastDownloadAt', 'noteIds', 'lastNoteAt', 'notesCount'
+        ])
+        && validSessionId(data.code)
+        && shortString(data.guestName, 100)
+        && optionalShortString(data, 'showName', 200)
+        && optionalShortString(data, 'createdBy', 120)
+        && optionalShortString(data, 'updatedBy', 120)
+        && data.expiresAt is int && data.expiresAt >= 0
+        && data.revoked is bool
+        && data.createdAt is int;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

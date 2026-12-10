@@ -387,3 +387,96 @@ exports.resetStudentPin = onCall({ enforceAppCheck: ENFORCE_APP_CHECK }, async (
   await db.doc(`pinGuard/${username}`).set({ attempts: 0, lockedUntil: 0, windowStart: Date.now() }, { merge: true });
   return { ok: true };
 });
+
+/* ── Guest links (2026-12-10) ─────────────────────────────────────────────────
+ * A guest opens one show with no sign-in. This is the ONLY way in: the guest
+ * never holds a Firebase sign-in (any signed-in person can read every show
+ * today), so the server checks the link and hands back a cleaned copy of that
+ * one show. The rules for what a guest may see live in guest.js.
+ *
+ * One callable, four actions, so one deploy covers it:
+ *   open     the page loaded: check the link, count the visit, send the show
+ *   refresh  the page's quiet minute-by-minute update: same, not counted
+ *   download the guest saved the rundown PDF: counted
+ *   note     the guest left a production note: written into the show's
+ *            Production Notes with the Guest tag, and counted
+ * Every visit, download and note is also written to the link's own activity
+ * list (guestPasses/{id}/events), which only instructors can read. */
+const guest = require('./guest');
+const { FieldValue } = require('firebase-admin/firestore');
+
+function guestUserAgent(req) {
+  const raw = req.rawRequest && req.rawRequest.headers ? String(req.rawRequest.headers['user-agent'] || '') : '';
+  if (/iPad/.test(raw)) return 'iPad';
+  if (/iPhone/.test(raw)) return 'iPhone';
+  if (/Android/.test(raw)) return 'Android';
+  if (/Macintosh/.test(raw)) return 'Mac';
+  if (/Windows/.test(raw)) return 'Windows';
+  if (/CrOS/.test(raw)) return 'Chromebook';
+  return 'Other';
+}
+
+async function guestOwnNotes(db, code, pass) {
+  const ids = Array.isArray(pass.noteIds) ? pass.noteIds.slice(-50) : [];
+  if (!ids.length) return [];
+  const snaps = await db.getAll(...ids.map((id) => db.doc(`sessions/${code}/notes/${id}`)));
+  return snaps.filter((s) => s.exists).map((s) => {
+    const n = s.data() || {};
+    return { id: s.id, text: String(n.text || ''), at: Number(n.at) || 0 };
+  });
+}
+
+exports.guestPass = onCall({ enforceAppCheck: ENFORCE_APP_CHECK }, async (req) => {
+  const db = getFirestore();
+  const data = req.data || {};
+  const action = ['open', 'refresh', 'download', 'note'].includes(data.action) ? data.action : 'open';
+  if (!guest.validPassId(data.pass)) throw new HttpsError('not-found', 'This guest link is not right. Ask for a new one.');
+  const passRef = db.doc(`guestPasses/${data.pass}`);
+  const passSnap = await passRef.get();
+  const pass = passSnap.exists ? passSnap.data() : null;
+  const now = Date.now();
+  const status = guest.passStatus(pass, now);
+  if (status === 'missing') throw new HttpsError('not-found', 'This guest link is not right. Ask for a new one.');
+  if (status === 'off') throw new HttpsError('permission-denied', 'This guest link was turned off.');
+  if (status === 'expired') throw new HttpsError('permission-denied', 'This guest link ran out.');
+
+  const code = String(pass.code || '');
+  const sessionSnap = await db.doc(`sessions/${code}`).get();
+  if (!sessionSnap.exists) throw new HttpsError('not-found', 'This show is not there any more.');
+  const device = guestUserAgent(req);
+  const events = passRef.collection('events');
+
+  if (action === 'note') {
+    const text = guest.cleanNoteText(data.text);
+    if (!text) throw new HttpsError('invalid-argument', 'Write a note first.');
+    const blocked = guest.noteBlocked(pass, now);
+    if (blocked) throw new HttpsError('resource-exhausted', blocked);
+    const noteId = `pbn_g${now.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    await db.doc(`sessions/${code}/notes/${noteId}`).set(guest.guestNoteDoc(noteId, pass, text, now));
+    await passRef.update({ noteIds: FieldValue.arrayUnion(noteId), lastNoteAt: now, notesCount: FieldValue.increment(1) });
+    await events.add({ kind: 'note', at: now, device, noteId, text: text.slice(0, 500) });
+    pass.noteIds = (pass.noteIds || []).concat(noteId);
+    return { ok: true, notes: await guestOwnNotes(db, code, pass) };
+  }
+
+  if (action === 'download') {
+    await passRef.update({ downloads: FieldValue.increment(1), lastDownloadAt: now });
+    await events.add({ kind: 'download', at: now, device });
+    return { ok: true };
+  }
+
+  if (action === 'open') {
+    const patch = { opens: FieldValue.increment(1), lastOpenAt: now, lastDevice: device };
+    if (!pass.firstOpenAt) patch.firstOpenAt = now;
+    await passRef.update(patch);
+    await events.add({ kind: 'open', at: now, device });
+  } else {
+    await passRef.update({ lastSeenAt: now });
+  }
+  return {
+    ok: true,
+    pass: guest.guestPassView(pass),
+    show: guest.guestShowView(sessionSnap.data()),
+    notes: await guestOwnNotes(db, code, pass),
+  };
+});

@@ -145,7 +145,7 @@ const SHELL_ASSETS = [
   'outrangutan/output-command-queue.js?v=d3ef82b3a4',
   'outrangutan/kiosk-transport.js?v=bef496686a',
   'outrangutan/stream-deck-label.js?v=bef2fc8307',
-  'cueola-app.js?v=4680d02f79',
+  'cueola-app.js?v=ebed643d4e',
   'outrangutan/outrangutan.css?v=c643a77857',
   'outrangutan/outrangutan.js?v=e6d66161a1',
   'cueola-streamdeck-device.js?v=eae222bcce',
@@ -289,7 +289,10 @@ const versionSignature = SHELL_ASSETS
 // on index.html, dashboard.html and script-operator.html; every window reloads.
 // 53->54: the who-is-here pills (Planda Bear and the rundown bar), a
 // page-only change; every window reloads.
-const WORKER_SCHEMA = '55';
+// 55->56: the guest page (guest.html) always comes from the network, never
+// the app's front page, and is never kept for offline use. A guest link is
+// checked by the cloud every time.
+const WORKER_SCHEMA = '56';
 const CACHE_NAME = `cueola-shell-${WORKER_SCHEMA}-${versionSignature || 'dev'}`;
 const CACHE_PREFIX = 'cueola-shell-';
 
@@ -339,6 +342,9 @@ self.addEventListener('fetch', event => {
       // /outrangutan is deliberately NOT here: hosting rewrites it to the
       // front page (it is a screen inside index.html, not output.html).
       const p = url.pathname;
+      // A guest link (guest.html) is its own page and needs the network to
+      // check the link, so it is never swapped for the app's front page.
+      if (p.endsWith('/guest.html') || p.endsWith('/guest')) return fetch(request);
       const shellPage = (p.endsWith('/dashboard.html') || p.endsWith('/dashboard'))
         ? './dashboard.html'
         : (p.endsWith('/script-operator.html') || p.endsWith('/script-operator'))

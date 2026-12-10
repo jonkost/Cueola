@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The rundown fits a small iPad. (Cueola website)",
- "waitingCount": 17,
+ "latestBuilt": "Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit. (Cueola website)",
+ "waitingCount": 18,
  "blockers": [
   {
    "id": "all-add-your-paid-apple-team-in-xcode",
@@ -776,8 +776,8 @@
    "nextBigStep": "None. Small fixes as they come up.",
    "whoseMove": "Both",
    "leftOff": {
-    "date": "Dec 8",
-    "text": "The rundown fits a small iPad. It is on the live site."
+    "date": "Dec 10",
+    "text": "Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit."
    },
    "road": [],
    "waiting": [
@@ -828,9 +828,22 @@
      "pick": [],
      "id": "cueola-website-design-calls-in-the-trim-plan",
      "alsoHolds": []
+    },
+    {
+     "title": "Send the guest links up to the cloud",
+     "detail": "The cloud check and its rules have to go up from your Mac before a guest link works. Say the word and I walk you through it, or I send them up if you say so.",
+     "tag": "OK to publish",
+     "pick": [],
+     "id": "cueola-website-send-the-guest-links-up-to-the-cloud",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-guest-links-invite-someone-to-look-at-one-show-with-no-sign-in-they-see-the-rundown-and-script-download-a-rundown-pdf-and-leave-notes-marked-guest-you-make-extend-and-turn-off-links-on-the-dashboard-and-see-every-visit",
+     "date": "Dec 10",
+     "text": "Guest links: invite someone to look at one show with no sign-in. They see the rundown and script, download a rundown PDF and leave notes marked Guest. You make, extend and turn off links on the dashboard and see every visit."
+    },
     {
      "id": "nov-23-the-new-teleprompter-one-control-set-on-every-screen-script-lives-in-the-rundown-rows",
      "date": "Nov 23",

@@ -422,6 +422,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sd-val{font-size:13px;font-weight:500}
 .detail-edit-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:10px;margin-bottom:6px}
 .detail-edit-grid .field{gap:5px}
+.guest-new{margin-bottom:10px}
+.guest-card{background:var(--s2);border-radius:var(--ui-radius-group);padding:12px 14px;margin-top:8px}
+.guest-card.is-off{opacity:.72}
+.guest-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.guest-card-name{font-size:15px;font-weight:700}
+.guest-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.guest-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.guest-state.expired{background:color-mix(in srgb,var(--yellow) 16%,transparent);color:var(--yellow)}
+.guest-state.off{background:color-mix(in srgb,var(--text3) 20%,transparent);color:var(--text2)}
+.guest-card-stats{font-size:12px;color:var(--text2);margin-top:6px}
+.guest-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (max-width:560px){.guest-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.guest-card-actions .btn-sm{width:100%;min-height:36px}
+.guest-share{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px;background:var(--s1);border-radius:var(--ui-radius-control)}
+.guest-share svg{background:#fff;border-radius:10px;padding:8px;width:150px;height:150px}
+.guest-share code{font-size:12px;word-break:break-all;color:var(--text2);flex:1;min-width:180px}
+.guest-activity{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.guest-event{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;background:var(--s1);border-radius:var(--ui-radius-control);padding:8px 10px}
+.guest-event b{color:var(--text)}
+.guest-event span{color:var(--text3)}
+.guest-event p{grid-column:1/-1;color:var(--text);white-space:pre-wrap;font-size:13px}
 .detail-section-title{font-size:10px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin:12px 0 6px}
 
 /* Participant list */
@@ -1530,6 +1551,19 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
             <div class="detail-empty">No Planda Bear work recorded yet.</div>
           </div>
         </section>
+        <section class="detail-panel" id="detail-guest-panel">
+          <div class="detail-panel-head">
+            <div>
+              <div class="detail-panel-title">Guest links</div>
+              <div class="detail-panel-sub">Let someone look at this show with no sign-in. A guest sees the rundown and the script, can download a rundown PDF and can leave production notes. A new link works for 7 days.</div>
+            </div>
+          </div>
+          <form class="add-student-form guest-new" onsubmit="createGuestLink(event)">
+            <input class="add-student-input" id="guest-name-input" maxlength="100" placeholder="Guest's name, like Dean Ortiz" autocomplete="off" aria-label="Guest's name">
+            <button type="submit" class="add-student-btn" id="guest-create-btn">Make guest link</button>
+          </form>
+          <div id="detail-guest-links"><div class="detail-empty">No guest links yet.</div></div>
+        </section>
         <section class="detail-panel">
           <div class="detail-split">
             <div class="detail-split-copy">
@@ -1589,6 +1623,8 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
 <script src="break-room-show.js?v=a98039fce0"></script>
 <script src="cueola-pin.js?v=e599f35d21"></script>
 <script src="cueola-admin-auth.js?v=a22dffc473"></script>
+<script src="cueola-qr.js?v=c9f10f5ab0"></script>
+<script src="cueola-guest-link.js?v=e435871b46"></script>
 <script>
 // ── SYSTEM SETTINGS ──────────────────────────────────────────
 const DASHBOARD_THEMES = [
@@ -3568,8 +3604,185 @@ async function showDetail(code, e) {
   renderMergeTool(s, isSuper);
   renderPlandaBearPaperwork(s);
   renderLearnerAssignments(s);
+  void loadGuestLinks(code);
   showModal('modal-detail');
   void hydrateDashboardAssignments(code);
+}
+
+// ── Guest links (2026-12-10) ─────────────────────────────────────────────
+// A guest link lets someone look at one show with no sign-in. The link's id
+// is its secret. Instructors make links here, see every visit, download and
+// note, change when a link runs out, and turn it off. The guest page asks
+// the guestPass Cloud Function, which checks the link every time.
+let guestLinksState = { code:'', links:[], open:{}, events:{}, status:'idle' };
+
+async function guestFs() {
+  return import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+}
+
+async function loadGuestLinks(code) {
+  guestLinksState = { code, links:[], open:{}, events:{}, status:'loading' };
+  renderGuestLinks();
+  try {
+    const { collection, getDocs, query, where } = await guestFs();
+    const snap = await getDocs(query(collection(window._db, 'guestPasses'), where('code', '==', code)));
+    if (guestLinksState.code !== code) return;
+    guestLinksState.links = snap.docs.map(d => ({ id:d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    guestLinksState.status = 'ready';
+  } catch (err) {
+    console.warn('[guest links] load failed', err);
+    if (guestLinksState.code !== code) return;
+    guestLinksState.status = /permission/i.test(String(err && (err.code || err.message))) ? 'blocked' : 'error';
+  }
+  renderGuestLinks();
+}
+
+function guestLinkUrl(id) {
+  const origin = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? location.origin : 'https://cueola.live';
+  return window.CueolaGuestLink.guestUrl(origin, id);
+}
+
+function guestStatsLine(p) {
+  const G = window.CueolaGuestLink;
+  const opens = Number(p.opens) || 0;
+  const parts = [opens ? `Opened ${opens} time${opens === 1 ? '' : 's'}, last ${G.shortDate(p.lastOpenAt)}${p.lastDevice ? ' on ' + p.lastDevice : ''}` : 'Not opened yet'];
+  const dl = Number(p.downloads) || 0;
+  const notes = Number(p.notesCount) || 0;
+  parts.push(`${dl} download${dl === 1 ? '' : 's'}`);
+  parts.push(`${notes} note${notes === 1 ? '' : 's'}`);
+  return parts.join(' · ');
+}
+
+function renderGuestLinks() {
+  const wrap = document.getElementById('detail-guest-links');
+  if (!wrap) return;
+  const G = window.CueolaGuestLink;
+  const st = guestLinksState;
+  if (st.status === 'loading') { wrap.innerHTML = '<div class="detail-empty">Loading guest links…</div>'; return; }
+  if (st.status === 'blocked') { wrap.innerHTML = '<div class="detail-empty">Guest links are not switched on in the cloud yet. They start working once the new cloud rules are sent up.</div>'; return; }
+  if (st.status === 'error') { wrap.innerHTML = '<div class="detail-empty">Could not load guest links. Check the connection and open this show again.</div>'; return; }
+  if (!st.links.length) { wrap.innerHTML = '<div class="detail-empty">No guest links yet.</div>'; return; }
+  const now = Date.now();
+  wrap.innerHTML = st.links.map(p => {
+    const status = G.passStatus(p, now);
+    const id = escapeHtml(p.id);
+    const open = st.open[p.id] || '';
+    let extra = '';
+    if (open === 'share') {
+      const url = guestLinkUrl(p.id);
+      const qr = window.CueolaQR ? window.CueolaQR.svg(url, { size:150, label:`Code to scan for ${p.guestName}'s guest link` }) : '';
+      extra = `<div class="guest-share">${qr}<code>${escapeHtml(url)}</code></div>`;
+    } else if (open === 'activity') {
+      const events = st.events[p.id];
+      const word = { open:'Opened the show', download:'Downloaded the PDF', note:'Left a note' };
+      extra = `<div class="guest-activity">${!events ? '<div class="detail-empty">Loading…</div>'
+        : !events.length ? '<div class="detail-empty">Nothing yet.</div>'
+        : events.map(e => `<div class="guest-event"><b>${escapeHtml(word[e.kind] || e.kind)}</b><span>${escapeHtml(G.shortDate(e.at))}${e.device ? ' · ' + escapeHtml(e.device) : ''}</span>${e.text ? `<p>${escapeHtml(e.text)}</p>` : ''}</div>`).join('')}</div>`;
+    }
+    const never = !Number(p.expiresAt);
+    return `<div class="guest-card${status === 'good' ? '' : ' is-off'}">
+      <div class="guest-card-head">
+        <span class="guest-card-name">${escapeHtml(p.guestName || 'Guest')}</span>
+        <span class="guest-state ${status}">${escapeHtml(G.statusLine(p, now))}</span>
+      </div>
+      <div class="guest-card-stats">${escapeHtml(guestStatsLine(p))}</div>
+      <div class="guest-card-actions">
+        <button type="button" class="btn-sm btn-ghost" onclick="copyGuestLink('${id}')">Copy link</button>
+        <button type="button" class="btn-sm btn-ghost" onclick="toggleGuestPanel('${id}','share')">${open === 'share' ? 'Hide QR code' : 'Show QR code'}</button>
+        <button type="button" class="btn-sm btn-ghost" onclick="toggleGuestPanel('${id}','activity')">${open === 'activity' ? 'Hide activity' : 'See activity'}</button>
+        <button type="button" class="btn-sm btn-ghost" onclick="changeGuestLink('${id}','add7')">Add 7 days</button>
+        <button type="button" class="btn-sm btn-ghost" onclick="changeGuestLink('${id}','${never ? 'limit' : 'never'}')">${never ? 'Runs out in 7 days' : 'Never runs out'}</button>
+        <button type="button" class="btn-sm ${p.revoked ? 'btn-accent' : 'btn-ghost'}" onclick="changeGuestLink('${id}','${p.revoked ? 'on' : 'off'}')">${p.revoked ? 'Turn back on' : 'Turn off now'}</button>
+      </div>
+      ${extra}
+    </div>`;
+  }).join('');
+}
+
+async function createGuestLink(e) {
+  if (e) e.preventDefault();
+  const input = document.getElementById('guest-name-input');
+  const name = String(input.value || '').trim().slice(0, 100);
+  if (!name) { showToast('Type the guest\'s name first.'); input.focus(); return; }
+  const code = guestLinksState.code;
+  const s = sessions.find(x => (x.code || x.id) === code) || {};
+  const G = window.CueolaGuestLink;
+  const id = G.newPassId(window.crypto);
+  const now = Date.now();
+  const pass = {
+    code, guestName:name, showName:String(s.showName || 'Untitled Show').slice(0, 200),
+    expiresAt: now + G.DEFAULT_DAYS * G.DAY_MS, revoked:false, createdAt:now,
+    createdBy:String(adminSession?.name || adminSession?.username || 'instructor').slice(0, 120),
+  };
+  const btn = document.getElementById('guest-create-btn');
+  btn.disabled = true;
+  try {
+    const { doc, setDoc } = await guestFs();
+    await setDoc(doc(window._db, 'guestPasses', id), pass);
+    input.value = '';
+    guestLinksState.links.unshift({ id, ...pass });
+    guestLinksState.open = { [id]:'share' };
+    guestLinksState.status = 'ready';
+    renderGuestLinks();
+    showToast(`Guest link made for ${name}. Copy it or show the QR code.`);
+  } catch (err) {
+    console.warn('[guest links] create failed', err);
+    showToast(/permission/i.test(String(err && (err.code || err.message)))
+      ? 'Guest links are not switched on in the cloud yet.'
+      : 'Could not make the guest link. Try again.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function copyGuestLink(id) {
+  const url = guestLinkUrl(id);
+  try { await navigator.clipboard.writeText(url); showToast('Guest link copied.'); }
+  catch (_) { guestLinksState.open[id] = 'share'; renderGuestLinks(); showToast('Could not copy. The link is shown below the buttons.'); }
+}
+
+async function toggleGuestPanel(id, which) {
+  const st = guestLinksState;
+  st.open[id] = st.open[id] === which ? '' : which;
+  renderGuestLinks();
+  if (st.open[id] === 'activity') {
+    try {
+      const { collection, getDocs, query, orderBy, limit } = await guestFs();
+      const snap = await getDocs(query(collection(window._db, 'guestPasses', id, 'events'), orderBy('at', 'desc'), limit(100)));
+      st.events[id] = snap.docs.map(d => d.data());
+    } catch (err) {
+      console.warn('[guest links] activity failed', err);
+      st.events[id] = [];
+      showToast('Could not load the activity.');
+    }
+    renderGuestLinks();
+  }
+}
+
+async function changeGuestLink(id, what) {
+  const p = guestLinksState.links.find(x => x.id === id);
+  if (!p) return;
+  const G = window.CueolaGuestLink;
+  const now = Date.now();
+  const patch = { updatedAt:now, updatedBy:String(adminSession?.name || adminSession?.username || 'instructor').slice(0, 120) };
+  let said = '';
+  if (what === 'add7') { patch.expiresAt = G.extendedEnd(p, 7, now); said = `${p.guestName}'s link now works until ${G.shortDate(patch.expiresAt)}.`; }
+  else if (what === 'never') { patch.expiresAt = 0; said = `${p.guestName}'s link never runs out now.`; }
+  else if (what === 'limit') { patch.expiresAt = now + G.DEFAULT_DAYS * G.DAY_MS; said = `${p.guestName}'s link runs out in 7 days.`; }
+  else if (what === 'off') { patch.revoked = true; said = `${p.guestName}'s link is off. The page closes within a minute.`; }
+  else if (what === 'on') { patch.revoked = false; said = `${p.guestName}'s link is back on.`; }
+  else return;
+  try {
+    const { doc, updateDoc } = await guestFs();
+    await updateDoc(doc(window._db, 'guestPasses', id), patch);
+    Object.assign(p, patch);
+    renderGuestLinks();
+    showToast(said);
+  } catch (err) {
+    console.warn('[guest links] change failed', err);
+    showToast('Could not change the guest link. Try again.');
+  }
 }
 
 function fmtAgo(ts) {
