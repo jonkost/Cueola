@@ -1,8 +1,9 @@
 import SwiftUI
 import FlowmingoCore
 
-/// The operator's screen: a picture of what the talent sees, and the fifteen
-/// controls below it in three rows of five.
+/// The operator's screen: the script edge to edge, and the fifteen controls
+/// below it. Upright, three short rows of five; sideways, one row of fifteen,
+/// so the script gets the most room either way.
 struct OperatorView: View {
     @Bindable var store: PrompterStore
 
@@ -20,18 +21,17 @@ struct OperatorView: View {
         NavigationStack {
             GeometryReader { geo in
                 let wide = geo.size.width > geo.size.height
-                let room = geo.size.height * (wide ? 0.44 : 0.36)
-                let controlHeight = min(96, max(58, (room - 40) / 3))
-                VStack(spacing: wide ? 16 : 22) {
+                VStack(spacing: 0) {
                     TalentPreview(store: store)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    ControlDeck(store: store, height: controlHeight) { ask in
+                    ControlDeck(store: store, oneRow: wide,
+                                height: wide ? 60 : 50) { ask in
                         if ask == .message { askMessage = true }
                     }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 10)
+                    .padding(.bottom, 8)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
             }
             .background { FlowmingoBackdrop() }
             .navigationTitle(showTitle)
@@ -150,51 +150,60 @@ private struct DisplayStatus: View {
 /// The three rows of controls, each with its name, like the website's.
 private struct ControlDeck: View {
     let store: PrompterStore
+    /// Sideways: all fifteen in one row, icon over word. Upright: three rows
+    /// of five, icon beside word.
+    let oneRow: Bool
     let height: Double
     var onAsk: (Prompter.Ask) -> Void
 
     var body: some View {
-        GlassGroup(spacing: 10) {
-            VStack(spacing: 10) {
-                ForEach(Control.groups, id: \.name) { group in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(group.name.uppercased())
-                            .font(.caption.weight(.semibold))
-                            .tracking(1.2)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 6)
-                        HStack(spacing: 10) {
-                            ForEach(group.controls) { control in
-                                ControlButton(control: control, store: store, height: height, onAsk: onAsk)
-                            }
-                        }
+        GlassGroup(spacing: 8) {
+            if oneRow {
+                // A wider gap between the three groups keeps them apart.
+                HStack(spacing: 14) {
+                    ForEach(Control.groups, id: \.name) { group in
+                        row(group.controls, inline: false)
+                    }
+                }
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(Control.groups, id: \.name) { group in
+                        row(group.controls, inline: true)
                     }
                 }
             }
         }
     }
+
+    private func row(_ controls: [Control], inline: Bool) -> some View {
+        HStack(spacing: 6) {
+            ForEach(controls) { control in
+                ControlButton(control: control, store: store, height: height,
+                              inline: inline, onAsk: onAsk)
+            }
+        }
+    }
 }
 
-/// A small copy of the talent screen, kept at 16 by 9.
+/// The talent screen, edge to edge. Laid out 1920 points wide like the
+/// display, so the lines break in the same places, and as tall as the room.
 private struct TalentPreview: View {
     let store: PrompterStore
 
     var body: some View {
-        // Laid out at a 1080p display's full size, then shrunk, so the lines
-        // break in the same places as on the display.
         GeometryReader { geo in
+            let s = geo.size.width / 1920
             TalentView(store: store, role: .preview)
-                .frame(width: 1920, height: 1080)
-                .scaleEffect(geo.size.width / 1920, anchor: .topLeading)
+                .frame(width: 1920, height: geo.size.height / max(s, 0.0001))
+                .scaleEffect(s, anchor: .topLeading)
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-            .aspectRatio(16.0 / 9.0, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipped()
             .overlay {
-                // The rim goes green while the words roll, like a tally.
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(store.rolling ? GlassLook.roll : Color.white.opacity(0.14),
-                                  lineWidth: store.rolling ? 3 : 1)
+                // The edge goes green while the words roll, like a tally.
+                Rectangle()
+                    .strokeBorder(store.rolling ? GlassLook.roll : Color.clear,
+                                  lineWidth: 3)
                     .animation(.easeOut(duration: 0.2), value: store.rolling)
             }
             .overlay(alignment: .topLeading) {
@@ -209,7 +218,6 @@ private struct TalentPreview: View {
                         .padding(14)
                 }
             }
-            .shadow(color: .black.opacity(0.5), radius: 24, y: 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityLabel("Picture of the talent screen")
     }

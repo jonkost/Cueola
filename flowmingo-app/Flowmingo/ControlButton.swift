@@ -9,6 +9,8 @@ struct ControlButton: View {
     let control: Control
     let store: PrompterStore
     let height: Double
+    /// Icon beside the word (short rows), not over it.
+    var inline = false
     var onAsk: (Prompter.Ask) -> Void = { _ in }
 
     @State private var holding = false
@@ -46,7 +48,41 @@ struct ControlButton: View {
     private func label(_ face: ControlFace, lit: ControlFace.Lit, pressed: Bool) -> some View {
         let paint = ControlPaint(control: control, lit: lit, rolling: store.rolling)
         let shape = RoundedRectangle(cornerRadius: ControlPaint.corner(height), style: .continuous)
-        return VStack(spacing: height * 0.07) {
+        return Group {
+            if inline { inlineFace(face, paint: paint) } else { stackedFace(face, paint: paint) }
+        }
+        .foregroundStyle(paint.ink)
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .contentShape(shape)
+        .modifier(ControlSurface(paint: paint, shape: shape, pressed: pressed))
+    }
+
+    /// Icon beside the word, for the short upright rows.
+    private func inlineFace(_ face: ControlFace, paint: ControlPaint) -> some View {
+        HStack(spacing: 8) {
+            if control.isReadout {
+                Text(face.value)
+                    .font(.system(size: height * 0.44, weight: .semibold, design: .rounded).monospacedDigit())
+                    .contentTransition(.numericText())
+            } else {
+                Image(systemName: face.symbol)
+                    .font(.system(size: height * 0.34, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            Text(face.label)
+                .font(.system(size: max(12, height * 0.3), weight: .medium))
+                .foregroundStyle(paint.solid ? AnyShapeStyle(paint.ink) : AnyShapeStyle(paint.ink.opacity(0.8)))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .padding(.horizontal, 8)
+    }
+
+    /// Icon over the word.
+    private func stackedFace(_ face: ControlFace, paint: ControlPaint) -> some View {
+        VStack(spacing: height * 0.07) {
             if control.isReadout {
                 Text(face.value)
                     .font(.system(size: height * 0.36, weight: .semibold, design: .rounded).monospacedDigit())
@@ -63,13 +99,9 @@ struct ControlButton: View {
                 .font(.system(size: max(11, height * 0.155), weight: .medium))
                 .foregroundStyle(paint.solid ? AnyShapeStyle(paint.ink) : AnyShapeStyle(paint.ink.opacity(0.8)))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
         }
-        .foregroundStyle(paint.ink)
-        .frame(maxWidth: .infinity)
-        .frame(height: height)
-        .contentShape(shape)
-        .modifier(ControlSurface(paint: paint, shape: shape, pressed: pressed))
+        .padding(.horizontal, 4)
     }
 }
 
