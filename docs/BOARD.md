@@ -43,7 +43,7 @@ If one is missing, the step stays on the board.
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
+**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
 
 ---
 
