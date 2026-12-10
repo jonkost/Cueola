@@ -28,6 +28,16 @@ Jon locked this in on Oct 9, 2026. Every design question about the Mac app (outr
 - The "Apple's kit decides the design" rule above covers it too. Its controls, keys and speed numbers match the website's prompter.
 - The web checks below do not cover it. Run `flowmingo-app/test.sh`, look at the pictures in `build/snapshots`, and let Jon try a real monitor on the iPad.
 
+## Builds for TestFlight and the App Store
+
+- Never upload a build until Jon says "build it." Keep working, keep committing, and keep the changes together; one upload carries all of them.
+- When the work is ready, say so in one line and wait. Too many builds pile up in TestFlight.
+
+## Words inside the apps
+
+- Short. Use the fewest words that work: a label, not a sentence. A plain OK or Done button, not a long one.
+- Cut any help text that only repeats what the screen already shows.
+
 ## What must never change without Jon saying so
 
 - The rundown is a table: rows across, one cell per department (Video, Audio, Playback, GFX, Lighting, Script), each cell with its two lines (READY and TAKE, or the department's own words). Simplify inside the cells, never the table.
