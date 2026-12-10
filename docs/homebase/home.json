@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell. (Cueola website)",
+ "latestBuilt": "The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages. (Cueola website)",
  "waitingCount": 22,
  "blockers": [
   {
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell."
+    "text": "The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages."
    },
    "road": [],
    "waiting": [
@@ -862,15 +862,20 @@
      "alsoHolds": []
     },
     {
-     "title": "Push the Cloud buttons",
-     "detail": "Say push and the Firebase console and Cloud Shell buttons show up under the gear on the dashboard.",
+     "title": "Push the gear's dashboard row",
+     "detail": "Say push and the front page gear gets an Instructor dashboard row, and the Cloud buttons show under the dashboard gear.",
      "tag": "OK to publish",
      "pick": [],
-     "id": "cueola-website-push-the-cloud-buttons",
+     "id": "cueola-website-push-the-gear-s-dashboard-row",
      "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-front-page-gear-has-an-instructor-dashboard-row-the-dashboard-s-cloud-buttons-now-show-for-any-signed-in-instructor-and-the-site-tells-every-window-to-load-the-new-pages",
+     "date": "Dec 10",
+     "text": "The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages."
+    },
     {
      "id": "dec-10-the-dashboard-s-system-settings-the-gear-has-a-cloud-row-for-super-instructors-one-button-opens-the-firebase-console-one-opens-cloud-shell",
      "date": "Dec 10",

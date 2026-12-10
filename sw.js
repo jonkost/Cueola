@@ -292,7 +292,9 @@ const versionSignature = SHELL_ASSETS
 // 55->56: the guest page (guest.html) always comes from the network, never
 // the app's front page, and is never kept for offline use. A guest link is
 // checked by the cloud every time.
-const WORKER_SCHEMA = '56';
+// 56->57: the dashboard's Cloud row under System settings (page-HTML only),
+// and the front page gear's Instructor dashboard button; every window reloads.
+const WORKER_SCHEMA = '57';
 const CACHE_NAME = `cueola-shell-${WORKER_SCHEMA}-${versionSignature || 'dev'}`;
 const CACHE_PREFIX = 'cueola-shell-';
 

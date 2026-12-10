@@ -1613,7 +1613,7 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
       <div class="theme-grid" id="dashboardThemeGrid"><!-- filled from DASHBOARD_THEMES when System settings opens --></div>
     </div>
     <!-- 2026-12-10: Jon wanted the Firebase console one tap from the dashboard.
-         Super instructors only; both open in a new tab, signed in to Google. -->
+         Signed-in instructors; both open in a new tab, signed in to Google. -->
     <div class="field" id="systemCloudLinks" hidden>
       <label class="field-lbl">Cloud</label>
       <div class="cloud-links">
@@ -1678,7 +1678,7 @@ function renderDashboardThemeGrid() {
 function openSystemSettings() {
   renderDashboardThemeGrid();
   const cloud = document.getElementById('systemCloudLinks');
-  if (cloud) cloud.hidden = adminSession?.level !== 'super';
+  if (cloud) cloud.hidden = !adminSession;
   showModal('modal-system-settings');
 }
 applyDashboardTheme(dashboardTheme);
