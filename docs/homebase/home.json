@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team. (Flowmingo app)",
+ "latestBuilt": "The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo. (Flowmingo app)",
  "waitingCount": 23,
  "blockers": [],
  "apps": [
@@ -199,7 +199,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team."
+    "text": "The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo."
    },
    "road": [
     {
@@ -257,7 +257,7 @@
     },
     {
      "title": "Make Flowmingo's record at Apple",
-     "detail": "On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo.app, SKU flowmingo.",
+     "detail": "On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo by Cueola, bundle ID live.cueola.flowmingo.app, SKU flowmingo.",
      "tag": "Yours to do",
      "pick": [],
      "id": "flowmingo-app-make-flowmingo-s-record-at-apple",
@@ -265,6 +265,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-store-name-is-flowmingo-by-cueola-the-name-under-the-icon-stays-flowmingo",
+     "date": "Dec 10",
+     "text": "The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo."
+    },
     {
      "id": "dec-10-the-app-s-id-changed-to-live-cueola-flowmingo-app-since-apple-holds-the-old-one-for-your-free-team",
      "date": "Dec 10",
