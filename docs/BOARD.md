@@ -39,11 +39,11 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** A privacy page is written at cueola.live/privacy. It goes live when you say push. (Flowmingo app)
+**Latest built:** A privacy page is live at cueola.live/privacy, for every app's store page. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 10. The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow.
+**Left off:** Dec 10. A privacy page is live at cueola.live/privacy, for every app's store page.
 
 **Waiting on Jon**
 
@@ -79,6 +79,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Done**
 
+- Dec 10: A privacy page is live at cueola.live/privacy, for every app's store page.
 - Dec 10: The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow.
 - Dec 10: The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages.
 - Dec 10: The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell.

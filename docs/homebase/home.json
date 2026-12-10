@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "A privacy page is written at cueola.live/privacy. It goes live when you say push. (Flowmingo app)",
+ "latestBuilt": "A privacy page is live at cueola.live/privacy, for every app's store page. (Cueola website)",
  "waitingCount": 23,
  "blockers": [],
  "apps": [
@@ -795,7 +795,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow."
+    "text": "A privacy page is live at cueola.live/privacy, for every app's store page."
    },
    "road": [],
    "waiting": [
@@ -889,6 +889,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-a-privacy-page-is-live-at-cueola-live-privacy-for-every-app-s-store-page",
+     "date": "Dec 10",
+     "text": "A privacy page is live at cueola.live/privacy, for every app's store page."
+    },
     {
      "id": "dec-10-the-share-arrow-cloud-buttons-guest-send-note-had-an-outline-around-its-stem-it-now-uses-the-app-s-clean-export-arrow",
      "date": "Dec 10",
