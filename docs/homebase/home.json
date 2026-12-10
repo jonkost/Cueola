@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes. (Cueola website)",
- "waitingCount": 20,
+ "latestBuilt": "Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save. (Cueola website)",
+ "waitingCount": 21,
  "blockers": [
   {
    "id": "all-add-your-paid-apple-team-in-xcode",
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes."
+    "text": "Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save."
    },
    "road": [],
    "waiting": [
@@ -852,9 +852,22 @@
      "pick": [],
      "id": "cueola-website-pick-a-no-class-day-for-the-stricter-rules",
      "alsoHolds": []
+    },
+    {
+     "title": "Push the sign-in check",
+     "detail": "Say push and it goes live. Students who are fine notice nothing. A device in the half state sees the PIN box once.",
+     "tag": "OK to publish",
+     "pick": [],
+     "id": "cueola-website-push-the-sign-in-check",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-sign-in-now-checks-the-real-cloud-sign-in-a-device-that-only-looks-signed-in-asks-for-the-pin-or-password-again-so-nobody-gets-into-a-show-that-will-not-load-or-save",
+     "date": "Dec 10",
+     "text": "Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save."
+    },
     {
      "id": "dec-10-the-stricter-sign-in-rules-pass-all-252-checks-on-this-mac-one-fix-students-can-still-delete-their-own-production-notes",
      "date": "Dec 10",

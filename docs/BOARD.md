@@ -33,13 +33,13 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 9 things |
+| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 10 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 2 things |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 4 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes. (Cueola website)
+**Latest built:** Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 10. The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes.
+**Left off:** Dec 10. Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save.
 
 **Waiting on Jon**
 
@@ -74,9 +74,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Push guest links, then try one.** Say push and the guest page and the dashboard's Guest links box go live. Then make a link on the dashboard and open it on your phone. (Since Dec 10) (Tag: Try on gear)
 - [ ] **Fix up old student accounts.** In Cloud Shell in the Firebase console, run the account fix-up: first the count only, then for real, until it says none are left. Claude walks you through it. (Since Dec 10) (Tag: Yours to do)
 - [ ] **Pick a no-class day for the stricter rules.** Claude sends them up, then tries a show signed in and signed out. Today anyone with a show code can open and change a show. (Since Dec 10) (Phone) (Tag: Decide)
+- [ ] **Push the sign-in check.** Say push and it goes live. Students who are fine notice nothing. A device in the half state sees the PIN box once. (Since Dec 10) (Phone) (Tag: OK to publish)
 
 **Done**
 
+- Dec 10: Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save.
 - Dec 10: The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes.
 - Dec 10: Checked the stricter sign-in rules for shows: Firebase accepts them, the apps and website already sign in, and Prompt-Up can stop (Jon said it is retired).
 - Dec 10: Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left.

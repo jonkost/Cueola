@@ -491,9 +491,13 @@
         var callable = w._httpsCallable(w._functions, 'signInWithPin', { timeout: CALLABLE_TIMEOUT_MS });
         var res = await callable({ username: username, pin: String(pin) });
         var token = res && res.data && res.data.token;
-        if (token && w._authFns && w._authFns.signInWithCustomToken) {
-          await w._authFns.signInWithCustomToken(w._adminAuth, token);
+        // 2026-12-10: no cloud sign-in, no entry. A reply without a token, or a
+        // token the cloud would not take, used to unlock the device anyway.
+        if (!token || !w._authFns || !w._authFns.signInWithCustomToken) {
+          return { ok: false, msg: 'Could not reach the sign-in service. Check the connection and try again.' };
         }
+        try { await w._authFns.signInWithCustomToken(w._adminAuth, token); }
+        catch (e) { return { ok: false, msg: 'Could not reach the sign-in service. Check the connection and try again.' }; }
         return { ok: true };
       } catch (err) {
         var code = err && err.code ? String(err.code) : '';
@@ -549,10 +553,16 @@
 
     try {
       var res = await callFn('claimPin', { username: username, code: cleanCode, pin: pin });
-      if (res && res.token && w._authFns && w._authFns.signInWithCustomToken) {
-        await w._authFns.signInWithCustomToken(w._adminAuth, res.token);
+      if (res) {
+        // 2026-12-10: the PIN is set on the server either way; without a cloud
+        // sign-in the person signs in with it next, instead of being let in.
+        if (!res.token || !w._authFns || !w._authFns.signInWithCustomToken) {
+          return { ok: false, msg: 'Could not reach the sign-in service. Check the connection and try again.' };
+        }
+        try { await w._authFns.signInWithCustomToken(w._adminAuth, res.token); }
+        catch (e) { return { ok: false, msg: 'Could not reach the sign-in service. Check the connection and try again.' }; }
+        return finalizeSignIn(username, p);
       }
-      if (res) return finalizeSignIn(username, p);
     } catch (err) {
       var c = err && err.code ? String(err.code) : '';
       if (c.indexOf('permission-denied') >= 0 || c.indexOf('failed-precondition') >= 0 || c.indexOf('invalid-argument') >= 0) {
@@ -663,11 +673,15 @@
         sessions: String(input.sessions || ''),
       });
       if (made && made.profile) {
+        // 2026-12-10: the profile is made either way. Only a real cloud
+        // sign-in unlocks the device; without one the front door asks for the
+        // new PIN, the same gate as any returning visit.
+        var cloudSignedIn = false;
         if (made.token && w._authFns && w._authFns.signInWithCustomToken) {
-          try { await w._authFns.signInWithCustomToken(w._adminAuth, made.token); } catch (e) {}
+          try { await w._authFns.signInWithCustomToken(w._adminAuth, made.token); cloudSignedIn = true; } catch (e) {}
         }
         rememberIdentity(username, made.profile);
-        markUnlocked(username);
+        if (cloudSignedIn) markUnlocked(username);
         cachedProfile = made.profile;
         announceIdentityChange();
         adoptProfileLocally(made.profile);
@@ -2447,6 +2461,34 @@
   // own timeout has given up — re-render on its event so a slow cloud start can
   // never strand a signed-in card on the offline message.
   window.addEventListener('firebaseReady', function () { try { renderFrontDoor(); } catch (e) {} }, { once: true });
+
+  // 2026-12-10 (Jon OK'd): a device can look signed in (the unlock marker in
+  // localStorage) with no real cloud sign-in behind it: a sign-in that broke
+  // partway, an instructor signing out on the dashboard in another tab, or a
+  // device unlocked before students got real sign-ins. Under the stricter
+  // cloud rules such a device would get into a show and then find nothing
+  // loads or saves. So whenever the cloud sign-in is known and missing, the
+  // marker goes: the person sees the same PIN (or password) gate they see on
+  // any returning visit. Firebase reports the saved sign-in before its first
+  // callback, so a reload never trips this by itself.
+  function dropUnlockWithoutCloudSignIn(user) {
+    if (user) return;
+    var who = identity();
+    if (!who) return;
+    clearUnlocked();
+    cachedProfile = null;
+    pendingGate = null;
+    announceIdentityChange();
+    try { renderFrontDoor(); } catch (e) {}
+    try { renderHub(); } catch (e) {}
+  }
+  function watchCloudSignIn() {
+    var w = window;
+    if (!w._adminAuth || !w._authFns || !w._authFns.onAuthStateChanged) return;
+    try { w._authFns.onAuthStateChanged(w._adminAuth, dropUnlockWithoutCloudSignIn); } catch (e) {}
+  }
+  if (window._firebaseReady) watchCloudSignIn();
+  else window.addEventListener('firebaseReady', watchCloudSignIn, { once: true });
 
   /* ══════════════════ assigned-session picker (shared) ══════════════════
    * The owner directive behind the front-door hero applies app wide: a
