@@ -39,11 +39,11 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages. (Cueola website)
+**Latest built:** The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 10. The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages.
+**Left off:** Dec 10. The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow.
 
 **Waiting on Jon**
 
@@ -75,10 +75,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Pick a no-class day for the stricter rules.** Claude sends them up, then tries a show signed in and signed out. Today anyone with a show code can open and change a show. (Since Dec 10) (Phone) (Tag: Decide)
 - [ ] **Push the sign-in check.** Say push and it goes live. Students who are fine notice nothing. A device in the half state sees the PIN box once. (Since Dec 10) (Phone) (Tag: OK to publish)
 - [ ] **Move PIN codes to the locked place. 12 student profiles still keep their PIN's scrambled copy where other signed-in people could read it.** In Cloud Shell, Claude copies them to a place nobody can read, you try one student sign-in, then the old copies come off. (Since Dec 10) (Tag: Yours to do)
-- [ ] **Push the gear's dashboard row.** Say push and the front page gear gets an Instructor dashboard row, and the Cloud buttons show under the dashboard gear. (Since Dec 10) (Phone) (Tag: OK to publish)
+- [ ] **Push the clean share arrow.** Say push and the Cloud buttons and the guest Send note button show the clean arrow. (Since Dec 10) (Phone) (Tag: OK to publish)
 
 **Done**
 
+- Dec 10: The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow.
 - Dec 10: The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages.
 - Dec 10: The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell.
 - Dec 10: Checked the old student accounts: all 44 already have what the stricter rules need.

@@ -27,7 +27,11 @@
 .sf-symbol[data-symbol="action.close"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/objectsandtools/xmark.svg");}
 .sf-symbol[data-symbol="action.home"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/home/house.svg");}
 .sf-symbol[data-symbol="action.more"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/objectsandtools/ellipsis.svg");}
-.sf-symbol[data-symbol="action.share"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/arrows/square.and.arrow.up.svg");}
+/* 2026-12-10: the converted square.and.arrow.up drew its stem as a hollow tube (an outlined arrow).
+   Share uses the clean export arrow the Export buttons already use. */
+.sf-symbol[data-symbol="action.share"] {--sf-symbol:url("icons/EXPORT_ARROW.svg?v=1");}
+/* That drawing leaves wide space around the arrow; draw it larger so it matches the other icons. */
+.sf-symbol[data-symbol="action.share"] {scale:1.45}
 .sf-symbol[data-symbol="action.download"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/arrows/arrow.down.to.line.svg");}
 .sf-symbol[data-symbol="action.upload"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/arrows/arrow.up.to.line.svg");}
 .sf-symbol[data-symbol="action.fullscreen"] {--sf-symbol:url("../design-system/apple/symbols/runtime/light-small/arrows/square.arrowtriangle.4.outward.svg");}

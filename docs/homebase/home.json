@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages. (Cueola website)",
+ "latestBuilt": "The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow. (Cueola website)",
  "waitingCount": 22,
  "blockers": [
   {
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages."
+    "text": "The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow."
    },
    "road": [],
    "waiting": [
@@ -862,15 +862,20 @@
      "alsoHolds": []
     },
     {
-     "title": "Push the gear's dashboard row",
-     "detail": "Say push and the front page gear gets an Instructor dashboard row, and the Cloud buttons show under the dashboard gear.",
+     "title": "Push the clean share arrow",
+     "detail": "Say push and the Cloud buttons and the guest Send note button show the clean arrow.",
      "tag": "OK to publish",
      "pick": [],
-     "id": "cueola-website-push-the-gear-s-dashboard-row",
+     "id": "cueola-website-push-the-clean-share-arrow",
      "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-share-arrow-cloud-buttons-guest-send-note-had-an-outline-around-its-stem-it-now-uses-the-app-s-clean-export-arrow",
+     "date": "Dec 10",
+     "text": "The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow."
+    },
     {
      "id": "dec-10-the-front-page-gear-has-an-instructor-dashboard-row-the-dashboard-s-cloud-buttons-now-show-for-any-signed-in-instructor-and-the-site-tells-every-window-to-load-the-new-pages",
      "date": "Dec 10",

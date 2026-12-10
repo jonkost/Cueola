@@ -44,7 +44,7 @@ const SHELL_ASSETS = [
   './design-system/apple/symbols/runtime/light-small/time/timer.svg',
   './design-system/apple/symbols/runtime/light-small/privacyandsecurity/exclamationmark.triangle.svg',
   './design-system/apple/symbols/runtime/light-small/objectsandtools/clock.svg',
-  'assets/sf-symbols.css?v=a5c5015e64',
+  'assets/sf-symbols.css?v=43aaf4c715',
   // Vendored libraries — same-origin so imports and paperwork exports never
   // depend on CDN reachability during a show (pinned jspdf 2.5.1 /
   // html2canvas 1.4.1 / pdf.js 3.11.174 / mammoth 1.6.0 / jszip 3.10.1).
@@ -294,7 +294,8 @@ const versionSignature = SHELL_ASSETS
 // checked by the cloud every time.
 // 56->57: the dashboard's Cloud row under System settings (page-HTML only),
 // and the front page gear's Instructor dashboard button; every window reloads.
-const WORKER_SCHEMA = '57';
+// 57->58: the share icon uses the clean export arrow (sf-symbols.css).
+const WORKER_SCHEMA = '58';
 const CACHE_NAME = `cueola-shell-${WORKER_SCHEMA}-${versionSignature || 'dev'}`;
 const CACHE_PREFIX = 'cueola-shell-';
 
