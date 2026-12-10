@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left. (Cueola website)",
- "waitingCount": 18,
+ "latestBuilt": "Checked the stricter sign-in rules for shows: Firebase accepts them, the apps and website already sign in, and Prompt-Up can stop (Jon said it is retired). (Cueola website)",
+ "waitingCount": 21,
  "blockers": [
   {
    "id": "all-add-your-paid-apple-team-in-xcode",
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "Guest links are switched on in the cloud: the guest check and its rules went up. Only the website push is left."
+    "text": "Checked the stricter sign-in rules for shows: Firebase accepts them, the apps and website already sign in, and Prompt-Up can stop (Jon said it is retired)."
    },
    "road": [],
    "waiting": [
@@ -836,9 +836,38 @@
      "pick": [],
      "id": "cueola-website-push-guest-links-then-try-one",
      "alsoHolds": []
+    },
+    {
+     "title": "Java for the rules checks",
+     "detail": "OK to install Java on this Mac so the 200 rules checks can run before the stricter rules go up.",
+     "tag": "Decide",
+     "pick": [],
+     "id": "cueola-website-java-for-the-rules-checks",
+     "alsoHolds": []
+    },
+    {
+     "title": "Fix up old student accounts",
+     "detail": "In Cloud Shell in the Firebase console, run the account fix-up: first the count only, then for real, until it says none are left. Claude walks you through it.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "cueola-website-fix-up-old-student-accounts",
+     "alsoHolds": []
+    },
+    {
+     "title": "Pick a no-class day for the stricter rules",
+     "detail": "Claude sends them up, then tries a show signed in and signed out. Today anyone with a show code can open and change a show.",
+     "tag": "Decide",
+     "pick": [],
+     "id": "cueola-website-pick-a-no-class-day-for-the-stricter-rules",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-checked-the-stricter-sign-in-rules-for-shows-firebase-accepts-them-the-apps-and-website-already-sign-in-and-prompt-up-can-stop-jon-said-it-is-retired",
+     "date": "Dec 10",
+     "text": "Checked the stricter sign-in rules for shows: Firebase accepts them, the apps and website already sign in, and Prompt-Up can stop (Jon said it is retired)."
+    },
     {
      "id": "dec-10-guest-links-are-switched-on-in-the-cloud-the-guest-check-and-its-rules-went-up-only-the-website-push-is-left",
      "date": "Dec 10",
