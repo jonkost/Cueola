@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The script fills the iPad edge to edge, upright or sideways, with smaller controls. (Flowmingo app)",
- "waitingCount": 25,
+ "latestBuilt": "Build 4 sent to TestFlight: the script fills the screen edge to edge, with smaller controls. (Flowmingo app)",
+ "waitingCount": 24,
  "blockers": [],
  "apps": [
   {
@@ -204,7 +204,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The script fills the iPad edge to edge, upright or sideways, with smaller controls."
+    "text": "Build 4 sent to TestFlight: the script fills the screen edge to edge, with smaller controls."
    },
    "road": [
     {
@@ -272,17 +272,14 @@
      "pick": [],
      "id": "flowmingo-app-try-a-display-on-the-ipad",
      "alsoHolds": []
-    },
-    {
-     "title": "Say build it",
-     "detail": "Build 4 is ready: the script fills the screen and the controls are smaller.",
-     "tag": "Yours to do",
-     "pick": [],
-     "id": "flowmingo-app-say-build-it",
-     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-build-4-sent-to-testflight-the-script-fills-the-screen-edge-to-edge-with-smaller-controls",
+     "date": "Dec 10",
+     "text": "Build 4 sent to TestFlight: the script fills the screen edge to edge, with smaller controls."
+    },
     {
      "id": "dec-10-the-script-fills-the-ipad-edge-to-edge-upright-or-sideways-with-smaller-controls",
      "date": "Dec 10",
