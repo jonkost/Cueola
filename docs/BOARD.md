@@ -123,7 +123,7 @@ The website rebuilt in Swift. Plan: `docs/cueola-app/BRIEF.md`. Seven steps.
 
 **App Store checklist**
 
-- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (done) (Jon)
 - **The app set up for the store.** The name, version number and category are in. It cannot make a store build until the team, the icon and the Mac safety rules are in. (started)
 - **The app icon.** The app has none yet. Your Cueola icon is on the website, and the app needs it as one large square. (left) (Jon)
 - **Runs on the class devices.** Right now it only installs on the newest iPad, iPhone and Mac system. It should match Flowmingo so older class devices can take it. (left)
@@ -178,7 +178,7 @@ The playback app. It runs shows today. The work now is getting it into the Mac A
 
 **App Store checklist**
 
-- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (done) (Jon)
 - **The app set up for the store.** Its name, version number and category. (done)
 - **The app icon.** Your art, in every size Apple asks for. (done)
 - **The safety rules.** The app only reaches what it is allowed to. (done)
@@ -302,7 +302,7 @@ Projection mapping. Plan: `docs/vixel/BRIEF.md`. Eleven steps.
 
 **App Store checklist**
 
-- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (left) (Jon)
+- **Your paid Apple team in Xcode.** Nothing can go to Apple until it is in. (done) (Jon)
 - **The app set up for the store.** The name, version number and category are in. It still needs the project that packs it for the store. (started)
 - **The app icon.** A stand in is there until your art is ready. (started) (Jon)
 - **The safety rules.** Apple's safety box is not switched on yet. (left)
