@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review. (Flowmingo app)",
- "waitingCount": 23,
+ "latestBuilt": "New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent. (Flowmingo app)",
+ "waitingCount": 25,
  "blockers": [],
  "apps": [
   {
@@ -204,7 +204,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review."
+    "text": "New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent."
    },
    "road": [
     {
@@ -264,9 +264,30 @@
      "pick": [],
      "id": "flowmingo-app-make-the-apple-reviewer-sign-in",
      "alsoHolds": []
+    },
+    {
+     "title": "Say build it",
+     "detail": "Build 3 is ready: new look, drag to scroll, shorter words, and external display support. It goes to TestFlight when you say so.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "flowmingo-app-say-build-it",
+     "alsoHolds": []
+    },
+    {
+     "title": "Try a display on the iPad",
+     "detail": "Plug in a display, mirrored and then extended, and check the talent screen fills it.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "flowmingo-app-try-a-display-on-the-ipad",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-new-look-with-apple-s-glass-controls-drag-or-scroll-the-script-any-time-shorter-words-and-the-display-fix-build-3-is-ready-but-not-sent",
+     "date": "Dec 10",
+     "text": "New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent."
+    },
     {
      "id": "dec-10-the-apple-review-show-is-written-nine-rows-whose-script-walks-apple-s-reviewer-through-the-prompter-it-works-for-every-app-and-every-review",
      "date": "Dec 10",

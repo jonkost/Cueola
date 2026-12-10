@@ -36,14 +36,14 @@ If one is missing, the step stays on the board.
 | Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 11 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 1 thing |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 3 things |
-| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
+| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 6 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review. (Flowmingo app)
+**Latest built:** New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -238,7 +238,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 10. The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review.
+**Left off:** Dec 10. New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent.
 
 **App Store checklist**
 
@@ -264,9 +264,12 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 - [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
 - [ ] **Install it from TestFlight on the iPad.** In App Store Connect: TestFlight, Internal Testing, add yourself. Then the TestFlight app on the iPad, Install. (Since Dec 10) (Phone)
 - [ ] **Make the Apple reviewer sign-in.** Make a show called Apple Review, open the Apple Review show file into it (Settings, Open File), make the student account applereview with a PIN you pick, then paste the reviewer words. The steps and the words are in docs/apple-review. (Since Dec 10)
+- [ ] **Say build it.** Build 3 is ready: new look, drag to scroll, shorter words, and external display support. It goes to TestFlight when you say so. (Since Dec 10) (Phone)
+- [ ] **Try a display on the iPad.** Plug in a display, mirrored and then extended, and check the talent screen fills it. (Since Dec 10)
 
 **Done**
 
+- Dec 10: New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent.
 - Dec 10: The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review.
 - Dec 10: A privacy page is written at cueola.live/privacy. It goes live when you say push.
 - Dec 10: The steps and the words for Apple's reviewer sign-in are written up.
