@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "Checked the old student accounts: all 44 already have what the stricter rules need. (Cueola website)",
- "waitingCount": 21,
+ "latestBuilt": "The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell. (Cueola website)",
+ "waitingCount": 22,
  "blockers": [
   {
    "id": "all-add-your-paid-apple-team-in-xcode",
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "Checked the old student accounts: all 44 already have what the stricter rules need."
+    "text": "The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell."
    },
    "road": [],
    "waiting": [
@@ -860,9 +860,22 @@
      "pick": [],
      "id": "cueola-website-move-pin-codes-to-the-locked-place-12-student-profiles-still-keep-their-pin-s-sc",
      "alsoHolds": []
+    },
+    {
+     "title": "Push the Cloud buttons",
+     "detail": "Say push and the Firebase console and Cloud Shell buttons show up under the gear on the dashboard.",
+     "tag": "OK to publish",
+     "pick": [],
+     "id": "cueola-website-push-the-cloud-buttons",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-dashboard-s-system-settings-the-gear-has-a-cloud-row-for-super-instructors-one-button-opens-the-firebase-console-one-opens-cloud-shell",
+     "date": "Dec 10",
+     "text": "The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell."
+    },
     {
      "id": "dec-10-checked-the-old-student-accounts-all-44-already-have-what-the-stricter-rules-need",
      "date": "Dec 10",

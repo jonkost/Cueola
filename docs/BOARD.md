@@ -33,17 +33,17 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 10 things |
+| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 11 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 2 things |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 4 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** Checked the old student accounts: all 44 already have what the stricter rules need. (Cueola website)
+**Latest built:** The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 10. Checked the old student accounts: all 44 already have what the stricter rules need.
+**Left off:** Dec 10. The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell.
 
 **Waiting on Jon**
 
@@ -75,9 +75,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Pick a no-class day for the stricter rules.** Claude sends them up, then tries a show signed in and signed out. Today anyone with a show code can open and change a show. (Since Dec 10) (Phone) (Tag: Decide)
 - [ ] **Push the sign-in check.** Say push and it goes live. Students who are fine notice nothing. A device in the half state sees the PIN box once. (Since Dec 10) (Phone) (Tag: OK to publish)
 - [ ] **Move PIN codes to the locked place. 12 student profiles still keep their PIN's scrambled copy where other signed-in people could read it.** In Cloud Shell, Claude copies them to a place nobody can read, you try one student sign-in, then the old copies come off. (Since Dec 10) (Tag: Yours to do)
+- [ ] **Push the Cloud buttons.** Say push and the Firebase console and Cloud Shell buttons show up under the gear on the dashboard. (Since Dec 10) (Phone) (Tag: OK to publish)
 
 **Done**
 
+- Dec 10: The dashboard's System settings (the gear) has a Cloud row for super instructors: one button opens the Firebase console, one opens Cloud Shell.
 - Dec 10: Checked the old student accounts: all 44 already have what the stricter rules need.
 - Dec 10: Sign-in now checks the real cloud sign-in. A device that only looks signed in asks for the PIN or password again, so nobody gets into a show that will not load or save.
 - Dec 10: The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes.

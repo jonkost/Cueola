@@ -865,6 +865,8 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
 
 /* System settings */
 .theme-grid{gap:16px 10px}
+.cloud-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cloud-links .btn-sm{width:100%;min-height:40px}
 
 /* Toast: long messages wrap instead of running off a phone screen */
 .toast{font-family:var(--sans);font-size:14px;white-space:normal;text-align:center;max-width:calc(100vw - 32px);width:max-content;line-height:1.4}
@@ -1610,6 +1612,16 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
       <label class="field-lbl">Theme</label>
       <div class="theme-grid" id="dashboardThemeGrid"><!-- filled from DASHBOARD_THEMES when System settings opens --></div>
     </div>
+    <!-- 2026-12-10: Jon wanted the Firebase console one tap from the dashboard.
+         Super instructors only; both open in a new tab, signed in to Google. -->
+    <div class="field" id="systemCloudLinks" hidden>
+      <label class="field-lbl">Cloud</label>
+      <div class="cloud-links">
+        <a class="btn-sm btn-ghost" href="https://console.firebase.google.com/project/cueola/overview" target="_blank" rel="noopener noreferrer"><span class="sf-symbol" data-symbol="action.share" aria-hidden="true"></span><span>Firebase console</span></a>
+        <a class="btn-sm btn-ghost" href="https://shell.cloud.google.com/?project=cueola&amp;show=terminal" target="_blank" rel="noopener noreferrer"><span class="sf-symbol" data-symbol="action.share" aria-hidden="true"></span><span>Cloud Shell</span></a>
+      </div>
+      <div class="field-hint">Cueola's cloud: its rules, its saved data and the typing window for one-time jobs. Opens in a new tab. Sign in with the Google account you use for Firebase.</div>
+    </div>
     <button type="button" class="btn-full btn-secondary" onclick="hideModal('modal-system-settings')">Close</button>
   </div>
 </div>
@@ -1665,6 +1677,8 @@ function renderDashboardThemeGrid() {
 }
 function openSystemSettings() {
   renderDashboardThemeGrid();
+  const cloud = document.getElementById('systemCloudLinks');
+  if (cloud) cloud.hidden = adminSession?.level !== 'super';
   showModal('modal-system-settings');
 }
 applyDashboardTheme(dashboardTheme);
