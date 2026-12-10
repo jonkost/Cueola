@@ -1,5 +1,5 @@
 // Dependency-free Firestore rules contract test.
-// Run under the emulator:
+// Run under the emulator (Java: export PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH):
 //   firebase emulators:exec --only firestore "node scripts/test-rules.mjs"
 import assert from 'node:assert/strict';
 
@@ -70,17 +70,35 @@ async function write(path, data, mask = []) {
 
 async function remove(path) { return request(path, { method: 'DELETE' }); }
 
+// Every check runs; mismatches are collected and listed at the end, so one
+// stale case cannot hide the rest. The run still fails if any case fails.
+const failures = [];
+let checks = 0;
+function expect(ok, message) {
+  checks++;
+  if (!ok) failures.push(message);
+}
 function allowed(result, label) {
-  assert.equal(result.ok, true, `${label}: expected allow, got ${result.status} ${result.body}`);
+  expect(result.ok === true, `${label}: expected allow, got ${result.status} ${String(result.body).slice(0, 200)}`);
 }
 
 function denied(result, label) {
-  assert.equal(result.status, 403, `${label}: expected rules denial, got ${result.status} ${result.body}`);
+  expect(result.status === 403, `${label}: expected rules denial, got ${result.status} ${String(result.body).slice(0, 200)}`);
 }
 
 function allowedMissing(result, label) {
-  assert.equal(result.status, 404, `${label}: expected allowed missing read, got ${result.status} ${result.body}`);
+  expect(result.status === 404, `${label}: expected allowed missing read, got ${result.status} ${String(result.body).slice(0, 200)}`);
 }
+process.on('beforeExit', () => {
+  if (process.exitCode) return;
+  if (failures.length) {
+    console.error(`\n${failures.length} of ${checks} rules checks failed:`);
+    failures.forEach(f => console.error('  FAIL ' + f));
+    process.exitCode = 1;
+  } else {
+    console.log(`\nPASS: all ${checks} rules checks`);
+  }
+});
 
 const session = {
   code: 'RULES1', showName: 'Rules rehearsal', createdBy: 'Operator',
@@ -182,7 +200,8 @@ denied(await write('sessions/RULES1/files/file5', { ...legacyFile, fileId: 'file
 // Legacy admins/global is frozen read-only; admins/{uid} is the directory.
 const admins = { list: [{ id: 'adm_1', name: 'Instructor', codeHash: '12345678', level: 'super' }] };
 denied(await write('admins/global', admins), 'legacy admin roster writes are retired');
-allowedMissing(await request('admins/global'), 'legacy roster read stays open (rollback safety)');
+// SEC-11: the legacy list-doc read branch is gone from the rules on purpose.
+denied(await request('admins/global'), 'legacy roster read is closed (SEC-11)');
 denied(await remove('admins/global'), 'admin roster delete stays denied');
 
 const superDoc = { username: 'jkost', name: 'Jon Kost', level: 'super', createdAt: 1, createdBy: 'bootstrap-script' };
@@ -193,7 +212,7 @@ setAuth(null);
 denied(await request('admins/uid_super_1'), 'admins doc read requires a signed-in user');
 denied(await write('admins/uid_nope_1', stdDoc), 'unauthenticated cannot mint admins');
 setAuth('uid_rando_9');   // signed in, but no admins doc → not an admin
-allowed(await request('admins/uid_super_1'), 'any signed-in user resolves admins docs');
+denied(await request('admins/uid_super_1'), 'a signed-in non-admin cannot read instructor accounts (Phase 2)');
 denied(await write('admins/uid_nope_1', stdDoc), 'signed-in non-admin cannot mint admins');
 denied(await remove('admins/uid_super_1'), 'signed-in non-admin cannot delete admins');
 setAuth('uid_super_1');
@@ -422,10 +441,10 @@ denied(await write('sessions/RULES1/assignments/asn_doc_mismatch_01', assignment
 denied(await write('sessions/RULES1/assignments/asn_wrong_session_01', {
   ...assignment, assignmentId: 'asn_wrong_session_01', productionSession: 'OTHER',
 }), 'assignment is pinned to its parent production');
-allowed(await write('sessions/A/assignments/asn_short_session_01', {
+denied(await write('sessions/A/assignments/asn_short_session_01', {
   ...assignment, assignmentId: 'asn_short_session_01', productionSession: 'A',
-}), 'canonical assignments preserve the existing short session-code contract');
-allowed(await remove('sessions/A/assignments/asn_short_session_01'), 'short-code assignment can be removed');
+}), 'a one-letter show code is refused (INC-13: codes are 3 to 24 characters)');
+denied(await remove('sessions/A/assignments/asn_short_session_01'), 'one-letter show code: nothing to remove');
 denied(await write('sessions/RULES1/assignments/bad:id', {
   ...assignment, assignmentId: 'bad:id',
 }), 'assignment document id uses the safe canonical alphabet');
@@ -507,9 +526,9 @@ denied(await write('sessions/RULES1/assignments/asn_alex_producer_01', {
   unexpected: true, updatedAt: 12, revision: 3,
 }, ['unexpected', 'updatedAt', 'revision']), 'assignment update rejects unknown fields');
 
-allowed(await remove('sessions/RULES1/assignments/asn_alex_producer_01'), 'canonical assignment delete');
+denied(await remove('sessions/RULES1/assignments/asn_alex_producer_01'), 'a student cannot delete a position assignment (SEC-5)');
 allowed(await request('sessions/RULES1/assignments/asn_alex_camera_01'), 'removing one position preserves the second');
-allowed(await remove('sessions/RULES1/assignments/asn_alex_camera_01'), 'second canonical assignment delete');
+denied(await remove('sessions/RULES1/assignments/asn_alex_camera_01'), 'a student cannot delete a second position assignment either (SEC-5)');
 
 const note = { id: 'note1', text: 'Check camera two', by: 'Alex Smith', role: 'student', likes: [], checklist: [], attachments: [] };
 allowed(await write('sessions/RULES1/notes/note1', note), 'future note subcollection write');
@@ -557,7 +576,7 @@ allowed(await request('sessions/RULES1/groups?pageSize=10'), 'group workspace li
 denied(await write('sessions/RULES1/groups/bad-id', { prePro: {} }), 'group id must be identifier-safe');
 denied(await write('sessions/RULES1/groups/g2', { prePro: 'nope' }), 'group prePro must be a map');
 denied(await write('sessions/RULES1/groups/g3', { preProActivity: {} }), 'group activity must be a list');
-allowed(await remove('sessions/RULES1/groups/g1'), 'group workspace delete (purge cascade)');
+denied(await remove('sessions/RULES1/groups/g1'), 'a student cannot delete a group workspace (SEC-5)');
 
 allowed(await remove('sessions/RULES1/notes/note1'), 'future note delete');
 allowed(await remove('sessions/RULES1/files/file1.chunk.1'), 'future file chunk delete');
@@ -635,4 +654,33 @@ denied(await request('pinGuard/alex.smith'), 'the rate limiter is not readable')
 denied(await write('pinGuard/alex.smith', { attempts: 0, lockedUntil: 0 }), 'nobody can clear their own lockout');
 setAuth(null);
 
-console.log('PASS: Cueola/dashboard/Flowmingo/Outrangutan/Prompt-Up write patterns, type/bound denials, future collection guards, and the Phase 2 auth floor');
+// ── 2026-12-10: note deletes and guest links ───────────────────────────
+setAuth(null);
+denied(await remove('sessions/RULES1/notes/note2'), 'a signed-out browser cannot delete a note');
+denied(await remove('sessions/RULES1/files/file2'), 'a signed-out browser cannot delete an attachment');
+setAuth('uid_std_1');   // an instructor runs the clean-up
+allowed(await remove('sessions/RULES1/groups/g1'), 'an instructor can delete a group workspace');
+allowed(await remove('sessions/RULES1/assignments/asn_alex_producer_01'), 'an instructor can delete a position assignment');
+
+const GUEST_ID = 'AbCdEfGhJkMnPqRsTuVwXyZ2';
+const guestPass = { code: 'RULES1', showName: 'Rules rehearsal', guestName: 'Dean Ortiz', expiresAt: 1, revoked: false, createdAt: 1, createdBy: 'Instructor' };
+setAuth(null);
+denied(await write(`guestPasses/${GUEST_ID}`, guestPass), 'a signed-out browser cannot make a guest link');
+denied(await request(`guestPasses/${GUEST_ID}`), 'a signed-out browser cannot read a guest link');
+setStudent(STUDENT_ID);
+denied(await write(`guestPasses/${GUEST_ID}`, guestPass), 'a student cannot make a guest link');
+denied(await request('guestPasses?pageSize=5'), 'a student cannot list guest links');
+setAuth('uid_std_1');
+denied(await write('guestPasses/short', guestPass), 'a guest link id is 24 letters and digits');
+denied(await write(`guestPasses/${GUEST_ID}`, { ...guestPass, revoked: true }), 'a new guest link starts switched on');
+denied(await write(`guestPasses/${GUEST_ID}`, { ...guestPass, guestName: '' }), 'a guest link needs a name');
+denied(await write(`guestPasses/${GUEST_ID}`, { ...guestPass, extra: 1 }), 'a guest link carries only its own fields');
+allowed(await write(`guestPasses/${GUEST_ID}`, guestPass), 'an instructor makes a guest link');
+allowed(await request(`guestPasses/${GUEST_ID}`), 'an instructor reads a guest link');
+allowed(await write(`guestPasses/${GUEST_ID}`, { expiresAt: 0, revoked: true, updatedAt: 2 }, ['expiresAt', 'revoked', 'updatedAt']), 'an instructor changes when it runs out and turns it off');
+denied(await write(`guestPasses/${GUEST_ID}`, { code: 'OTHER1' }, ['code']), 'a guest link cannot move to another show');
+denied(await write(`guestPasses/${GUEST_ID}/events/e1`, { kind: 'open', at: 1 }), 'only the cloud check writes guest activity');
+setStudent(STUDENT_ID);
+denied(await request(`guestPasses/${GUEST_ID}`), 'a student cannot read a guest link');
+
+console.log('Done: Cueola/dashboard/Flowmingo/Outrangutan write patterns, type/bound denials, future collection guards, and the Phase 2 auth floor');

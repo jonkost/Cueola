@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "Checked the stricter sign-in rules for shows: Firebase accepts them, the apps and website already sign in, and Prompt-Up can stop (Jon said it is retired). (Cueola website)",
- "waitingCount": 21,
+ "latestBuilt": "The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes. (Cueola website)",
+ "waitingCount": 20,
  "blockers": [
   {
    "id": "all-add-your-paid-apple-team-in-xcode",
@@ -777,7 +777,7 @@
    "whoseMove": "Both",
    "leftOff": {
     "date": "Dec 10",
-    "text": "Checked the stricter sign-in rules for shows: Firebase accepts them, the apps and website already sign in, and Prompt-Up can stop (Jon said it is retired)."
+    "text": "The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes."
    },
    "road": [],
    "waiting": [
@@ -838,14 +838,6 @@
      "alsoHolds": []
     },
     {
-     "title": "Java for the rules checks",
-     "detail": "OK to install Java on this Mac so the 200 rules checks can run before the stricter rules go up.",
-     "tag": "Decide",
-     "pick": [],
-     "id": "cueola-website-java-for-the-rules-checks",
-     "alsoHolds": []
-    },
-    {
      "title": "Fix up old student accounts",
      "detail": "In Cloud Shell in the Firebase console, run the account fix-up: first the count only, then for real, until it says none are left. Claude walks you through it.",
      "tag": "Yours to do",
@@ -863,6 +855,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-stricter-sign-in-rules-pass-all-252-checks-on-this-mac-one-fix-students-can-still-delete-their-own-production-notes",
+     "date": "Dec 10",
+     "text": "The stricter sign-in rules pass all 252 checks on this Mac. One fix: students can still delete their own production notes."
+    },
     {
      "id": "dec-10-checked-the-stricter-sign-in-rules-for-shows-firebase-accepts-them-the-apps-and-website-already-sign-in-and-prompt-up-can-stop-jon-said-it-is-retired",
      "date": "Dec 10",

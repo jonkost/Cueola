@@ -446,10 +446,10 @@ service cloud.firestore {
       // can be deployed before the client migration without reopening rules.
       match /files/{fileId} {
         allow get: if validSessionId(code) && isSignedIn() && fileId.matches('^[A-Za-z0-9_.-]{1,160}$');
-        // SEC-5: delete matches the session-doc gate above. (TIGHTENING,
-        // release-day deploy. Student clients sweep attachment docs on note
-        // delete with a silent catch; orphans wait for the dashboard purge.)
-        allow delete: if validSessionId(code) && fileId.matches('^[A-Za-z0-9_.-]{1,160}$') && isAdmin();
+        // 2026-12-10: a signed-in student may delete attachments too (they go
+        // with a note the student deletes). They can already overwrite them,
+        // so delete adds no power. The open internet still cannot.
+        allow delete: if validSessionId(code) && fileId.matches('^[A-Za-z0-9_.-]{1,160}$') && isCueolaPrincipal();
         allow list: if validSessionId(code) && isSignedIn();
         allow create, update: if validSessionId(code) && isCueolaPrincipal() && validFileDocument(code, fileId, request.resource.data);
       }
@@ -457,10 +457,11 @@ service cloud.firestore {
       // Phase 4 per-note target.
       match /notes/{noteId} {
         allow get: if validSessionId(code) && isSignedIn() && noteId.matches('^[A-Za-z0-9_.-]{1,160}$');
-        // SEC-5: delete matches the session-doc gate above. (TIGHTENING,
-        // release-day deploy. A denied student note delete rides the existing
-        // permission-denied fallback in writePlandaBearNotes.)
-        allow delete: if validSessionId(code) && noteId.matches('^[A-Za-z0-9_.-]{1,160}$') && isAdmin();
+        // 2026-12-10: a signed-in student may delete a production note, as
+        // today. An admin-only delete sent the student's device into the old
+        // array mode, and the deleted note came back for everyone else. A
+        // student can already rewrite any note, so delete adds no power.
+        allow delete: if validSessionId(code) && noteId.matches('^[A-Za-z0-9_.-]{1,160}$') && isCueolaPrincipal();
         allow list: if validSessionId(code) && isSignedIn();
         allow create, update: if validSessionId(code) && isCueolaPrincipal() && validNote(noteId, request.resource.data);
       }
