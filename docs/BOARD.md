@@ -39,11 +39,11 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** A privacy page is live at cueola.live/privacy, for every app's store page. (Cueola website)
+**Latest built:** The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -238,7 +238,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 10. A privacy page is written at cueola.live/privacy. It goes live when you say push.
+**Left off:** Dec 10. The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review.
 
 **App Store checklist**
 
@@ -263,10 +263,11 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
 - [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
 - [ ] **Install it from TestFlight on the iPad.** In App Store Connect: TestFlight, Internal Testing, add yourself. Then the TestFlight app on the iPad, Install. (Since Dec 10) (Phone)
-- [ ] **Make the Apple reviewer sign-in.** A show called Apple Review with a few script rows, a student account applereview with a PIN you pick, then fill in Test Information on TestFlight. The words to paste are in the chat from Dec 10. (Since Dec 10)
+- [ ] **Make the Apple reviewer sign-in.** Make a show called Apple Review, open the Apple Review show file into it (Settings, Open File), make the student account applereview with a PIN you pick, then paste the reviewer words. The steps and the words are in docs/apple-review. (Since Dec 10)
 
 **Done**
 
+- Dec 10: The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review.
 - Dec 10: A privacy page is written at cueola.live/privacy. It goes live when you say push.
 - Dec 10: The steps and the words for Apple's reviewer sign-in are written up.
 - Dec 10: The first TestFlight build went up to Apple with your flamingo icon.

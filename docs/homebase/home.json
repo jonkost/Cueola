@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "A privacy page is live at cueola.live/privacy, for every app's store page. (Cueola website)",
+ "latestBuilt": "The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review. (Flowmingo app)",
  "waitingCount": 23,
  "blockers": [],
  "apps": [
@@ -204,7 +204,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "A privacy page is written at cueola.live/privacy. It goes live when you say push."
+    "text": "The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review."
    },
    "road": [
     {
@@ -259,7 +259,7 @@
     },
     {
      "title": "Make the Apple reviewer sign-in",
-     "detail": "A show called Apple Review with a few script rows, a student account applereview with a PIN you pick, then fill in Test Information on TestFlight. The words to paste are in the chat from Dec 10.",
+     "detail": "Make a show called Apple Review, open the Apple Review show file into it (Settings, Open File), make the student account applereview with a PIN you pick, then paste the reviewer words. The steps and the words are in docs/apple-review.",
      "tag": "Yours to do",
      "pick": [],
      "id": "flowmingo-app-make-the-apple-reviewer-sign-in",
@@ -267,6 +267,11 @@
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-apple-review-show-is-written-nine-rows-whose-script-walks-apple-s-reviewer-through-the-prompter-it-works-for-every-app-and-every-review",
+     "date": "Dec 10",
+     "text": "The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review."
+    },
     {
      "id": "dec-10-a-privacy-page-is-written-at-cueola-live-privacy-it-goes-live-when-you-say-push",
      "date": "Dec 10",

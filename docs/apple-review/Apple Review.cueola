@@ -1,0 +1,216 @@
+{
+  "kind": "cueola-rundown",
+  "app": "cueola",
+  "version": 1,
+  "exportedAt": 1796860800000,
+  "show": {
+    "name": "Apple Review",
+    "start": ""
+  },
+  "beats": [
+    {
+      "id": 1,
+      "done": false,
+      "style": "timed",
+      "info": "Countdown Slate",
+      "notes": "Roll to air",
+      "min": 0,
+      "sec": 10,
+      "cues": {
+        "gfx": {
+          "on": "Standby Countdown",
+          "off": "Insert Countdown"
+        },
+        "audio": {
+          "on": "Standby Theme Bed",
+          "off": "Play Theme Bed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "done": false,
+      "style": "timed",
+      "info": "Welcome",
+      "notes": "",
+      "min": 0,
+      "sec": 20,
+      "cues": {
+        "video": {
+          "on": "Ready CAM 1",
+          "off": "Take CAM 1"
+        },
+        "audio": {
+          "on": "Standby Host Mic",
+          "off": "Open Host Mic"
+        },
+        "gfx": {
+          "on": "Standby Lower Third: Apple Review",
+          "off": "Insert Lower Third"
+        },
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "Hello, and thank you for trying our app.\nThis is a short practice show called Apple Review.\nIt is the same kind of show a student crew builds in a TV production class."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "done": false,
+      "style": "timed",
+      "info": "How the Show Works",
+      "notes": "",
+      "min": 0,
+      "sec": 30,
+      "cues": {
+        "video": {
+          "on": "Ready CAM 2",
+          "off": "Take CAM 2"
+        },
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "Every block you read here is one row of the show.\nThe director builds the rows on cueola.live.\nWhen the director takes the next row, every screen in the show moves to it at the same time."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "done": false,
+      "style": "timed",
+      "info": "Roll the Script",
+      "notes": "Prompter",
+      "min": 0,
+      "sec": 30,
+      "cues": {
+        "video": {
+          "on": "Ready CAM 1",
+          "off": "Take CAM 1"
+        },
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "Press Play and the words roll up the screen.\nUse the speed controls to roll slower or faster.\nWith a keyboard, the space bar plays and pauses, and the square bracket keys change the speed."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "done": false,
+      "style": "timed",
+      "info": "Jump Between Rows",
+      "notes": "Prompter",
+      "min": 0,
+      "sec": 20,
+      "cues": {
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "The up and down arrow keys jump from one row to the next.\nThe T key goes back to the top of the script."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "done": false,
+      "style": "timed",
+      "info": "Roll a Clip",
+      "notes": "Playback",
+      "min": 0,
+      "sec": 15,
+      "cues": {
+        "video": {
+          "on": "Set FULL SCREEN",
+          "off": "Dissolve to BARS"
+        },
+        "playback": {
+          "on": "Roll BARS",
+          "off": "Back to CAM 1",
+          "clip": "BARS"
+        },
+        "audio": {
+          "on": "Standby Clip Audio",
+          "off": "Up Clip Audio"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "done": false,
+      "style": "timed",
+      "info": "The Talent Screen",
+      "notes": "Monitor",
+      "min": 0,
+      "sec": 30,
+      "cues": {
+        "video": {
+          "on": "Ready CAM 2",
+          "off": "Take CAM 2"
+        },
+        "lighting": {
+          "on": "Standby Set Wash",
+          "off": "Go 80%"
+        },
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "Plug a monitor into the iPad or the Mac.\nThe words the host reads move to the monitor by themselves.\nThe controls stay on the iPad or the Mac."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "done": false,
+      "style": "timed",
+      "info": "Send a Message",
+      "notes": "Prompter",
+      "min": 0,
+      "sec": 20,
+      "cues": {
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "Type a short note in the Message box and send it.\nIt shows on the host's screen, the way a floor director passes a note to the anchor."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "done": false,
+      "style": "timed",
+      "info": "Goodnight",
+      "notes": "",
+      "min": 0,
+      "sec": 15,
+      "cues": {
+        "video": {
+          "on": "Set WIDE",
+          "off": "Dissolve WIDE"
+        },
+        "gfx": {
+          "on": "Standby Credits",
+          "off": "Insert Credits"
+        },
+        "audio": {
+          "on": "Standby Theme Out",
+          "off": "Play Theme Out"
+        },
+        "script": {
+          "on": "Standby Host",
+          "off": "Cue Host",
+          "speaker": "Host",
+          "text": "That is the whole show.\nThank you for your time.\nGoodnight from the Apple Review crew."
+        }
+      }
+    }
+  ],
+  "customSources": {},
+  "freeTextMode": false
+}
