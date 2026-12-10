@@ -2,7 +2,9 @@ import SwiftUI
 import FlowmingoCore
 
 /// One of the fifteen controls. Every one is the same size (Jon's rule:
-/// buttons that belong together are the same size).
+/// buttons that belong together are the same size). Clear glass, with the
+/// corners a quarter of the height; Play is solid green, a mode that is on
+/// turns blue, and anything the talent can see turns tally yellow.
 struct ControlButton: View {
     let control: Control
     let store: PrompterStore
@@ -16,7 +18,7 @@ struct ControlButton: View {
         let lit: ControlFace.Lit = face.held ? .on : face.lit
         Group {
             if control.isHold {
-                label(face, lit: lit)
+                label(face, lit: lit, pressed: holding)
                     .gesture(DragGesture(minimumDistance: 0)
                         .onChanged { _ in
                             if !holding { holding = true; store.press(control, down: true) }
@@ -26,14 +28,14 @@ struct ControlButton: View {
                             store.press(control, down: false)
                         })
             } else if control.isReadout {
-                label(face, lit: lit)
+                label(face, lit: lit, pressed: false)
             } else {
                 Button {
                     if let ask = store.press(control) { onAsk(ask) }
                 } label: {
-                    label(face, lit: lit)
+                    label(face, lit: lit, pressed: false)
                 }
-                .buttonStyle(ControlButtonStyle(lit: lit, rolling: control == .play && store.rolling))
+                .buttonStyle(PressStyle())
             }
         }
         .help(control.does + (control.key.isEmpty ? "" : "  Key: \(control.key)"))
@@ -41,80 +43,92 @@ struct ControlButton: View {
         .accessibilityHint(control.does)
     }
 
-    private func label(_ face: ControlFace, lit: ControlFace.Lit) -> some View {
-        VStack(spacing: 6) {
+    private func label(_ face: ControlFace, lit: ControlFace.Lit, pressed: Bool) -> some View {
+        let paint = ControlPaint(control: control, lit: lit, rolling: store.rolling)
+        let shape = RoundedRectangle(cornerRadius: ControlPaint.corner(height), style: .continuous)
+        return VStack(spacing: height * 0.07) {
             if control.isReadout {
                 Text(face.value)
-                    .font(.system(size: height * 0.34, weight: .semibold).monospacedDigit())
+                    .font(.system(size: height * 0.36, weight: .semibold, design: .rounded).monospacedDigit())
                     .contentTransition(.numericText())
+                    .frame(height: height * 0.4)
             } else {
                 Image(systemName: face.symbol)
-                    .font(.system(size: height * 0.28, weight: .medium))
-                    .frame(height: height * 0.36)
+                    .font(.system(size: height * 0.27, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(height: height * 0.4)
             }
             Text(face.label)
-                .font(.system(size: max(11, height * 0.16), weight: .medium))
+                .font(.system(size: max(11, height * 0.155), weight: .medium))
+                .foregroundStyle(paint.solid ? AnyShapeStyle(paint.ink) : AnyShapeStyle(paint.ink.opacity(0.8)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        .foregroundStyle(paint.ink)
         .frame(maxWidth: .infinity)
         .frame(height: height)
-        .contentShape(Rectangle())
-        .modifier(HoldFace(active: control.isHold || control.isReadout, lit: lit, pressed: holding))
+        .contentShape(shape)
+        .modifier(ControlSurface(paint: paint, shape: shape, pressed: pressed))
     }
 }
 
-/// Colors for a lit control. `on` (a mode that is on) is the system blue;
-/// `air` (the talent can see it) is yellow, the website's tally color.
-enum ControlColors {
-    static func fill(_ lit: ControlFace.Lit, pressed: Bool, rolling: Bool = false) -> Color {
-        switch lit {
-        case .air: return Color(red: 1.0, green: 0.8, blue: 0.0).opacity(pressed ? 0.8 : 1)
-        case .on: return Color.accentColor.opacity(pressed ? 0.35 : 0.25)
-        case .off:
-            if rolling { return Color.green.opacity(pressed ? 0.35 : 0.25) }
-            return Color.primary.opacity(pressed ? 0.16 : 0.08)
+/// How one control is painted right now.
+struct ControlPaint {
+    /// A solid button (Play, or something on air), not glass.
+    var solid: Bool
+    var fill: Color?
+    var ink: Color
+
+    init(control: Control, lit: ControlFace.Lit, rolling: Bool) {
+        switch (control, lit) {
+        case (_, .air):
+            solid = true; fill = GlassLook.air; ink = .black
+        case (.play, _):
+            solid = true; fill = GlassLook.roll; ink = .white
+        case (_, .on):
+            solid = false; fill = .accentColor; ink = .white
+        default:
+            solid = false; fill = nil; ink = .primary
         }
+        _ = rolling
     }
 
-    static func ink(_ lit: ControlFace.Lit, rolling: Bool = false) -> Color {
-        switch lit {
-        case .air: return .black
-        case .on: return .accentColor
-        case .off: return rolling ? .green : .primary
-        }
-    }
-
-    static let corner = 12.0
+    /// A quarter of the height, like Apple's push button scaled up.
+    static func corner(_ height: Double) -> Double { (height / 4).rounded() }
 }
 
-struct ControlButtonStyle: ButtonStyle {
-    let lit: ControlFace.Lit
-    var rolling = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(ControlColors.ink(lit, rolling: rolling))
-            .background(ControlColors.fill(lit, pressed: configuration.isPressed, rolling: rolling),
-                        in: RoundedRectangle(cornerRadius: ControlColors.corner, style: .continuous))
-    }
-}
-
-/// The hold buttons and the Speed readout are not Buttons (a Button cannot
-/// tell when a finger lets go), so they paint the same face by hand.
-private struct HoldFace: ViewModifier {
-    let active: Bool
-    let lit: ControlFace.Lit
+/// Glass for the everyday controls, solid color for Play and anything on air.
+private struct ControlSurface: ViewModifier {
+    let paint: ControlPaint
+    let shape: RoundedRectangle
     let pressed: Bool
 
     func body(content: Content) -> some View {
-        if active {
-            content
-                .foregroundStyle(ControlColors.ink(lit))
-                .background(ControlColors.fill(lit, pressed: pressed),
-                            in: RoundedRectangle(cornerRadius: ControlColors.corner, style: .continuous))
-        } else {
-            content
+        Group {
+            if paint.solid, let fill = paint.fill {
+                content.background(fill, in: shape)
+            } else {
+                content.glassSurface(tint: paint.fill, interactive: true, in: shape)
+            }
         }
+        .opacity(pressed ? 0.75 : 1)
+        .scaleEffect(pressed ? 0.97 : 1)
+        .animation(.easeOut(duration: 0.08), value: pressed)
     }
+}
+
+/// A Button's press, drawn the same way as a held control's.
+private struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
+/// The corner every control uses, kept for the other screens.
+enum ControlColors {
+    static let corner = 16.0
 }

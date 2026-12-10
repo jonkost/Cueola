@@ -111,7 +111,7 @@ enum Snapshot {
 
     private static func save(_ store: PrompterStore, _ dir: URL, _ name: String, _ report: inout [String]) {
         // The operator window, as it is on screen.
-        if let window = NSApp.windows.first(where: { $0.isVisible && $0.title == "Flowmingo" }),
+        if let window = NSApp.windows.first(where: { $0.isVisible && $0.title != "Talent Screen" && $0.styleMask.contains(.titled) }),
            let view = window.contentView?.superview ?? window.contentView,
            let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
             view.cacheDisplay(in: view.bounds, to: rep)
@@ -119,7 +119,7 @@ enum Snapshot {
         } else {
             report.append("\(name): no operator window found")
         }
-        // The talent screen, at a 1080p monitor's size.
+        // The talent screen, at a 1080p display's size.
         let talent = TalentView(store: store, role: .external).frame(width: 1920, height: 1080)
         let renderer = ImageRenderer(content: talent)
         renderer.scale = 1

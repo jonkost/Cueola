@@ -20,18 +20,19 @@ struct ScriptSheet: View {
 
     var body: some View {
         NavigationStack {
-            HStack(spacing: 0) {
-                VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
                     ScriptTextArea(text: $draft, action: $action, pending: action)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Divider()
-                    InsertBar(action: $action)
+                    if sizeClass != .compact {
+                        Divider()
+                        RowList(text: draft) { offset in action = .jump(offset) }
+                            .frame(width: 260)
+                    }
                 }
-                if sizeClass != .compact {
-                    Divider()
-                    RowList(text: draft) { offset in action = .jump(offset) }
-                        .frame(width: 260)
-                }
+                Divider()
+                // Across the whole sheet, so every insert button fits.
+                InsertBar(action: $action)
             }
             .navigationTitle("Script")
             #if os(iOS)
@@ -275,6 +276,7 @@ private struct InsertBar: View {
                 .labelStyle(.titleAndIcon)
             }
             .buttonStyle(.bordered)
+            .buttonBorderShape(.roundedRectangle(radius: 10))
             .controlSize(.large)
             .labelStyle(.titleAndIcon)
             .padding(.horizontal, 16)
