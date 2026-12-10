@@ -1,0 +1,5 @@
+{
+  "firestore": {
+    "rules": "rules-additive-2026-12-10-guest.rules"
+  }
+}
