@@ -12,7 +12,9 @@ struct OperatorView: View {
     @State private var showLink = false
     private let link = ShowLink.shared
     @State private var askMessage = false
-    @FocusState private var focused: Bool
+    #if os(iOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -34,20 +36,8 @@ struct OperatorView: View {
             #endif
             .toolbar { toolbar }
         }
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .onAppear { focused = true }
-        .onChange(of: windowOpen) { _, open in focused = !open }
-        .onKeyPress(phases: [.down, .up]) { press in
-            // While a window is open, the keys belong to it.
-            guard !windowOpen, let control = KeyMap.control(for: press) else { return .ignored }
-            let down = press.phase == .down
-            if !down && !control.isHold { return .handled }
-            if let ask = store.press(control, down: down), ask == .message {
-                askMessage = true
-            }
-            return .handled
+        .prompterKeys(store, enabled: !windowOpen) { ask in
+            if ask == .message { askMessage = true }
         }
         .sheet(isPresented: $showScript) { ScriptSheet(store: store) }
         .sheet(isPresented: $showSettings) { SettingsSheet(store: store) }
@@ -57,6 +47,11 @@ struct OperatorView: View {
         #if os(iOS)
         .fullScreenCover(isPresented: $store.ownScreenTalent) { OwnScreenTalent(store: store) }
         #endif
+    }
+
+    /// An extended display is plugged in and the talent screen is not on it.
+    private var needsTalentWindow: Bool {
+        store.displayPlugged && !store.externalConnected
     }
 
     private var windowOpen: Bool {
@@ -72,6 +67,11 @@ struct OperatorView: View {
             Button { showScript = true } label: { Label("Script", systemImage: "doc.text") }
                 .disabled(link.isLinked)
             #if os(iOS)
+            if needsTalentWindow {
+                Button { openWindow(id: TalentWindow.id) } label: {
+                    Label("Talent Window", systemImage: "rectangle.on.rectangle")
+                }
+            }
             Button { store.ownScreenTalent = true } label: { Label("Read on This iPad", systemImage: "ipad.landscape") }
                 .disabled(store.externalConnected)
             #endif
@@ -113,15 +113,31 @@ private struct StatusLine: View {
             }
             Spacer()
             Circle()
-                .fill(store.externalConnected ? Color.green : Color.secondary.opacity(0.5))
+                .fill(displayColor)
                 .frame(width: 9, height: 9)
-            Text(store.externalConnected
-                 ? "The talent screen is on the monitor"
-                 : "No monitor. Plug one in and the talent screen goes there.")
+            Text(displayWords)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .lineLimit(1)
+    }
+}
+
+extension StatusLine {
+    private var displayColor: Color {
+        if store.externalConnected { return .green }
+        if store.displayPlugged { return .orange }
+        return Color.secondary.opacity(0.5)
+    }
+
+    private var displayWords: String {
+        if store.externalConnected { return "The talent screen is on the display" }
+        if store.displayPlugged {
+            return store.talentWindowOpen
+                ? "Move the talent window onto the display"
+                : "Extended display. Tap Talent Window."
+        }
+        return "No display. Plug one in and the talent screen goes there."
     }
 }
 
@@ -130,8 +146,8 @@ private struct TalentPreview: View {
     let store: PrompterStore
 
     var body: some View {
-        // Laid out at a 1080p monitor's full size, then shrunk, so the lines
-        // break in the same places as on the monitor.
+        // Laid out at a 1080p display's full size, then shrunk, so the lines
+        // break in the same places as on the display.
         GeometryReader { geo in
             TalentView(store: store, role: .preview)
                 .frame(width: 1920, height: 1080)
@@ -194,10 +210,16 @@ enum KeyMap {
 }
 
 #if os(iOS)
-/// The iPad itself as the talent screen. Tap once for the Done button.
+/// The iPad itself as the talent screen. The keys and the Stream Deck keep
+/// working. Tap the words for a bar of controls and Done; it hides again on
+/// its own.
 private struct OwnScreenTalent: View {
     let store: PrompterStore
-    @State private var showDone = false
+    @State private var showBar = false
+    @State private var hideTask: Task<Void, Never>?
+    @State private var askMessage = false
+
+    private static let barControls: [Control] = [.prev, .back, .play, .ahead, .next, .slower, .speed, .faster]
 
     var body: some View {
         TalentView(store: store, role: .ownScreen)
@@ -205,15 +227,55 @@ private struct OwnScreenTalent: View {
             .persistentSystemOverlays(.hidden)
             .statusBarHidden()
             .contentShape(Rectangle())
-            .onTapGesture { withAnimation { showDone.toggle() } }
-            .overlay(alignment: .topTrailing) {
-                if showDone {
-                    Button("Done") { store.ownScreenTalent = false }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                        .padding(24)
+            .onTapGesture { showBar ? hide() : show() }
+            .overlay(alignment: .bottom) {
+                if showBar {
+                    bar
+                        .padding(.bottom, 28)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+            .prompterKeys(store, enabled: !askMessage) { ask in
+                if ask == .message { askMessage = true }
+            }
+            .sheet(isPresented: $askMessage) { MessageSheet(store: store) }
+    }
+
+    private var bar: some View {
+        HStack(spacing: 10) {
+            ForEach(Self.barControls) { control in
+                ControlButton(control: control, store: store, height: 64) { ask in
+                    if ask == .message { askMessage = true }
+                }
+                .frame(width: 92)
+                .simultaneousGesture(TapGesture().onEnded { show() })
+            }
+            Button {
+                hide()
+                store.ownScreenTalent = false
+            } label: {
+                Text("Done").font(.headline).frame(width: 92, height: 64)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.roundedRectangle(radius: ControlColors.corner))
+        }
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func show() {
+        withAnimation(.snappy) { showBar = true }
+        hideTask?.cancel()
+        hideTask = Task {
+            try? await Task.sleep(for: .seconds(5))
+            if !Task.isCancelled { withAnimation(.snappy) { showBar = false } }
+        }
+    }
+
+    private func hide() {
+        hideTask?.cancel()
+        withAnimation(.snappy) { showBar = false }
     }
 }
 #endif

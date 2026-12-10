@@ -3,7 +3,7 @@ import Observation
 import FlowmingoCore
 
 /// The one prompter in the app. Every screen reads this: the operator's
-/// picture, the external monitor and the iPad's own full screen talent view.
+/// picture, the external display and the iPad's own full screen talent view.
 @MainActor
 @Observable
 final class PrompterStore {
@@ -22,8 +22,14 @@ final class PrompterStore {
     /// of the script), so the buttons redraw only then.
     private(set) var revision = 0
 
-    /// A monitor is showing the talent screen.
-    var externalConnected = false { didSet { bump() } }
+    /// A display is showing the talent screen (mirrored, or the talent
+    /// window moved onto an extended display).
+    var externalConnected = false { didSet { if externalConnected != oldValue { bump() } } }
+    /// A second display is plugged in, whether or not the talent screen is on
+    /// it yet. Extended displays need the talent window moved onto them.
+    var displayPlugged = false { didSet { if displayPlugged != oldValue { bump() } } }
+    /// The talent window is open on the iPad (extended display mode).
+    var talentWindowOpen = false
     /// The iPad itself is the talent screen.
     var ownScreenTalent = false
 

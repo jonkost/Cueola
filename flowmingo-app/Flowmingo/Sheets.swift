@@ -43,17 +43,19 @@ struct SettingsSheet: View {
                 }
                 #if os(iOS)
                 Section {
-                    Text("Plug a monitor into the iPad. The talent screen goes to it and the controls stay here.")
-                    Text("If Stage Manager is on, the monitor becomes a second desk instead. Turn Stage Manager off in Control Center.")
+                    Text("Plug a display into the iPad. The talent screen fills the whole display, at its full resolution, and the controls stay here.")
+                    Text("Mirrored display: the talent screen goes there by itself.")
+                        .foregroundStyle(.secondary)
+                    Text("Extended display: tap Talent Window at the top, drag the window onto the display, and make it full screen.")
                         .foregroundStyle(.secondary)
                 } header: {
-                    Text("Monitor")
+                    Text("Display")
                 }
                 #else
                 Section {
                     Toggle("Send the talent screen to a second display by itself", isOn: $store.autoExternal)
                 } header: {
-                    Text("Monitor")
+                    Text("Display")
                 } footer: {
                     Text("Plug in a second display. The talent screen fills it and the controls stay on this Mac's screen.")
                 }

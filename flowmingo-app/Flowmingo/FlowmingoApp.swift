@@ -30,6 +30,14 @@ struct FlowmingoApp: App {
             CommandGroup(replacing: .newItem) {}
         }
         #endif
+
+        #if os(iOS)
+        // Extended display: the talent screen as its own window. Move it onto
+        // the display and make it full screen; it then fills the display.
+        WindowGroup("Talent Screen", id: TalentWindow.id) {
+            TalentWindow(store: store)
+        }
+        #endif
     }
 }
 
@@ -40,6 +48,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // A prompter must never go to sleep in the middle of a read.
         application.isIdleTimerDisabled = true
+        DisplayWatcher.shared.start()
         return true
     }
 
@@ -55,14 +64,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
-/// A monitor plugged into the iPad. The talent screen goes on it by itself;
-/// the operator controls stay on the iPad.
+/// A display plugged into the iPad and mirroring it. The talent screen takes
+/// the whole display by itself, at the display's own resolution; the operator
+/// controls stay on the iPad.
 final class ExternalTalentScene: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
+        // Edge to edge: no black border shrinking the picture on a TV.
+        windowScene.screen.overscanCompensation = .none
         let store = PrompterStore.shared
         let window = UIWindow(windowScene: windowScene)
         let host = UIHostingController(rootView: TalentView(store: store, role: .external).ignoresSafeArea())
@@ -77,7 +89,32 @@ final class ExternalTalentScene: UIResponder, UIWindowSceneDelegate {
     func sceneDidDisconnect(_ scene: UIScene) {
         window = nil
         PrompterStore.shared.externalConnected = false
+        DisplayWatcher.shared.check()
     }
+}
+
+/// Notices a display being plugged in or pulled out. A mirrored display gets
+/// the talent screen by itself (above); an extended one needs the talent
+/// window, so the operator screen offers it.
+@MainActor
+final class DisplayWatcher {
+    static let shared = DisplayWatcher()
+
+    func start() {
+        for name in [UIScreen.didConnectNotification, UIScreen.didDisconnectNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { DisplayWatcher.shared.check() }
+            }
+        }
+        check()
+    }
+
+    func check() {
+        PrompterStore.shared.displayPlugged = UIScreen.screens.count > 1
+    }
+
+    /// The iPad's own screen.
+    static var ownScreen: UIScreen? { UIScreen.screens.first }
 }
 
 #else
