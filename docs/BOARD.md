@@ -36,10 +36,10 @@ If one is missing, the step stays on the board.
 | Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 11 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 1 thing |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 3 things |
-| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 5 things |
+| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 6 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** Build 3 sent to TestFlight: new look, drag to scroll, shorter words, display fix. (Flowmingo app)
+**Latest built:** The script fills the iPad edge to edge, upright or sideways, with smaller controls. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -238,7 +238,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 10. Build 3 sent to TestFlight: new look, drag to scroll, shorter words, display fix.
+**Left off:** Dec 10. The script fills the iPad edge to edge, upright or sideways, with smaller controls.
 
 **App Store checklist**
 
@@ -265,9 +265,11 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 - [ ] **Install it from TestFlight on the iPad.** In App Store Connect: TestFlight, Internal Testing, add yourself. Then the TestFlight app on the iPad, Install. (Since Dec 10) (Phone)
 - [ ] **Make the Apple reviewer sign-in.** Make a show called Apple Review, open the Apple Review show file into it (Settings, Open File), make the student account applereview with a PIN you pick, then paste the reviewer words. The steps and the words are in docs/apple-review. (Since Dec 10)
 - [ ] **Try a display on the iPad.** Plug in a display, mirrored and then extended, and check the talent screen fills it. (Since Dec 10)
+- [ ] **Say build it.** Build 4 is ready: the script fills the screen and the controls are smaller. (Since Dec 10) (Phone)
 
 **Done**
 
+- Dec 10: The script fills the iPad edge to edge, upright or sideways, with smaller controls.
 - Dec 10: Build 3 sent to TestFlight: new look, drag to scroll, shorter words, display fix.
 - Dec 10: New look with Apple's glass controls, drag or scroll the script any time, shorter words, and the display fix. Build 3 is ready but not sent.
 - Dec 10: The Apple Review show is written: nine rows whose script walks Apple's reviewer through the prompter. It works for every app and every review.

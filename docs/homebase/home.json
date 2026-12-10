@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "Build 3 sent to TestFlight: new look, drag to scroll, shorter words, display fix. (Flowmingo app)",
- "waitingCount": 24,
+ "latestBuilt": "The script fills the iPad edge to edge, upright or sideways, with smaller controls. (Flowmingo app)",
+ "waitingCount": 25,
  "blockers": [],
  "apps": [
   {
@@ -204,7 +204,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "Build 3 sent to TestFlight: new look, drag to scroll, shorter words, display fix."
+    "text": "The script fills the iPad edge to edge, upright or sideways, with smaller controls."
    },
    "road": [
     {
@@ -272,9 +272,22 @@
      "pick": [],
      "id": "flowmingo-app-try-a-display-on-the-ipad",
      "alsoHolds": []
+    },
+    {
+     "title": "Say build it",
+     "detail": "Build 4 is ready: the script fills the screen and the controls are smaller.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "flowmingo-app-say-build-it",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-script-fills-the-ipad-edge-to-edge-upright-or-sideways-with-smaller-controls",
+     "date": "Dec 10",
+     "text": "The script fills the iPad edge to edge, upright or sideways, with smaller controls."
+    },
     {
      "id": "dec-10-build-3-sent-to-testflight-new-look-drag-to-scroll-shorter-words-display-fix",
      "date": "Dec 10",
