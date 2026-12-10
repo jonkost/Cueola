@@ -36,10 +36,10 @@ If one is missing, the step stays on the board.
 | Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 11 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 1 thing |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 3 things |
-| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 3 things |
+| Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The first TestFlight build went up to Apple with your flamingo icon. (Flowmingo app)
+**Latest built:** The steps and the words for Apple's reviewer sign-in are written up. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -237,7 +237,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 10. The first TestFlight build went up to Apple with your flamingo icon.
+**Left off:** Dec 10. The steps and the words for Apple's reviewer sign-in are written up.
 
 **App Store checklist**
 
@@ -248,7 +248,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 - **The privacy sheet inside the app.** A short form that ships with the app and says what it keeps. (left)
 - **The encryption question.** One line in the app that answers it, so Apple does not ask at every upload. (done)
 - **A way to delete an account.** Apple may ask for it, since the app signs in. Nothing does it yet. You decide what gets removed. (left) (Both)
-- **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (left) (Both)
+- **A test sign in for Apple's reviewer.** A sign in and a show code that work for the whole review. (started) (Both)
 - **A privacy page and a support page.** Two public pages on the website. One of each serves every app. (left) (Both)
 - **The app's record at Apple.** You make it once on Apple's site. (done) (Jon)
 - **The App Store page.** The name, the description, the search words and the pictures. (left) (Both)
@@ -262,9 +262,11 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
 - [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
 - [ ] **Install it from TestFlight on the iPad.** In App Store Connect: TestFlight, Internal Testing, add yourself. Then the TestFlight app on the iPad, Install. (Since Dec 10) (Phone)
+- [ ] **Make the Apple reviewer sign-in.** A show called Apple Review with a few script rows, a student account applereview with a PIN you pick, then fill in Test Information on TestFlight. The words to paste are in the chat from Dec 10. (Since Dec 10)
 
 **Done**
 
+- Dec 10: The steps and the words for Apple's reviewer sign-in are written up.
 - Dec 10: The first TestFlight build went up to Apple with your flamingo icon.
 - Dec 10: The store name is Flowmingo by Cueola. The name under the icon stays Flowmingo.
 - Dec 10: The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team.

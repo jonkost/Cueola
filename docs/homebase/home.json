@@ -1,7 +1,7 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The first TestFlight build went up to Apple with your flamingo icon. (Flowmingo app)",
- "waitingCount": 22,
+ "latestBuilt": "The steps and the words for Apple's reviewer sign-in are written up. (Flowmingo app)",
+ "waitingCount": 23,
  "blockers": [],
  "apps": [
   {
@@ -204,7 +204,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The first TestFlight build went up to Apple with your flamingo icon."
+    "text": "The steps and the words for Apple's reviewer sign-in are written up."
    },
    "road": [
     {
@@ -256,9 +256,22 @@
      "pick": [],
      "id": "flowmingo-app-install-it-from-testflight-on-the-ipad",
      "alsoHolds": []
+    },
+    {
+     "title": "Make the Apple reviewer sign-in",
+     "detail": "A show called Apple Review with a few script rows, a student account applereview with a PIN you pick, then fill in Test Information on TestFlight. The words to paste are in the chat from Dec 10.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "flowmingo-app-make-the-apple-reviewer-sign-in",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-steps-and-the-words-for-apple-s-reviewer-sign-in-are-written-up",
+     "date": "Dec 10",
+     "text": "The steps and the words for Apple's reviewer sign-in are written up."
+    },
     {
      "id": "dec-10-the-first-testflight-build-went-up-to-apple-with-your-flamingo-icon",
      "date": "Dec 10",
@@ -337,7 +350,7 @@
     {
      "name": "A test sign in for Apple's reviewer",
      "detail": "A sign in and a show code that work for the whole review.",
-     "status": "left",
+     "status": "started",
      "who": "Both"
     },
     {
