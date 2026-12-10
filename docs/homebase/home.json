@@ -1,6 +1,6 @@
 {
  "updated": "December 10, 2026",
- "latestBuilt": "The app now signs with your paid Apple team, and a TestFlight copy builds. (Flowmingo app)",
+ "latestBuilt": "The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team. (Flowmingo app)",
  "waitingCount": 23,
  "blockers": [],
  "apps": [
@@ -199,7 +199,7 @@
    "whoseMove": "Jon",
    "leftOff": {
     "date": "Dec 10",
-    "text": "The app now signs with your paid Apple team, and a TestFlight copy builds."
+    "text": "The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team."
    },
    "road": [
     {
@@ -245,14 +245,6 @@
      "alsoHolds": []
     },
     {
-     "title": "Make Flowmingo's record at Apple",
-     "detail": "On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo, SKU flowmingo.",
-     "tag": "Yours to do",
-     "pick": [],
-     "id": "flowmingo-app-make-flowmingo-s-record-at-apple",
-     "alsoHolds": []
-    },
-    {
      "title": "Icon for the first TestFlight build",
      "detail": "A plain stand-in now, or your square art first?",
      "tag": "Decide",
@@ -262,9 +254,22 @@
      ],
      "id": "flowmingo-app-icon-for-the-first-testflight-build",
      "alsoHolds": []
+    },
+    {
+     "title": "Make Flowmingo's record at Apple",
+     "detail": "On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo.app, SKU flowmingo.",
+     "tag": "Yours to do",
+     "pick": [],
+     "id": "flowmingo-app-make-flowmingo-s-record-at-apple",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-10-the-app-s-id-changed-to-live-cueola-flowmingo-app-since-apple-holds-the-old-one-for-your-free-team",
+     "date": "Dec 10",
+     "text": "The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team."
+    },
     {
      "id": "dec-10-the-app-now-signs-with-your-paid-apple-team-and-a-testflight-copy-builds",
      "date": "Dec 10",

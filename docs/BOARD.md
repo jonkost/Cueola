@@ -39,7 +39,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 4 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** The app now signs with your paid Apple team, and a TestFlight copy builds. (Flowmingo app)
+**Latest built:** The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team. (Flowmingo app)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -235,7 +235,7 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 **Whose move:** Jon
 
-**Left off:** Dec 10. The app now signs with your paid Apple team, and a TestFlight copy builds.
+**Left off:** Dec 10. The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team.
 
 **App Store checklist**
 
@@ -259,11 +259,12 @@ The prompter as its own app. Plan: `docs/flowmingo/BRIEF.md`.
 
 - [ ] **Try it with a real show.** Sign in, link to a show, and check that the director's TAKE and the Stream Deck keys move it. It has never been run against the real cloud.
 - [ ] **Try a real iPad with a real monitor.** The talent picture should go to the monitor by itself and the controls stay on the iPad.
-- [ ] **Make Flowmingo's record at Apple.** On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo, SKU flowmingo. (Since Dec 10) (Phone)
 - [ ] **Icon for the first TestFlight build.** A plain stand-in now, or your square art first? (Since Dec 10) (Phone) (Pick: Stand-in | My art)
+- [ ] **Make Flowmingo's record at Apple.** On appstoreconnect.apple.com: Apps, +, New App, iOS, name Flowmingo, bundle ID live.cueola.flowmingo.app, SKU flowmingo. (Since Dec 10) (Phone)
 
 **Done**
 
+- Dec 10: The app's ID changed to live.cueola.flowmingo.app, since Apple holds the old one for your free team.
 - Dec 10: The app now signs with your paid Apple team, and a TestFlight copy builds.
 - Dec 7: script editor, insert bar, a bigger Message box.
 - Dec 6: the app on its own, then the link to a show.
