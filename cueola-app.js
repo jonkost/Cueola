@@ -19895,6 +19895,8 @@ function ptMeasurePanelLift() {
     if (r.height && r.top > h / 2) lift = Math.max(0, Math.round(h - r.top));
   }
   screen.style.setProperty('--pt-panel-lift', `${lift}px`);
+  // A banner at MAX stops above the panel, so it follows the panel's height.
+  if (lift !== _ptPanelLift) { _ptPanelLift = lift; try { ptFitOverlays(); } catch {} }
 }
 function ptWatchPanelLift() {
   ptMeasurePanelLift();
@@ -20827,12 +20829,105 @@ function ptSetOverlaySize(n, options={}) {
   ptRenderClockOverlay();
 }
 
+// ── Overlay sizes ────────────────────────────────────────────────────────────
+// S is the small banner it always was. MAX fills the talent's screen. M, L
+// and XL are even steps between the two (owner 2026-12-13: "Small is a good
+// size for the overlays, but they need to get bigger with MAX filling the
+// screen"). How big "fills the screen" is depends on the words and on the
+// screen, so the talent screen measures: it finds the biggest scale that
+// still fits, then takes this step's share of the way there. With a clock
+// and a question both up, each gets half the screen at MAX; below MAX the
+// question moves under the clock if the two would touch. The talent's own
+// control panel is never covered: the room it takes comes off the bottom.
+const PT_OVL_SMALL = 0.85;
+let _ptOvlFitKey = '';
+let _ptOvlFitObserver = null;
+let _ptPanelLift = 0;
+
+// The biggest --pt-ovl-scale at which this banner still fits the room.
+function ptOverlayMaxScale(el, availW, availH) {
+  const fits = scale => {
+    el.style.setProperty('--pt-ovl-scale', String(scale));
+    return el.offsetWidth <= availW && el.offsetHeight <= availH;
+  };
+  el.classList.add('measure');
+  let lo = PT_OVL_SMALL, hi = 48;
+  if (fits(lo)) {
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) lo = mid; else hi = mid;
+    }
+  }
+  el.classList.remove('measure');
+  return lo;
+}
+
+function ptFitOverlays(force=false) {
+  const { clock, question } = ptEnsureOverlayEls();
+  const stage = ptEl('pt-stage');
+  if (!clock || !question || !stage) return;
+  if (!_ptOvlFitObserver && typeof ResizeObserver === 'function') {
+    _ptOvlFitObserver = new ResizeObserver(() => ptFitOverlays());
+    _ptOvlFitObserver.observe(stage);
+  }
+  const state = ptClockState || {};
+  const size = Math.max(0, Math.min(4, Math.round(Number(state.size ?? 1)) || 0));
+  const clockOn = !!state.mode && state.mode !== 'off';
+  const wrap = state.mode === 'wrap';
+  const questionOn = !!ptQuestionOn;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const key = [W, H, _ptPanelLift, size,
+    clockOn ? state.mode : '',
+    clockOn ? clock.querySelector('.pt-clock-label')?.textContent || '' : '',
+    clockOn ? (clock.querySelector('.pt-clock-value')?.textContent || '').length : 0,
+    questionOn ? `q:${ptQuestionText || ''}` : ''].join('|');
+  if (!force && key === _ptOvlFitKey) return;
+  _ptOvlFitKey = key;
+  [clock, question].forEach(el => {
+    el.classList.remove('fill');
+    ['--pt-ovl-scale', 'top', 'bottom', 'height'].forEach(prop => el.style.removeProperty(prop));
+  });
+  // S is plain CSS. Nothing to measure with nothing up, or before the
+  // screen has a size.
+  if (!W || !H || size === 0 || (!clockOn && !questionOn)) return;
+  const usableH = Math.max(120, H - (_ptPanelLift ? _ptPanelLift + 12 : 0));
+  const both = clockOn && questionOn;
+  const half = usableH / 2;
+  // The room each one has at MAX: the whole screen, or half each. A wrap
+  // lives at the bottom, so with a question up it takes the bottom half.
+  const clockRoom = { top: both && wrap ? half : 0, height: both ? half : usableH };
+  const questionRoom = { top: both && !wrap ? half : 0, height: both ? half : usableH };
+  const fit = (el, room) => {
+    // The question card wraps its words and its CSS already stops it at the
+    // screen's width, so only its height is checked.
+    const max = ptOverlayMaxScale(el, el === question ? Infinity : W * 0.96, room.height * 0.94);
+    const scale = Math.max(PT_OVL_SMALL, PT_OVL_SMALL * Math.pow(max / PT_OVL_SMALL, size / 4));
+    el.style.setProperty('--pt-ovl-scale', scale.toFixed(3));
+    if (size === 4) {
+      el.classList.add('fill');
+      el.style.top = `${Math.round(room.top)}px`;
+      el.style.bottom = 'auto';
+      el.style.height = `${Math.round(room.height)}px`;
+    }
+  };
+  if (clockOn) fit(clock, clockRoom);
+  if (questionOn) fit(question, questionRoom);
+  if (both && !wrap && size < 4) {
+    const c = clock.getBoundingClientRect(), q = question.getBoundingClientRect();
+    if (q.left < c.right + 12 && q.right > c.left - 12 && q.top < c.bottom + 12) {
+      question.style.top = `${Math.round(c.bottom - stage.getBoundingClientRect().top + 12)}px`;
+    }
+  }
+}
+
 function ptRenderClockOverlay() {
   const { clock, question } = ptEnsureOverlayEls();
   if (!clock || !question) return;
   const state = ptClockState || {};
   const visible = state.mode && state.mode !== 'off';
-  clock.className = `pt-clock-overlay ${state.mode || 'off'} size-${Math.max(0, Math.min(4, state.size ?? 1))}${visible ? ' on' : ''}`;
+  // "fill" is ptFitOverlays' mark for MAX; this repaint runs twice a second
+  // and must not wipe it.
+  clock.className = `pt-clock-overlay ${state.mode || 'off'} size-${Math.max(0, Math.min(4, state.size ?? 1))}${visible ? ' on' : ''}${clock.classList.contains('fill') ? ' fill' : ''}`;
   if (visible) {
     const labelEl = clock.querySelector('.pt-clock-label');
     const valueEl = clock.querySelector('.pt-clock-value');
@@ -20854,9 +20949,10 @@ function ptRenderClockOverlay() {
   }
   // P6 (Decisions #11): the question indicator rides the same global overlay
   // size as the clock/wrap banner — one stepper controls all three readouts.
-  question.className = 'size-' + Math.max(0, Math.min(4, state.size ?? 1)) + (ptQuestionOn ? ' on' : '');
+  question.className = 'size-' + Math.max(0, Math.min(4, state.size ?? 1)) + (ptQuestionOn ? ' on' : '') + (question.classList.contains('fill') ? ' fill' : '');
   const questionTextEl = question.querySelector('.pt-question-text');
   if (questionTextEl) questionTextEl.textContent = ptQuestionText || 'Question in chat';
+  ptFitOverlays();
   if (visible && !ptClockInterval) ptClockInterval = setInterval(ptRenderClockOverlay, 500);
   if (!visible && !ptQuestionOn && ptClockInterval) {
     clearInterval(ptClockInterval);

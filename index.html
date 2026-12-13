@@ -3027,11 +3027,13 @@ input.pt-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;backgr
 .pt-bars-bottom span:nth-child(1){background:#00214c}.pt-bars-bottom span:nth-child(2){background:#fff}.pt-bars-bottom span:nth-child(3){background:#32006b}.pt-bars-bottom span:nth-child(4){background:#111}.pt-bars-bottom span:nth-child(5){background:#090909}.pt-bars-bottom span:nth-child(6){background:#030303}.pt-bars-bottom span:nth-child(7){background:#111}.pt-bars-bottom span:nth-child(8){background:#1d1d1d}.pt-bars-bottom span:nth-child(9){background:#000}
 .pt-bars-label{position:absolute;left:50%;bottom:clamp(18px,4vh,42px);transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:10px 18px;border: 1px solid transparent;background:rgba(0,0,0,.68);color:#fff;font-size:clamp(11px,1.8vw,20px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 .pt-bars-label span:last-child{opacity:.62}
-/* D12.5 overlay discipline (decision 16c): every banner fits a bounded band,
-   20% of screen height through size 3 and 24% at size 4 (MAX), so the script
-   stays readable through any overlay. Type is vh-based with a px FLOOR only
-   (no px ceiling), so a big output gets big digits and the size stepper
-   scales the content, not just the box. The clock and question overlays live
+/* Overlay sizes (owner 2026-12-13, replacing the D12.5 20% band): S is the
+   small banner, inside 20% of the screen height so the script stays readable
+   under it. Each step up is bigger again, and MAX fills the talent's screen.
+   From M up the talent screen measures the banner and sets --pt-ovl-scale
+   itself (ptFitOverlays in cueola-app.js), because how big "fills the
+   screen" is depends on the words and the screen. Type is vh-based with a px
+   FLOOR only (no px ceiling), and the one scale var drives font and padding. The clock and question overlays live
    INSIDE #pt-stage (the stage already starts at --pt-bar-h, and a beam
    splitter flips them with the copy), so their top offsets are stage
    relative. Banners fade in and out (opacity + visibility), no display
@@ -3042,9 +3044,20 @@ input.pt-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;backgr
    resizes clock, timer, wrap, and question together (the wrap banner used to
    override the size rules entirely and never moved). */
 .pt-clock-overlay.size-0,#pt-question-overlay.size-0{--pt-ovl-scale:.85}
-.pt-clock-overlay.size-2,#pt-question-overlay.size-2{--pt-ovl-scale:1.2}
-.pt-clock-overlay.size-3,#pt-question-overlay.size-3{--pt-ovl-scale:1.45}
-.pt-clock-overlay.size-4,#pt-question-overlay.size-4{--pt-ovl-scale:1.75;max-height:24vh}
+/* These four numbers only show until ptFitOverlays has measured. */
+.pt-clock-overlay.size-1,#pt-question-overlay.size-1{--pt-ovl-scale:1.3}
+.pt-clock-overlay.size-2,#pt-question-overlay.size-2{--pt-ovl-scale:1.9}
+.pt-clock-overlay.size-3,#pt-question-overlay.size-3{--pt-ovl-scale:2.8}
+.pt-clock-overlay.size-4,#pt-question-overlay.size-4{--pt-ovl-scale:4}
+/* Only S keeps to the 20% band. */
+.pt-clock-overlay:not(.size-0){max-width:none;max-height:none}
+#pt-question-overlay:not(.size-0){max-height:none}
+.pt-clock-overlay:not(.size-0) :is(.pt-clock-label,.pt-clock-value){white-space:nowrap}
+/* While it is being measured the banner takes its natural size. */
+.pt-clock-overlay.measure{width:max-content;max-width:none;max-height:none}
+/* MAX: the banner is the screen (or its half of it, when a clock and a
+   question are both up). ptFitOverlays sets top and height. */
+.pt-clock-overlay.fill,#pt-question-overlay.fill{left:0;right:0;width:auto;max-width:none;transform:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .pt-clock-label{font-size:calc(max(12px,min(1.8vw,2.1vh))*var(--pt-ovl-scale));font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--pt-ovl-fg-dim);line-height:1.15}
 .pt-clock-value{font-size:calc(max(30px,min(7vw,7.5vh))*var(--pt-ovl-scale));font-weight:900;letter-spacing:0;line-height:.96;font-variant-numeric:tabular-nums;color:var(--pt-ovl-fg)}
 /* Wrap stays red with white copy on every theme; the solid fill is the
@@ -3062,16 +3075,16 @@ input.pt-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;backgr
 @keyframes ptExpiredPulse{0%,100%{opacity:1}50%{opacity:.45}}
 /* The question card keeps to the right third so it never paints over the
    centered clock. */
-#pt-question-overlay{--pt-ovl-scale:1;position:absolute;right:max(24px,env(safe-area-inset-right));top:26px;z-index:156;display:flex;flex-direction:column;align-items:flex-start;gap:calc(6px*var(--pt-ovl-scale));opacity:0;visibility:hidden;transition:opacity var(--dur-normal) var(--ease),visibility 0s linear var(--dur-normal);max-width:min(720px,34vw);max-height:20vh;overflow:hidden;box-sizing:border-box;padding:calc(6px + 3px*var(--pt-ovl-scale)) calc(10px + 6px*var(--pt-ovl-scale));border-radius:var(--ui-radius-group);background:var(--pt-ovl-bg);backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));-webkit-backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));color:var(--pt-ovl-fg);border: 1px solid transparent;font-family:var(--syne);font-size:calc(max(16px,min(3.2vw,3.4vh))*var(--pt-ovl-scale));font-weight:900;line-height:1.1;text-transform:uppercase;letter-spacing:0;pointer-events:none}
+#pt-question-overlay{--pt-ovl-scale:1;position:absolute;right:max(24px,env(safe-area-inset-right));top:26px;z-index:156;display:flex;flex-direction:column;align-items:flex-start;gap:calc(6px*var(--pt-ovl-scale));opacity:0;visibility:hidden;transition:opacity var(--dur-normal) var(--ease),visibility 0s linear var(--dur-normal);max-width:min(calc(847px*var(--pt-ovl-scale)),calc(40vw*var(--pt-ovl-scale)),calc(100% - 32px));max-height:20vh;overflow:hidden;box-sizing:border-box;padding:calc(6px + 3px*var(--pt-ovl-scale)) calc(10px + 6px*var(--pt-ovl-scale));border-radius:var(--ui-radius-group);background:var(--pt-ovl-bg);backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));-webkit-backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));color:var(--pt-ovl-fg);border: 1px solid transparent;font-family:var(--syne);font-size:calc(max(16px,min(3.2vw,3.4vh))*var(--pt-ovl-scale));font-weight:900;line-height:1.1;text-transform:uppercase;letter-spacing:0;pointer-events:none}
 #pt-question-overlay.on{opacity:1;visibility:visible;transition-delay:0s}
 /* D12.6: the QUESTION tag reads as production signage (mono chip, like the
    wrap/clock labels) so pushed chat text can never be mistaken for script.
    It stays yellow on dark on every theme. */
 .pt-question-tag{flex:none;padding:calc(2px*var(--pt-ovl-scale)) calc(8px*var(--pt-ovl-scale));border-radius:999px;background:#ffd23c;color:#121212;font-family:var(--mono);font-size:calc(max(10px,1.4vh)*var(--pt-ovl-scale));font-weight:900;letter-spacing:.14em;line-height:1.15;text-transform:uppercase}
 .pt-question-text{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-/* At the two largest steps (XL and MAX) two lines is all the band holds:
-   three XL lines plus the tag overrun 20vh on any real display. */
-#pt-question-overlay.size-3 .pt-question-text,#pt-question-overlay.size-4 .pt-question-text{-webkit-line-clamp:2}
+/* From M up the whole question shows (S cuts it at three lines): the card is
+   sized so all of it fits. */
+#pt-question-overlay:not(.size-0) .pt-question-text{display:block;overflow:visible;-webkit-line-clamp:unset;overflow-wrap:anywhere}
 
 /* D11.3: the playback call banner — unmissable, color-stepped, abortable. */
 .ls-call-banner{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:16px;border: 1px solid transparent;background:color-mix(in srgb,var(--s1) 94%,transparent);backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation));-webkit-backdrop-filter:blur(var(--liquid-blur)) saturate(var(--liquid-saturation))}

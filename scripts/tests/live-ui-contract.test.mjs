@@ -234,8 +234,8 @@ test('prompter single-authority: talent never mints, doc session is adopted, tak
 });
 
 test('overlay discipline: bounded band, off-commands always pass, toggles are acked', () => {
-  // D12.5 / decision 16c: banners live in a ~20% band; only the stand-by
-  // slate is full-screen.
+  // The small banner (S) lives in a ~20% band. From M up the banners grow,
+  // and MAX fills the screen (owner 2026-12-13, replacing decision 16c).
   assert.match(html, /\.pt-clock-overlay\{[^}]*max-height:20vh/);
   assert.match(html, /#pt-question-overlay\{[^}]*max-height:20vh/);
   // Discrete state toggles (incl. every off-command) bypass the readiness
@@ -1345,19 +1345,32 @@ test('talent overlay CSS: theme tokens, stage-relative banners, honest read line
   assert.match(css, /#promptypus\.mirrored #pt-slate\{transform:scaleX\(-1\)\}/);
   assert.doesNotMatch(css, /#promptypus\.mirrored::before/);
   assert.doesNotMatch(css, /#promptypus\.mirrored \.pt-clock-overlay/);
-  // Overlay size: buckets 0..4 stay, no px ceilings on the type, size 4 gets
-  // a 24vh band, the question clamps to two lines at the two largest steps.
-  assert.match(css, /\.pt-clock-overlay\.size-4,#pt-question-overlay\.size-4\{--pt-ovl-scale:1\.75;max-height:24vh\}/);
+  // Overlay size (owner 2026-12-13): buckets 0..4 stay and there are no px
+  // ceilings on the type. S keeps the 20% band; from M up the band is off,
+  // the talent screen measures and sets the scale, and MAX fills the screen.
+  assert.match(css, /\.pt-clock-overlay\.size-0,#pt-question-overlay\.size-0\{--pt-ovl-scale:\.85\}/);
+  assert.match(css, /\.pt-clock-overlay:not\(\.size-0\)\{max-width:none;max-height:none\}/);
+  assert.match(css, /#pt-question-overlay:not\(\.size-0\)\{max-height:none\}/);
+  assert.match(css, /\.pt-clock-overlay\.fill,#pt-question-overlay\.fill\{[^}]*left:0;right:0;[^}]*transform:none/);
+  const fitOverlays = app.slice(app.indexOf('function ptFitOverlays('), app.indexOf('function ptRenderClockOverlay('));
+  assert.match(fitOverlays, /size === 0 \|\| \(!clockOn && !questionOn\)\) return/, 'S is plain CSS, never measured');
+  assert.match(fitOverlays, /PT_OVL_SMALL \* Math\.pow\(max \/ PT_OVL_SMALL, size \/ 4\)/, 'even steps from S to the full screen');
+  assert.match(fitOverlays, /if \(size === 4\) \{\s*el\.classList\.add\('fill'\)/, 'MAX fills its room');
+  assert.match(fitOverlays, /_ptPanelLift \? _ptPanelLift \+ 12 : 0/, 'a full-screen banner never covers the talent panel');
+  // The repaint that runs twice a second keeps the MAX mark.
+  assert.match(app, /clock\.classList\.contains\('fill'\) \? ' fill' : ''/);
+  assert.match(app, /question\.classList\.contains\('fill'\) \? ' fill' : ''/);
   assert.match(rule('.pt-clock-label'), /max\(12px,min\(1\.8vw,2\.1vh\)\)/);
   assert.match(rule('.pt-clock-value'), /max\(30px,min\(7vw,7\.5vh\)\)/);
   assert.match(rule('.pt-clock-overlay.wrap .pt-clock-value'), /max\(36px,min\(10vw,7vh\)\)/);
   assert.doesNotMatch(rule('.pt-clock-label'), /clamp\(/);
   assert.doesNotMatch(question, /clamp\(/);
-  // Both XL (size-3) and MAX (size-4) clamp to two lines: three XL lines
-  // plus the tag overrun the 20vh band on real displays.
-  assert.match(css, /#pt-question-overlay\.size-3 \.pt-question-text,#pt-question-overlay\.size-4 \.pt-question-text\{-webkit-line-clamp:2\}/);
-  assert.doesNotMatch(css, /\n#pt-question-overlay\.size-4 \.pt-question-text\{-webkit-line-clamp:2\}/, 'size-4-only clamp rule must not come back');
-  assert.match(question, /max-width:min\(720px,34vw\)/);
+  // S cuts a long question at three lines; from M up the whole question
+  // shows and the card is sized to hold it. At S the card is still
+  // min(720px, 34vw) wide (847px and 40vw times the .85 scale).
+  assert.match(rule('.pt-question-text'), /-webkit-line-clamp:3/);
+  assert.match(css, /#pt-question-overlay:not\(\.size-0\) \.pt-question-text\{[^}]*-webkit-line-clamp:unset/);
+  assert.match(question, /max-width:min\(calc\(847px\*var\(--pt-ovl-scale\)\),calc\(40vw\*var\(--pt-ovl-scale\)\),calc\(100% - 32px\)\)/);
   // Doctrine: no colored strokes or rings, no glow on bold script text, hold
   // chip pulses three times then holds, expired digits pulse four times.
   assert.doesNotMatch(rule('.pt-clock-overlay.wrap'), /border-color|box-shadow/);
