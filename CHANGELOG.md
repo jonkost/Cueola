@@ -2,6 +2,26 @@
 
 ## Next release (not pushed yet)
 
+### Prompter and paperwork fixes (Dec 13)
+
+- **Clock and message sizes grow all the way up.** S is the small banner it
+  was. Each step is bigger, and MAX fills the talent's screen. A clock, a
+  wrap up and a question all follow the same setting. With a clock and a
+  question both up at MAX, each gets half the screen.
+- **Text size is next to the pad.** The prompter operator screen has Smaller,
+  Size and Bigger right under the fifteen controls. It was a slider on the
+  Look tab.
+- **No more Hide button.** Hide and Clear all overlays did the same job.
+  Press the lit clock button (Time, Duration or Count to) again to take the
+  clock off. Clear all overlays takes everything off.
+- **A long weather line fits its box.** On the Safety Plan a long forecast
+  ran out of the Weather box and over First Aid Kit Location. It now wraps
+  and the box grows.
+- **The call sheet prints the position a student holds now.** A call sheet
+  kept its own copy of each position. A student moved from Audio Lead to
+  Lighting Lead still printed as Audio Lead. The call sheet, on screen and
+  in the PDF, now shows the positions from Position Assignments.
+
 ### Small iPads (Dec 8)
 
 - **The rundown fits an iPad mini.** Held on its side, all six departments
