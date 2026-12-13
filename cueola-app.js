@@ -21407,6 +21407,16 @@ function flowOpSetSize(val) {
   flowOpEl('flowOp')?.style.setProperty('--pt-size', `${ptFontSize}px`);
 }
 
+// Smaller and Bigger under the pad: one step is 4, the same step as the - and
+// = keys. The number is sent whole (size_set_N), so a press that arrives
+// twice still lands on the same size.
+function flowOpStepSize(delta) {
+  const next = Math.max(24, Math.min(120, Math.round(ptFontSize) + (Number(delta) || 0)));
+  if (!flowOpCode) { flowOpSendControl(`size_set_${next}`); return; }   // says "Load a show first"
+  flowOpApplyControlPreview(`size_set_${next}`, true);
+  flowOpSendControl(`size_set_${next}`);
+}
+
 function flowOpSetAlign(a) {
   ptAlign = ['left','center','right'].includes(a) ? a : 'center';
   flowOpEl('flowOp')?.style.setProperty('--pt-align', ptAlign);
@@ -21574,16 +21584,9 @@ function flowOpControlsHTML(disabled=false) {
   const playAction = flowOpPlaying ? 'pause' : 'resume';
   const screen = flowOpScreenSectionHTML(dis);
   const hold = (action, label) => poHoldButtonHTML('flowOpSendControl', action, label, dis);
-  const drag = `onpointerdown="this.dataset.controlDragging='1'" onpointerup="this.dataset.controlDragging=''" onpointercancel="this.dataset.controlDragging=''"`;
   // The roll (Play, speed, Back, Ahead, Top, the rows) is the control strip
-  // above the tabs. Only the talent screen's looks are in here.
-  const sizeLook = `<div class="flow-control-section flow-control-display">
-      <div class="flow-control-title">Text size</div>
-      <div class="pt-ctrl-group flow-control-slider">
-        <span class="pt-ctrl-label">Size <output class="pt-ctrl-val" id="flowOpSizeValue" for="flowOpSizeRange">${Math.round(ptFontSize)}</output></span>
-        <input type="range" class="pt-range" id="flowOpSizeRange" min="24" max="120" value="${ptFontSize}" aria-label="Text size" ${drag} oninput="flowOpApplyControlPreview('size_set_'+this.value,true)" onchange="flowOpSendControl('size_set_'+this.value)"${dis}>
-      </div>
-    </div>`;
+  // above the tabs, and text size sits right under it (Smaller, Size,
+  // Bigger). Only the talent screen's other looks are in here.
   const seekDrag = `onpointerdown="this.dataset.seekDragging='1'" onpointerup="this.dataset.seekDragging=''" onpointercancel="this.dataset.seekDragging=''"`;
   const live = `<div class="flow-control-section flow-control-rowcue">
       <div class="flow-control-title">Cue</div>
@@ -21613,7 +21616,7 @@ function flowOpControlsHTML(disabled=false) {
         <button class="pt-btn pt-icon-btn pt-punch-btn" onclick="flowOpPunchInSeek()" data-tip="Play from this point in the script" aria-label="Play from this point in the script"${dis}>${sfIcon('media.play')}</button>
       </div>
     </div>`)}`;
-  const display = `${sizeLook}<div class="flow-control-section flow-control-align">
+  const display = `<div class="flow-control-section flow-control-align">
       <div class="pt-ctrl-group flow-control-segment">
         <span class="pt-ctrl-label">Align</span>
         <button class="pt-btn${ptAlign==='left'?' active':''}" data-flowop-align="left" onclick="flowOpSendControl('align_left')" aria-label="Align left" aria-pressed="${ptAlign === 'left' ? 'true' : 'false'}"${dis}>Left</button>
@@ -21734,8 +21737,6 @@ function flowOpSyncControls() {
   }
   const speed = flowOpEl('flowOpSpeedRange');
   if (speed && document.activeElement !== speed && !speed.dataset.controlDragging) speed.value = ptTargetSpeed;
-  const size = flowOpEl('flowOpSizeRange');
-  if (size && document.activeElement !== size && !size.dataset.controlDragging) size.value = ptFontSize;
   document.querySelectorAll('[data-flowop-align]').forEach(btn => {
     const on = btn.dataset.flowopAlign === ptAlign;
     btn.classList.toggle('active', on);
@@ -21746,7 +21747,13 @@ function flowOpSyncControls() {
     btn.setAttribute('aria-pressed', ptMirrored ? 'true' : 'false');
   });
   const sv = flowOpEl('flowOpSpeedValue'); if (sv) sv.textContent = String(Math.round(ptTargetSpeed));
-  const zv = flowOpEl('flowOpSizeValue'); if (zv) zv.textContent = String(Math.round(ptFontSize));
+  const zv = flowOpEl('flowOpTextSizeValue');
+  if (zv) {
+    const sizeNow = String(Math.round(ptFontSize));
+    if (zv.textContent !== sizeNow) { zv.textContent = sizeNow; flowOpEl('flowOpTextSizeReadout')?.setAttribute('aria-label', `Text size ${sizeNow}`); }
+    // Dim with the pad when no talent screen is answering.
+    flowOpEl('flowOpTextSize')?.firstElementChild?.classList.toggle('is-off', !(flowOpCode && _prompterHasRecentTalent()));
+  }
   // The preview follows the talent's read line and text width, then its position.
   const op = flowOpEl('flowOp');
   if (op) {

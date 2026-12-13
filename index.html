@@ -6123,6 +6123,21 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
            controls as Live, the talent screen and the Stream Deck. -->
       <section class="flowop-panel flowop-strip-panel">
         <div class="ls-pt-controls" id="flowOpPtControls"></div>
+        <!-- The talent's text size, right under the pad and in the pad's own
+             look (owner 2026-12-13: "I would like text size on this window").
+             It used to be a slider on the Look tab. -->
+        <div class="ls-pt-controls flowop-textsize" id="flowOpTextSize">
+          <div class="ptc-strip" role="group" aria-label="Text size">
+            <div class="ptc-group">
+              <div class="ptc-cap">Text size</div>
+              <div class="ptc-keys">
+                <button type="button" class="ptc-key" onclick="flowOpStepSize(-4);this.blur()" title="Smaller text on the talent screen"><span class="ptc-glyph" aria-hidden="true">−</span><span class="ptc-label">Smaller</span></button>
+                <div class="ptc-key ptc-readout" id="flowOpTextSizeReadout" role="status" aria-label="Text size 52" title="The text size the talent screen is really showing"><span class="ptc-val" id="flowOpTextSizeValue">52</span><span class="ptc-label">Size</span></div>
+                <button type="button" class="ptc-key" onclick="flowOpStepSize(4);this.blur()" title="Bigger text on the talent screen"><span class="ptc-glyph" aria-hidden="true">+</span><span class="ptc-label">Bigger</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="flowop-panel flowop-controls-panel">
         <div id="flowOpControls"></div>
