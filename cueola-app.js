@@ -21282,6 +21282,19 @@ function sendDurationClock(scope='lsq') {
   scopedPrompterSend(scope, `clock_duration_${mins * 60}`);
 }
 
+// The three clock buttons (Time, Duration, Count to). Press the lit one again
+// and the clock goes away, the same way the deck's clock keys work. There is
+// no Hide button any more: the owner found Hide and Clear all overlays "the
+// same thing" (2026-12-13). Clear all overlays is the one button that takes
+// things off the talent's screen.
+function clockModeButton(scope='lsq', kind='timeofday') {
+  const state = scope === 'flow' ? flowOpClockState : ptClockState;
+  if ((state?.mode || 'off') === kind) { scopedPrompterSend(scope, 'clock_off'); return; }
+  if (kind === 'duration') sendDurationClock(scope);
+  else if (kind === 'countdown') sendCountdownClock(scope);
+  else scopedPrompterSend(scope, 'clock_timeofday');
+}
+
 // One wrap control: the minutes field (default 5) and Send. The deck's WRAP
 // keys pass minsOverride (5 / 10) and never read the field.
 function sendWrapUp(scope='lsq', minsOverride=null) {
@@ -21318,11 +21331,10 @@ function clockAndAlertControlsHTML(scope='lsq', disabled=false) {
     <div class="flow-clock-preview" id="${isFlow ? 'flowOpClockPreview' : `${scope}ClockPreview`}"></div>
     <div class="flow-control-section flow-clock-section">
       <div class="flow-control-title">Clock</div>
-      <div class="flow-clock-grid flow-clock-modes flow-control-grid four">
-        ${btn('state.timed', 'Time', send('clock_timeofday'), mode === 'timeofday', '', 'data-clock-mode="timeofday"')}
-        ${btn('state.timed', 'Duration', `sendDurationClock('${scope}')`, mode === 'duration', '', 'data-clock-mode="duration"')}
-        ${btn('time.clock', 'Count to', `sendCountdownClock('${scope}')`, mode === 'countdown', '', 'data-clock-mode="countdown" data-tip="Count down to the time in the Count to box"')}
-        ${btn('media.stop', 'Hide', send('clock_off'), false, '', 'data-clock-mode="off"')}
+      <div class="flow-clock-grid flow-clock-modes flow-control-grid three">
+        ${btn('state.timed', 'Time', `clockModeButton('${scope}','timeofday')`, mode === 'timeofday', '', 'data-clock-mode="timeofday" data-tip="Show the time of day. Press again to take it off"')}
+        ${btn('state.timed', 'Duration', `clockModeButton('${scope}','duration')`, mode === 'duration', '', 'data-clock-mode="duration" data-tip="Count down the minutes in the Duration box. Press again to take it off"')}
+        ${btn('time.clock', 'Count to', `clockModeButton('${scope}','countdown')`, mode === 'countdown', '', 'data-clock-mode="countdown" data-tip="Count down to the time in the Count to box. Press again to take it off"')}
       </div>
       <div class="flow-clock-fields">
         <label class="flow-clock-field"><span>${sfIcon('state.timed')}<b>Duration</b></span><input id="${scope}-duration-min" type="number" min="1" max="999" value="${flowClockDurationMin}" oninput="setFlowClockDuration(this.value)" aria-label="Duration minutes"${dis}></label>

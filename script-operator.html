@@ -217,11 +217,12 @@
               <em id="questionPreview" hidden>Question in chat</em>
             </div>
             <h2>Clock</h2>
-            <div class="control-grid four-column">
-              <button class="control-button" type="button" data-command-kind="control" data-action="clock_timeofday" data-clock-mode="timeofday" data-requires-state><span class="sf-symbol" data-symbol="state.timed" aria-hidden="true"></span><span>Time</span></button>
-              <button class="control-button" type="button" data-clock-duration data-clock-mode="duration" data-requires-state><span class="sf-symbol" data-symbol="state.timed" aria-hidden="true"></span><span>Duration</span></button>
-              <button class="control-button" type="button" data-clock-count-to data-clock-mode="countdown" data-requires-state><span class="sf-symbol" data-symbol="time.clock" aria-hidden="true"></span><span>Count to</span></button>
-              <button class="control-button" type="button" data-command-kind="control" data-action="clock_off" data-requires-state><span class="sf-symbol" data-symbol="media.stop" aria-hidden="true"></span><span>Hide</span></button>
+            <!-- Press the lit clock button again to take the clock off. There
+                 is no Hide button: Clear all overlays is the one that clears. -->
+            <div class="control-grid three-column">
+              <button class="control-button" type="button" data-command-kind="control" data-action="clock_timeofday" data-clock-mode="timeofday" data-tip="Show the time of day. Press again to take it off" data-requires-state><span class="sf-symbol" data-symbol="state.timed" aria-hidden="true"></span><span>Time</span></button>
+              <button class="control-button" type="button" data-clock-duration data-clock-mode="duration" data-tip="Count down the minutes in the Duration box. Press again to take it off" data-requires-state><span class="sf-symbol" data-symbol="state.timed" aria-hidden="true"></span><span>Duration</span></button>
+              <button class="control-button" type="button" data-clock-count-to data-clock-mode="countdown" data-tip="Count down to the time in the Count to box. Press again to take it off" data-requires-state><span class="sf-symbol" data-symbol="time.clock" aria-hidden="true"></span><span>Count to</span></button>
             </div>
             <div class="field-grid">
               <label><span>Duration</span><input id="durationMinutes" type="number" min="1" max="999" value="5" inputmode="numeric" data-requires-state></label>

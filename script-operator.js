@@ -423,6 +423,12 @@
     // Hold buttons are owned by pointerdown/up or keyboard down/up handlers.
     if (button.matches('[data-hold-start]')) return;
 
+    // A clock button that is lit takes the clock off when pressed again.
+    if (button.dataset.clockMode && button.dataset.clockMode === clockState.mode) {
+      sendIntent('control', { action: 'clock_off' });
+      return;
+    }
+
     if (button.matches('[data-command-kind]')) {
       const kind = button.dataset.commandKind;
       if (kind === 'clear' && window.prompt('Clear the script?\n\nThis sends an empty script to the prompter.\n\nType CLEAR to confirm.') !== 'CLEAR') return;
