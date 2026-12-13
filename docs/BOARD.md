@@ -1,6 +1,6 @@
 # The board
 
-*Last updated: December 10, 2026.*
+*Last updated: December 13, 2026.*
 
 This page is the rundown for the work. One row per product. It shows what is being built now, what is on standby, and what is waiting on Jon. Claude updates it at the end of every session.
 
@@ -33,17 +33,17 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 11 things |
+| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 12 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 1 thing |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 3 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 5 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** Build 4 sent to TestFlight: the script fills the screen edge to edge, with smaller controls. (Flowmingo app)
+**Latest built:** Clock and message sizes grow with each step, and MAX fills the talent's screen. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 10.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 10. A privacy page is live at cueola.live/privacy, for every app's store page.
+**Left off:** Dec 13. Five fixes from Jon's Dec 13 list: bigger overlays, text size by the pad, no Hide button, the weather box, and the call sheet position.
 
 **Waiting on Jon**
 
@@ -76,9 +76,15 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Push the sign-in check.** Say push and it goes live. Students who are fine notice nothing. A device in the half state sees the PIN box once. (Since Dec 10) (Phone) (Tag: OK to publish)
 - [ ] **Move PIN codes to the locked place. 12 student profiles still keep their PIN's scrambled copy where other signed-in people could read it.** In Cloud Shell, Claude copies them to a place nobody can read, you try one student sign-in, then the old copies come off. (Since Dec 10) (Tag: Yours to do)
 - [ ] **Push the clean share arrow.** Say push and the Cloud buttons and the guest Send note button show the clean arrow. (Since Dec 10) (Phone) (Tag: OK to publish)
+- [ ] **Try the bigger overlays on a real prompter.** Put up a clock, a wrap and a question, and step the size from S to MAX. Not on the live site until you say push. (Since Dec 13) (Tag: Try on gear)
 
 **Done**
 
+- Dec 13: Clock and message sizes grow with each step, and MAX fills the talent's screen.
+- Dec 13: Text size is on the prompter operator screen, right under the pad: Smaller, Size, Bigger.
+- Dec 13: The clock's Hide button is gone. Press the lit clock button again to take the clock off. Clear all overlays takes everything off.
+- Dec 13: A long weather line on the Safety Plan wraps inside its box.
+- Dec 13: The call sheet prints the position a student holds now. A student moved to Lighting Lead no longer prints as Audio Lead.
 - Dec 10: A privacy page is live at cueola.live/privacy, for every app's store page.
 - Dec 10: The share arrow (Cloud buttons, guest Send note) had an outline around its stem. It now uses the app's clean export arrow.
 - Dec 10: The front page gear has an Instructor dashboard row. The dashboard's Cloud buttons now show for any signed-in instructor, and the site tells every window to load the new pages.

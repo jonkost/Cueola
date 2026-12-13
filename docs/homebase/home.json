@@ -1,7 +1,7 @@
 {
- "updated": "December 10, 2026",
- "latestBuilt": "Build 4 sent to TestFlight: the script fills the screen edge to edge, with smaller controls. (Flowmingo app)",
- "waitingCount": 24,
+ "updated": "December 13, 2026",
+ "latestBuilt": "Clock and message sizes grow with each step, and MAX fills the talent's screen. (Cueola website)",
+ "waitingCount": 25,
  "blockers": [],
  "apps": [
   {
@@ -827,8 +827,8 @@
    "nextBigStep": "None. Small fixes as they come up.",
    "whoseMove": "Both",
    "leftOff": {
-    "date": "Dec 10",
-    "text": "A privacy page is live at cueola.live/privacy, for every app's store page."
+    "date": "Dec 13",
+    "text": "Five fixes from Jon's Dec 13 list: bigger overlays, text size by the pad, no Hide button, the weather box, and the call sheet position."
    },
    "road": [],
    "waiting": [
@@ -919,9 +919,42 @@
      "pick": [],
      "id": "cueola-website-push-the-clean-share-arrow",
      "alsoHolds": []
+    },
+    {
+     "title": "Try the bigger overlays on a real prompter",
+     "detail": "Put up a clock, a wrap and a question, and step the size from S to MAX. Not on the live site until you say push.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "cueola-website-try-the-bigger-overlays-on-a-real-prompter",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-13-clock-and-message-sizes-grow-with-each-step-and-max-fills-the-talent-s-screen",
+     "date": "Dec 13",
+     "text": "Clock and message sizes grow with each step, and MAX fills the talent's screen."
+    },
+    {
+     "id": "dec-13-text-size-is-on-the-prompter-operator-screen-right-under-the-pad-smaller-size-bigger",
+     "date": "Dec 13",
+     "text": "Text size is on the prompter operator screen, right under the pad: Smaller, Size, Bigger."
+    },
+    {
+     "id": "dec-13-the-clock-s-hide-button-is-gone-press-the-lit-clock-button-again-to-take-the-clock-off-clear-all-overlays-takes-everything-off",
+     "date": "Dec 13",
+     "text": "The clock's Hide button is gone. Press the lit clock button again to take the clock off. Clear all overlays takes everything off."
+    },
+    {
+     "id": "dec-13-a-long-weather-line-on-the-safety-plan-wraps-inside-its-box",
+     "date": "Dec 13",
+     "text": "A long weather line on the Safety Plan wraps inside its box."
+    },
+    {
+     "id": "dec-13-the-call-sheet-prints-the-position-a-student-holds-now-a-student-moved-to-lighting-lead-no-longer-prints-as-audio-lead",
+     "date": "Dec 13",
+     "text": "The call sheet prints the position a student holds now. A student moved to Lighting Lead no longer prints as Audio Lead."
+    },
     {
      "id": "dec-10-a-privacy-page-is-live-at-cueola-live-privacy-for-every-app-s-store-page",
      "date": "Dec 10",
