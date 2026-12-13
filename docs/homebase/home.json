@@ -922,7 +922,7 @@
     },
     {
      "title": "Try the bigger overlays on a real prompter",
-     "detail": "Put up a clock, a wrap and a question, and step the size from S to MAX. Not on the live site until you say push.",
+     "detail": "Put up a clock, a wrap and a question, and step the size from S to MAX.",
      "tag": "Try on gear",
      "pick": [],
      "id": "cueola-website-try-the-bigger-overlays-on-a-real-prompter",

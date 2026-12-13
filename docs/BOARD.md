@@ -43,7 +43,7 @@ If one is missing, the step stays on the board.
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
+**Pushed Dec 13.** Everything on this Mac is on the live site. Nothing is waiting for a push.
 
 ---
 
@@ -76,7 +76,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Push the sign-in check.** Say push and it goes live. Students who are fine notice nothing. A device in the half state sees the PIN box once. (Since Dec 10) (Phone) (Tag: OK to publish)
 - [ ] **Move PIN codes to the locked place. 12 student profiles still keep their PIN's scrambled copy where other signed-in people could read it.** In Cloud Shell, Claude copies them to a place nobody can read, you try one student sign-in, then the old copies come off. (Since Dec 10) (Tag: Yours to do)
 - [ ] **Push the clean share arrow.** Say push and the Cloud buttons and the guest Send note button show the clean arrow. (Since Dec 10) (Phone) (Tag: OK to publish)
-- [ ] **Try the bigger overlays on a real prompter.** Put up a clock, a wrap and a question, and step the size from S to MAX. Not on the live site until you say push. (Since Dec 13) (Tag: Try on gear)
+- [ ] **Try the bigger overlays on a real prompter.** Put up a clock, a wrap and a question, and step the size from S to MAX. (Since Dec 13) (Tag: Try on gear)
 
 **Done**
 
