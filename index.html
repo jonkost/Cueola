@@ -1037,7 +1037,12 @@ input[type="checkbox"]:not([data-native]):focus-visible{outline:2px solid var(--
 .sp-weather-symbols{display:inline-flex;align-items:center;gap:8px;color:var(--text2);min-width:0;flex-wrap:wrap}
 .sp-weather-symbols[hidden]{display:none}
 .sp-weather-symbols .sf-symbol{font-size:16px;color:var(--accent)}
-.sp-weather-part{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;color:var(--text);font-size:15px;line-height:1.35}
+/* A long forecast wraps onto more lines and the box grows with it. It used to
+   stay on one line and run out of the box, over the field beside it. */
+.sp-weather-field{min-width:0}
+.sp-weather-part{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;white-space:normal;color:var(--text);font-size:15px;line-height:1.35}
+.sp-weather-part .sf-symbol{flex:none}
+.sp-weather-part>span:last-child{min-width:0;overflow-wrap:anywhere}
 .sp-weather-part:first-child .sf-symbol{color:var(--text)}
 .sp-weather-sep{color:var(--text3);font-size:13px}
 .sp-weather-entry{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font-family:var(--sans);font-size:15px;letter-spacing:0;line-height:1.4;padding:12px 0}
