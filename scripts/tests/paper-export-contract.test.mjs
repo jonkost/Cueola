@@ -116,4 +116,41 @@ assert.match(plotRaster, /fingerprint === snapshot\.fingerprint/);
 assert.match(section(app, 'async function preparePaperworkExportSnapshot(', 'const PAPER_EXPORT_DOCUMENT_TITLES'), /prepareStagePlotRasters\(resolved\)/);
 assert.match(app, /'stage-plot':'Stage Plot'/);
 
+// Owner 2026-12-13: a student moved to Lighting Lead still printed as Audio
+// Lead, because a call sheet's crew row is a copy of the position. The two
+// helpers are run for real here: anyone on the roster prints the roster's
+// positions, and a person typed in by hand is left alone.
+{
+  const helpers = section(app, 'function callSheetRosterPositions(', 'function fillCallSheetCrewFromRoster(');
+  const { callSheetPeopleOnRoster, callSheetRosterFromSnapshot } = new Function(
+    'getRoleAssignments', 'currentPositionName',
+    `${helpers}; return { callSheetPeopleOnRoster, callSheetRosterFromSnapshot };`
+  )(
+    () => [
+      { person:'Jiovani Taylor', position:'Lighting Lead' },
+      { person:'Jiovani Taylor', position:'Camera Operator' },
+      { person:'Sam Lee', position:'' },
+    ],
+    name => String(name || '').trim(),
+  );
+  const sheet = [
+    { name:'jiovani taylor', position:'Audio Lead', phone:'555-0100' },
+    { name:'Pat Guest', position:'Guest speaker' },
+    { name:'Sam Lee', position:'Runner' },
+  ];
+  const fixed = callSheetPeopleOnRoster(sheet);
+  assert.equal(fixed[0].position, 'Camera Operator / Lighting Lead', 'the roster wins over the stale copy');
+  assert.equal(fixed[0].phone, '555-0100', 'the rest of the row is kept');
+  assert.equal(fixed[1], sheet[1], 'a hand-typed person is untouched');
+  assert.equal(fixed[2], sheet[2], 'a roster person with no position keeps what was typed');
+  assert.equal(sheet[0].position, 'Audio Lead', 'the saved sheet itself is not changed in place');
+  assert.equal(callSheetPeopleOnRoster(fixed), fixed, 'nothing to change returns the same list');
+  // The PDF reads the positions the export was made from.
+  const fromExport = callSheetRosterFromSnapshot({ assignmentGroups:[{ displayName:'Jiovani Taylor', roles:[{ positionLabel:'Safety Lead' }] }] });
+  assert.equal(callSheetPeopleOnRoster(sheet, fromExport)[0].position, 'Safety Lead');
+  assert.equal(callSheetRosterFromSnapshot({ assignmentGroups:[] }), null);
+  assert.match(section(app, 'function callSheetPreviewHTML(', 'const notes ='), /callSheetPeopleOnRoster\(data\.people \|\| \[\], roster\)/);
+  assert.equal((app.match(/, callSheetRosterFromSnapshot\(snapshot\)\)/g) || []).length, 3, 'all three printers pass the export roster');
+}
+
 console.log('PASS paper export static contract');

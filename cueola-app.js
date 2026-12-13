@@ -24342,7 +24342,7 @@ function pbRefreshCallSheetFields() {
   }
   // Crew grid is an array — re-render it (so adds/removes sync) only when nobody
   // is typing in it, then keep the local roster in step for the next save.
-  const people = Array.isArray(sheet.people) && sheet.people.length ? sheet.people : [{ name:'', position:'', email:'', phone:'', call:'' }];
+  const people = Array.isArray(sheet.people) && sheet.people.length ? callSheetPeopleOnRoster(sheet.people) : [{ name:'', position:'', email:'', phone:'', call:'' }];
   if (!document.activeElement?.closest?.('#pp-crew-grid') && !pbFieldRecentlyEdited('pp-crew-grid') && !pbRowsRenderEqual(people, callSheetPeople)) {
     callSheetPeople = people;
     renderCallSheetPeople();
@@ -28986,7 +28986,7 @@ async function showCallSheetPreview() {
     // Pass the snapshot's prePro explicitly: the default argument re-reads
     // LIVE local state, so the day-of-days and hospital rows could change
     // between this preview and the export of the same frozen snapshot.
-    showPaperPreview('Call Sheet Preview', callSheetPreviewHTML(normalizeCallSheet(sheets[index], index), snapshot.prePro),
+    showPaperPreview('Call Sheet Preview', callSheetPreviewHTML(normalizeCallSheet(sheets[index], index), snapshot.prePro, callSheetRosterFromSnapshot(snapshot)),
       'Export Call Sheet PDF', 'downloadCallSheetPDF()', 'call-sheet', options);
   } catch (error) {
     lastCallSheetExportSnapshot = null;
@@ -31045,7 +31045,7 @@ function hydrateCallSheetForm(sheet) {
   callSheetMealsProvided = normalizeCallSheetMealsProvided(data.mealsProvided);
   renderCallSheetMealsProvided();
   document.getElementById('pp-notes').value = data.notes || '';
-  callSheetPeople = Array.isArray(data.people) && data.people.length ? data.people : [{ name:'', position:'', email:'', phone:'', call:'' }];
+  callSheetPeople = Array.isArray(data.people) && data.people.length ? callSheetPeopleOnRoster(data.people) : [{ name:'', position:'', email:'', phone:'', call:'' }];
   renderCallSheetPeople();
 }
 
@@ -31866,9 +31866,10 @@ function callSheetDayOfDays(sheet, prePro) {
   } catch { return ''; }
 }
 
-function callSheetPreviewHTML(data, prePro=loadPreProData()) {
+function callSheetPreviewHTML(data, prePro=loadPreProData(), roster=null) {
   const title = callSheetTitle(data);
-  const people = (data.people || []).filter(p => p.name || p.position || p.role || p.email || p.phone || p.call);
+  // The printed position is the one on the roster, not the sheet's old copy.
+  const people = callSheetPeopleOnRoster(data.people || [], roster).filter(p => p.name || p.position || p.role || p.email || p.phone || p.call);
   const peopleRows = people.map(p => `<tr><td>${esc(p.name || '')}</td><td>${esc(p.position || p.role || '')}</td><td>${esc(p.email || '')}</td><td>${esc(p.phone || '')}</td><td>${esc(paperTime(p.call || ''))}</td></tr>`).join('');
   const notes = (data.notes || '').trim();
   const dayOfDays = callSheetDayOfDays(data, prePro);
@@ -32708,7 +32709,7 @@ function preProPackageHTML(forExport=false, snapshot=null) {
   if (numbers.has('call-sheet')) {
     sections.push(callSheets.map((sheet, i) => `
       ${i > 0 ? '<div class="paper-page-break"></div>' : ''}
-      <section${sectionAttr('call-sheet', `Call Sheet: ${callSheetDisplayName(sheet, i)}`)}>${callSheetPreviewHTML(sheet, data)}</section>`).join(''));
+      <section${sectionAttr('call-sheet', `Call Sheet: ${callSheetDisplayName(sheet, i)}`)}>${callSheetPreviewHTML(sheet, data, callSheetRosterFromSnapshot(snapshot))}</section>`).join(''));
   }
   if (numbers.has('production-scheduler')) {
     const schedule = productionScheduleWithCallSheet(data.productionSchedule || {}, data);
@@ -33659,19 +33660,59 @@ function addCallSheetPerson() {
 // repeat fill never duplicates); people added by hand who are not on the
 // roster are left alone. The fill saves immediately: it used to sit in the
 // draft until the next keystroke, so filling and closing the tab lost it.
+// Everyone on the roster with the positions they hold: name (lower case) ->
+// { name, positions }. The positions are in A to Z order, so the call sheet
+// on screen, the Fill button and the PDF all join them the same way.
+function callSheetRosterPositions(roster=getRoleAssignments()) {
+  const byPerson = new Map();
+  (roster || []).forEach(row => {
+    const name = String(row?.person || '').trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    const position = currentPositionName(row.position);
+    if (!byPerson.has(key)) byPerson.set(key, { name, positions: [] });
+    if (position && !byPerson.get(key).positions.includes(position)) byPerson.get(key).positions.push(position);
+  });
+  byPerson.forEach(entry => entry.positions.sort((a, b) => a.localeCompare(b, undefined, { sensitivity:'base' })));
+  return byPerson;
+}
+
+// A crew row on a call sheet is a COPY of the name and position. When the
+// instructor changed a position later the copy kept the old one, so the PDF
+// said Audio Lead for a student who had been moved to Lighting Lead (owner
+// 2026-12-13). Anyone on the roster now shows the roster's positions, on
+// screen and on paper. People typed in by hand are left alone. Returns the
+// same list when nothing needed to change.
+function callSheetPeopleOnRoster(people, roster) {
+  const byPerson = callSheetRosterPositions(roster || getRoleAssignments());
+  if (!byPerson.size || !Array.isArray(people)) return people;
+  let changed = false;
+  const out = people.map(p => {
+    const entry = byPerson.get(String(p?.name || '').trim().toLowerCase());
+    if (!entry || !entry.positions.length) return p;
+    const position = entry.positions.join(' / ');
+    if (String(p.position || '').trim() === position) return p;
+    changed = true;
+    return { ...p, position };
+  });
+  return changed ? out : people;
+}
+
+// The roster a paperwork export was made from (the saved positions the
+// server handed over), in the shape the two helpers above read. Null when
+// the export carries none; the caller then reads the roster on this computer.
+function callSheetRosterFromSnapshot(snapshot) {
+  const groups = Array.isArray(snapshot?.assignmentGroups) ? snapshot.assignmentGroups : [];
+  const rows = groups.flatMap(group => (group.roles || []).map(role => ({ person:group.displayName, position:role.positionLabel })));
+  return rows.length ? rows : null;
+}
+
 function fillCallSheetCrewFromRoster() {
   syncCallSheetPeopleFromDOM();
   const roster = getRoleAssignments().filter(row => String(row?.person || '').trim());
   if (!roster.length) { toast(adminSession ? 'No positions assigned yet. Assign them in Position Assignments on the main Planda Bear page.' : 'No positions assigned yet. Your instructor assigns them.'); return; }
-  // Group person -> joined positions, in roster order.
-  const byPerson = new Map();
-  roster.forEach(row => {
-    const name = String(row.person).trim();
-    const key = name.toLowerCase();
-    const position = String(row.position || '').trim();
-    if (!byPerson.has(key)) byPerson.set(key, { name, positions: [] });
-    if (position && !byPerson.get(key).positions.includes(position)) byPerson.get(key).positions.push(position);
-  });
+  // Group person -> joined positions.
+  const byPerson = callSheetRosterPositions(roster);
   const defaultCall = '';   // P1-2: filled rows start with no personal call time
   let added = 0, updated = 0;
   byPerson.forEach(entry => {
@@ -33762,7 +33803,7 @@ async function downloadCallSheetPDF() {
     ? Math.max(0, Math.min(lastCallSheetExportIndex, sheets.length - 1))
     : resolveActiveCallSheetIndex(sheets);
   const savedCallSheetData = normalizeCallSheet(sheets[index], index);
-  const html = callSheetPreviewHTML(savedCallSheetData, snapshot.prePro);
+  const html = callSheetPreviewHTML(savedCallSheetData, snapshot.prePro, callSheetRosterFromSnapshot(snapshot));
   const savedCallSheetFileName = `${cleanPdfName(callSheetTitle(savedCallSheetData), 'cueola-call-sheet')}.pdf`;
   const options = paperExportOptionsForSnapshot(snapshot, { orientation:'portrait', allowMixedOrientation:false });
   try {
