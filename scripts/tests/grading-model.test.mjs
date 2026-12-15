@@ -215,6 +215,68 @@ test('normalizeRecord drops junk and keeps the shape', () => {
   assert.equal(rec.role, 'student');
 });
 
+// The grading PDFs (Jon, 2026-12-15): count and list, never score.
+test('the rubric is Jon\'s five rows and adds up to 100', () => {
+  assert.deepEqual(G.RUBRIC.map(r => r.weight), [25, 25, 25, 15, 10]);
+  assert.equal(G.RUBRIC.reduce((a, r) => a + r.weight, 0), 100);
+});
+
+test('fieldCheck and rowBlanks name what is blank', () => {
+  assert.deepEqual(G.fieldCheck([{ label: 'Location', value: 'Studio A' }, { label: 'Parking', value: '  ' }, { label: 'Doors Open', value: 'N/A' }]),
+    { total: 3, filled: 2, blanks: ['Parking'] });
+  assert.deepEqual(G.fieldCheck(null), { total: 0, filled: 0, blanks: [] });
+  const cols = [{ key: 'label', label: 'Label' }, { key: 'cabling', label: 'Cabling' }];
+  assert.deepEqual(G.rowBlanks([{ label: 'CAM 1', cabling: 'SDI' }, { label: 'CAM 2' }, { cabling: 'SDI' }], cols, 'label', 'Video row'),
+    ['Video row 2 (CAM 2): Cabling', 'Video row 3: Label']);
+});
+
+test('rundownFacts counts what the printed rundown shows', () => {
+  const f = G.rundownFacts([
+    { style: 'segment', info: 'A block', min: 9 },
+    { info: 'Open', notes: 'Roll', min: 0, sec: 30, cues: { video: { on: 'Ready CAM 1', off: 'Take CAM 1' }, script: { text: 'Good evening and welcome' } } },
+    { info: 'Hidden', min: 5, disabled: true, cues: { video: { on: 'x', off: 'y' } } },
+    { info: 'PKG', min: 2, sec: 15, cues: { playback: { on: 'Roll A', clip: 'SC_042' }, gfx: { ready: 'Insert', take: 'Standby' }, audio: { notes: 'Nat sound' } } },
+    { info: '', cues: {} },
+  ]);
+  assert.equal(f.rowCount, 3);
+  assert.equal(f.hiddenCount, 1);
+  assert.deepEqual(f.segments, ['A block']);
+  assert.equal(f.totalSecs, 165);          // the segment bar and the hidden row add no time
+  assert.equal(f.rows[1].num, 3);          // the hidden row keeps number 2
+  assert.equal(f.rows[1].startSecs, 30);
+  assert.equal(f.withNotes, 1);
+  assert.equal(f.words, 4);
+  assert.equal(f.scripts[0].num, 1);
+  assert.equal(f.shots.length, 1);
+  assert.equal(f.clips[0].clip, 'SC_042');
+  assert.deepEqual([f.graphics[0].on, f.graphics[0].off], ['Standby', 'Insert']);   // the old field names still read
+  assert.equal(f.cueNotes[0].department, 'Audio');
+  const playback = f.departments.find(d => d.key === 'playback');
+  assert.deepEqual([playback.both, playback.one, playback.none], [0, 1, 2]);
+  assert.deepEqual(f.gaps, [
+    { num: 3, name: 'PKG', blanks: ['Playback: one line only'] },
+    { num: 4, name: '', blanks: ['Name', 'Time', 'No cues'] },
+  ]);
+  assert.equal(G.rundownFacts(undefined).rowCount, 0);
+});
+
+test('pieceKey and workOn find a person\'s work under every name a page has had', () => {
+  assert.equal(G.pieceKey('Audio / Comms Patch'), 'audio-comms-patch');
+  assert.equal(G.pieceKey('Audio & Comms Patch Sheet'), 'audio-comms-patch');
+  assert.equal(G.pieceKey('Call Sheet: Day 2'), 'call-sheet');
+  assert.equal(G.pieceKey('Video Patch Sheet'), 'video-patch');
+  assert.equal(G.pieceKey('Production Notes'), '');
+  const timeline = [
+    { at: T + 5000, kind: 'paperwork', section: 'Safety Plan', fields: ['Emergency', 'Weather'] },
+    { at: T, kind: 'paperwork', section: 'Safety Plan', fields: ['Weather'] },
+    { at: T, kind: 'note', section: 'Safety Plan', fields: [] },
+    { at: T + 9000, kind: 'rundown', section: 'Rundown', fields: ['Moved rows'] },
+  ];
+  assert.deepEqual(G.workOn(timeline, 'safety-plan'), { entries: 2, first: T, last: T + 5000, fields: ['Weather', 'Emergency'] });
+  assert.equal(G.workOn(timeline, 'rundown').entries, 1);
+  assert.equal(G.workOn(timeline, 'stage-plot'), null);
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try { await fn(); console.log(`ok - ${name}`); }

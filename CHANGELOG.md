@@ -2,6 +2,26 @@
 
 ## Next release (not pushed yet)
 
+### Grading PDFs (Dec 15)
+
+- **A Grading PDF from the rundown and one from Planda Bear.** Admins only.
+  The rundown's is in Settings, under Admin. Planda Bear's sits beside
+  Preview. Both follow the five rows of the class rubric in order:
+  Production Plan, Script/Outline, Technical Paperwork, Creativity &
+  Collaboration, Presentation & Submission.
+- **Facts only.** The PDF counts, lists and prints the finished work. It
+  never gives a score or suggests a level.
+- **From the rundown:** clips, graphics, the whole script with times, camera
+  shots, cues by department, rows with something blank, who worked on it,
+  when it was last saved, and the finished rundown.
+- **From Planda Bear:** who holds each position, who each page was assigned
+  to, what is filled in and what is blank, gear on the stage plot, who worked
+  on what and when, the notes board, when each page last changed, and every
+  finished page.
+- **It says what it does not know.** Minutes and rundown changes per student
+  need a cloud setting that is still off. Until it is on they print as "Not
+  recorded".
+
 ### Prompter and paperwork fixes (Dec 13)
 
 - **Clock and message sizes grow all the way up.** S is the small banner it

@@ -3760,6 +3760,8 @@ function updateAdminUI() {
   if (setIn) setIn.hidden = Boolean(adminSession);
   if (setPanel) setPanel.hidden = !adminSession;
   if (setOut) setOut.hidden = !adminSession;
+  // The grading PDFs (rundown Settings, Planda Bear hub) are for admins only.
+  document.querySelectorAll('[data-grading-export]').forEach(b => { b.hidden = !adminSession; });
   // The Build caller chip is admin-only: repaint whenever the admin session
   // resolves or ends (enterRundown calls this too).
   try { renderShowCallerBadge(); renderCallerBanner(); } catch (error) { containError('Caller chip', error); }
@@ -8092,6 +8094,402 @@ async function gradingExportPDF() {
       toast(`Could not make the PDF here, so the print window opened (${result.pageCount} page${result.pageCount === 1 ? '' : 's'}).`, 4200);
     } catch (printError) {
       toast(`Could not build the page: ${printError?.message || 'unknown error'}`);
+    }
+  }
+}
+
+// ── The grading PDFs: one from the rundown, one from Planda Bear ─────────
+// Jon, 2026-12-15: "not looking for it to grade for me, just give me all
+// grading information." Each PDF follows the five rows of his rubric in
+// order and prints the facts that tool holds for that row, then the finished
+// work. Nothing here scores, ranks or suggests a level.
+
+// Everyone on the show with what they are known to have done. One read of the
+// activity records covers the whole class.
+async function gradeCollectClass() {
+  const G = gradeModel();
+  const code = session.code || 'LOCAL';
+  const cloud = gradeCloudPossible();
+  const grouped = groupActive();
+  const roster = gradeRoster();
+  const records = new Map();
+  let cloudState = cloud ? 'ok' : 'off';
+  let log = [];
+  if (cloud) {
+    try {
+      const snap = await window._getDocs(window._collection(window._db, 'sessions', code, 'grading'));
+      snap.forEach(d => records.set(d.id, G.normalizeRecord(d.data())));
+    } catch (err) { cloudState = pbIsPermissionDenied(err) ? 'denied' : 'error'; }
+    // A failed read here must stop the export: an empty log would print as
+    // "nobody worked on this", which is not what happened.
+    const ref = grouped ? preProDocRef() : window._doc(window._db, 'sessions', code);
+    const doc = await window._getDoc(ref);
+    log = doc.exists() && Array.isArray(doc.data().preProActivity) ? doc.data().preProActivity : [];
+  }
+  await loadPlandaBearNotes();
+  const notes = Array.isArray(plandaBearNotes) ? plandaBearNotes : [];
+  log.forEach(e => { if (e?.by && !roster.some(p => sameParticipantName(p.name, e.by))) roster.push({ name:String(e.by).trim(), role:'student', profileId:'', username:'', positions:[] }); });
+  records.forEach((rec, id) => {
+    if (rec.name && !roster.some(p => G.docId(p) === id || sameParticipantName(p.name, rec.name))) {
+      roster.push({ name:rec.name, role:rec.role, profileId:rec.profileId, username:rec.username, positions:[] });
+    }
+  });
+  const people = roster.map(person => {
+    const id = G.docId(person);
+    let record = records.get(id) || [...records.values()].find(r => sameParticipantName(r.name, person.name)) || null;
+    const local = gradeLoadLocalRecord(code, id);
+    if (local) record = record ? gradeMergeRecords(record, local) : local;
+    // A record does not say which group's page was open, so a group's PDF
+    // takes its paperwork visits from that group's own log only.
+    const entries = (record ? record.entries : []).filter(e => !(grouped && e.kind === 'paperwork'));
+    const timeline = G.mergeTimeline(entries, G.entriesFromActivityLog(log, person.name), G.entriesFromNotes(notes, person.name));
+    return { ...person, record, timeline, summary:G.summary(timeline, record ? record.days : {}) };
+  }).sort((a, b) => (a.role === 'instructor') - (b.role === 'instructor') || a.name.localeCompare(b.name, undefined, { sensitivity:'base' }));
+  return { people, cloudState, log, grouped };
+}
+
+const gradeNone = (word='None') => `<span class="cue-muted">${esc(word)}</span>`;
+const gradeList = (list, word='None') => list.length ? list.map(x => esc(x)).join('<br>') : gradeNone(word);
+const gradeWho = p => esc(p.name) + (p.role === 'instructor' ? '<br><span class="cue-muted">Instructor</span>' : '');
+// Cells arrive as finished HTML; every caller escapes its own words.
+// widths are percents, one per column; leave them out for even columns.
+function gradeTable(head, rows, empty='None.', widths=null) {
+  const cols = widths ? `<colgroup>${widths.map(w => `<col style="width:${w}%">`).join('')}</colgroup>` : '';
+  return `<table>${cols}<thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length
+    ? rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${head.length}">${esc(empty)}</td></tr>`}</tbody></table>`;
+}
+function gradeFactsTable(rows) {
+  return `<table><tbody>${rows.map(([k, v]) => `<tr><th style="width:26%">${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
+}
+function gradeRubricSection(key, body) {
+  const part = gradeModel().RUBRIC.find(r => r.key === key);
+  const title = `${part.title} · ${part.weight}%`;
+  return `<section data-paper-section-label="${esc(title)}"><h1 class="psec-h psec-rubric">${esc(title)}</h1>${body}</section>`;
+}
+
+// Who the show's positions list gives a piece to. A call sheet is matched by
+// its id first, so renaming it does not lose its owner; a show with only one
+// call sheet counts every call sheet assignment for it.
+function gradeAssignedTo(snapshot, key, sheet=null) {
+  const G = gradeModel();
+  const groups = Array.isArray(snapshot.assignmentGroups) ? snapshot.assignmentGroups : [];
+  const rows = groups.length
+    ? groups.flatMap(g => g.roles.map(r => ({ person:g.displayName, position:r.positionLabel, labels:r.paperwork.map(p => p.paperworkLabel), ids:r.paperwork.map(p => p.paperworkId) })))
+    : getRoleAssignments().map(r => ({ person:r.person, position:r.position, labels:r.paperwork || [], ids:r.paperworkIds || [] }));
+  const label = sheet ? `call sheet: ${sheet.name}`.toLowerCase() : '';
+  const mine = (l, i, r) => !sheet ? G.pieceKey(l) === key
+    : r.ids[i] === `paperwork_${sheet.id}`.slice(0, 160) || String(l).toLowerCase() === label || (sheet.only && G.pieceKey(l) === key);
+  const byPerson = new Map();
+  rows.forEach(r => {
+    if (!r.person || !r.labels.some((l, i) => mine(l, i, r))) return;
+    if (!byPerson.has(r.person)) byPerson.set(r.person, []);
+    if (r.position) byPerson.get(r.person).push(r.position);
+  });
+  return [...byPerson].map(([person, positions]) => person + (positions.length ? ` (${cleanUniqueStrings(positions).join(', ')})` : ''));
+}
+function gradePeopleOn(cls, key) {
+  const G = gradeModel();
+  return cls.people.map(p => ({ person:p, work:G.workOn(p.timeline, key) })).filter(x => x.work);
+}
+
+// What the app could and could not see, in plain words.
+function gradeClassNote(cls, tool) {
+  const since = new Date(GRADE_RECORD_SINCE).toLocaleDateString([], { month:'long', day:'numeric', year:'numeric' });
+  const bits = [];
+  if (cls.cloudState === 'denied') bits.push('Minutes and rundown changes per student are not saved for this show: the cloud setting that keeps them is off. "Not recorded" means the app did not keep it. It does not mean the student did nothing.');
+  else if (cls.cloudState === 'error') bits.push('Minutes and rundown changes per student could not be read just now. Export again in a moment.');
+  else if (cls.cloudState === 'off') bits.push('This show has no code, so minutes and rundown changes are only known for this device.');
+  else bits.push(`Minutes and rundown changes are kept from ${since} on.`);
+  if (tool === 'paperwork' && cls.log.length >= PREPRO_ACTIVITY_CAP - 1) bits.push(`The "Who worked on what" log keeps about the last ${PREPRO_ACTIVITY_CAP} saves, so the earliest work may be missing here.`);
+  if (tool === 'paperwork' && cls.grouped) bits.push('This is one group\'s paperwork. Minutes cover the whole show.');
+  return `<p class="cue-muted">${esc(bits.join(' '))}</p>`;
+}
+function gradeMinutesWords(person, where='') {
+  if (!person.record) return gradeNone('Not recorded');
+  const G = gradeModel();
+  if (!where) return esc(G.formatMinutes(person.summary.minutes));
+  const n = person.summary.days.reduce((sum, d) => sum + d.where.filter(w => w.key === where).reduce((a, w) => a + w.minutes, 0), 0);
+  return esc(G.formatMinutes(n));
+}
+
+// The rundown as the counter reads it: the script's words and the linked
+// clip's name are looked up here, so the model stays free of app state.
+function gradeRundownBeats(snapshot) {
+  const ogCues = snapshot.show?.outrangutan?.cues || {};
+  return snapshot.beats.map(b => {
+    const cues = {};
+    Object.entries(b.cues || {}).forEach(([type, d]) => {
+      cues[type] = { on:getCueOn(d), off:getCueOff(d), notes:cueNoteText(d) };
+      if (type === 'script') cues[type].text = scriptCueText(d);
+      if (type === 'playback') cues[type].clip = ogCues[d?.outCueId]?.name || d?.outCueName || d?.clip || '';
+    });
+    return { ...b, cues };
+  });
+}
+
+function rundownGradingHTML(snapshot, cls) {
+  const G = gradeModel();
+  const f = G.rundownFacts(gradeRundownBeats(snapshot));
+  const start = snapshot.show?.start || '';
+  const savedAt = Number(snapshot.revisions?.rundownUpdatedAt) || 0;
+  const num = n => esc(String(n));
+  const cueRow = c => [num(c.num), esc(c.name) || gradeNone('No name'), esc(c.on) || gradeNone('Blank'), esc(c.off) || gradeNone('Blank')];
+  const assigned = gradeAssignedTo(snapshot, 'rundown');
+  const workers = gradePeopleOn(cls, 'rundown');
+  const others = cls.people.filter(p => p.role !== 'instructor' && !workers.some(w => w.person === p));
+  const plan = gradeRubricSection('plan', `
+    ${gradeFactsTable([
+      ['Show', esc(snapshot.production.name)],
+      ['Show code', esc(snapshot.production.sessionCode || 'None')],
+      ['Rundown assigned to', gradeList(assigned, 'Nobody')],
+      ['Rows', `${f.rowCount}${f.hiddenCount ? ` <span class="cue-muted">(and ${f.hiddenCount} hidden)</span>` : ''}`],
+      ['Segments', gradeList(f.segments)],
+      ['Rows with notes', `${f.withNotes} of ${f.rowCount}`],
+    ])}
+    <h2>Clips and B-roll</h2>
+    ${gradeTable(['#', 'Row', 'Roll', 'Out', 'Linked clip'], f.clips.map(c => [...cueRow(c), esc(c.clip) || gradeNone()]), 'No playback cues.', [6, 28, 23, 23, 20])}
+    <h2>Graphics</h2>
+    ${gradeTable(['#', 'Row', 'Standby', 'Insert'], f.graphics.map(cueRow), 'No graphics cues.', [6, 34, 35, 25])}
+    <h2>Notes written on cues</h2>
+    ${gradeTable(['#', 'Row', 'Department', 'Note'], f.cueNotes.map(n => [num(n.num), esc(n.name), esc(n.department), esc(n.text)]), 'No notes on cues.', [6, 28, 16, 50])}`);
+  const script = gradeRubricSection('script', `
+    ${gradeFactsTable([
+      ['Show start', start ? esc(clock(start, 0)) : gradeNone('Blank')],
+      ['Total runtime', esc(rundownFmtTotal(f.totalSecs))],
+      ['Show ends', start ? esc(clock(start, f.totalSecs)) : gradeNone('No start time')],
+      ['Rows with a script', `${f.scripts.length} of ${f.rowCount}`],
+      ['Words in the script', String(f.words)],
+    ])}
+    <h2>The script, row by row</h2>
+    ${gradeTable(['#', 'Row', 'Time', 'Words', 'Script'], f.scripts.map(s => {
+      const row = f.rows.find(r => r.num === s.num);
+      return [num(s.num), esc(s.name) || gradeNone('No name'), row?.secs ? esc(rundownFmtTotal(row.secs)) : gradeNone('Blank'), num(s.words), esc(s.text.replace(/\*\*/g, '')).replace(/\n/g, '<br>')];
+    }), 'No script has been written in the rundown.', [6, 20, 8, 8, 58])}`);
+  const technical = gradeRubricSection('technical', `
+    <h2>Cues by department</h2>
+    ${gradeTable(['Department', 'Both lines filled', 'One line only', 'No cue'], f.departments.map(d => [esc(d.label), num(d.both), num(d.one), num(d.none)]))}
+    <h2>Camera shots and video cues</h2>
+    ${gradeTable(['#', 'Row', 'Ready', 'Take'], f.shots.map(cueRow), 'No video cues.', [6, 34, 35, 25])}
+    <h2>Rows with something blank</h2>
+    ${gradeTable(['#', 'Row', 'Blank'], f.gaps.map(g => [num(g.num), esc(g.name) || gradeNone('No name'), gradeList(g.blanks)]), 'Nothing is blank.', [6, 44, 50])}`);
+  const changes = workers.flatMap(w => w.person.timeline.filter(e => e.kind === 'rundown').map(e => ({ at:e.at, name:w.person.name, e })))
+    .sort((a, b) => a.at - b.at);
+  const collaboration = gradeRubricSection('collaboration', `
+    ${gradeClassNote(cls, 'rundown')}
+    <h2>Who worked on the rundown</h2>
+    ${gradeTable(['Person', 'Position', 'Time in the rundown', 'Saves', 'First', 'Last'], [
+      ...workers.map(({ person, work }) => [gradeWho(person), gradeList(person.positions), gradeMinutesWords(person, 'rundown'), num(work.entries), esc(gradeFmtDateTime(work.first)), esc(gradeFmtDateTime(work.last))]),
+      ...others.map(p => [gradeWho(p), gradeList(p.positions), gradeMinutesWords(p, 'rundown'), p.record ? '0' : gradeNone('Not recorded'), '', '']),
+    ], 'No students on this show yet.')}
+    ${changes.length ? `<h2>What each person changed</h2>
+    ${gradeTable(['When', 'Person', 'Changed'], changes.map(c => [esc(gradeFmtDateTime(c.at)), esc(c.name), gradeList(c.e.fields)]), '', [22, 20, 58])}` : ''}`);
+  const submission = gradeRubricSection('submission', `
+    ${gradeFactsTable([
+      ['Rundown last saved', savedAt ? esc(gradeFmtDateTime(savedAt)) : gradeNone('Not recorded')],
+      ['This PDF made', esc(gradeFmtDateTime(snapshot.exportedAt))],
+      ['Rows with something blank', `${f.gaps.length} of ${f.rowCount}`],
+    ])}`);
+  return [plan, script, technical, collaboration + submission,
+    `<section data-paper-section-label="The finished rundown">${rundownPreviewTableHTML(snapshot)}</section>`,
+  ].join('<div class="paper-page-break"></div>');
+}
+
+// Every piece of paperwork this show uses, with what is filled in, what is
+// blank, when it last changed, and the finished page to print.
+function gradePaperworkPieces(snapshot) {
+  const G = gradeModel();
+  const data = snapshot.prePro || {};
+  const changedAt = data._fieldUpdatedAt || {};
+  const last = (...keys) => Math.max(0, ...keys.map(k => Number(changedAt[k]) || 0));
+  const on = id => snapshot.options?.paperwork?.[paperworkConfigKey(id)] !== false;
+  const roster = callSheetRosterFromSnapshot(snapshot);
+  const F = (label, value) => ({ label, value });
+  const pieces = [];
+  const add = (key, part, title, fields, extra) => {
+    const c = G.fieldCheck(fields);
+    pieces.push({ key, part, title, filled:c.filled, total:c.total, blanks:c.blanks, rowBlanks:[], counts:[], sheet:null, empty:false, ...extra });
+  };
+  if (on('call-sheet')) getCallSheets(data).forEach((sheet, i, sheets) => {
+    const people = callSheetPeopleOnRoster(sheet.people || [], roster).filter(p => p.name || p.position || p.role || p.email || p.phone || p.call)
+      .map(p => ({ ...p, position:p.position || p.role }));
+    const name = callSheetDisplayName(sheet, i);
+    const mealsAnswered = sheet.mealsProvided || sheet.mealTime || sheet.meals;
+    add('call-sheet', 'plan', `Call Sheet: ${name}`, [
+      F('Production', sheet.production), F('Shoot Date', sheet.date), F('Call Time', sheet.call), F('Doors Open', sheet.doors),
+      F('Show Start', sheet.showStart), F('Estimated Wrap', sheet.wrap), F('Location', sheet.location), F('Address', sheet.address),
+      F('Venue', sheet.venue), F('Weather', weatherSummaryLine(sheet.weather)), F('Parking', sheet.parking), F('Entrance', sheet.entrance),
+      F('Late / Lost Contact', sheet.late || joinLateContact(sheet.lateName, sheet.latePhone)), F('Stream Information', sheet.stream),
+      F('Dress Code', sheet.dress), F('Meals', mealsAnswered), F('General Notes', sheet.notes),
+    ], {
+      sheet:{ id:sheet.id, name, only:sheets.length === 1 }, counts:[`${people.length} crew and talent`], lastAt:last('callSheets'),
+      rowBlanks:G.rowBlanks(people, [{ key:'name', label:'Name' }, { key:'position', label:'Position' }, { key:'email', label:'Email' }, { key:'phone', label:'Phone' }, { key:'call', label:'Call' }], 'name', 'Crew row'),
+      html:callSheetPreviewHTML(sheet, data, roster),
+    });
+  });
+  if (on('production-scheduler')) {
+    const raw = data.productionSchedule || {};
+    const s = productionScheduleWithCallSheet(raw, data);
+    const ready = s.checklist.filter(r => r.item);
+    const copied = [['Show Day', 'showDate'], ['Doors Open', 'doors'], ['Location', 'location'], ['Address', 'address']]
+      .filter(([, k]) => !String(raw[k] || '').trim() && String(s[k] || '').trim()).map(([label]) => label);
+    add('production-scheduler', 'plan', 'Production Schedule', [
+      ...(s.setupNA ? [] : [F('Setup Date', s.date), F('Setup Start', s.setup), F('Setup Wrap', s.wrap), F('Setup Notes', s.setupNotes)]),
+      F('Show Day', s.showDate || s.date), F('Call Time', s.call), F('Doors Open', s.doors), F('Show Start', s.show),
+      F('Location', s.location), F('Address', s.address), F('Show Notes', s.showNotes),
+    ], {
+      counts:[...(s.setupNA ? ['No separate setup day'] : []), `${ready.length} Ready Before Show items`, ...(copied.length ? [`Copied in from the Call Sheet: ${copied.join(', ')}`] : [])],
+      lastAt:last('productionSchedule'), html:productionScheduleHTML(raw, data, null),
+    });
+  }
+  if (on('safety-plan')) {
+    const s = data.safety || {};
+    const ppe = normalizeSafetyPpe(s.ppe).filter(ppeEntryIsReal).length;
+    const typed = typeof s.weather === 'string' ? s.weather.trim() : '';
+    const auto = safetyPlanWeatherAutoText(data);
+    add('safety-plan', 'plan', 'Safety Plan', [
+      F('Local Hospital', s.hospital), F('Hospital Address', s.hospitalAddress), F('Hospital Phone', s.hospitalPhone),
+      F('Weather', typed || auto), F('First Aid Kit Location', s.firstAid), F('Fire Extinguisher Location', s.fire),
+      F('Emergency', s.emergency), F('Other Numbers', safetyOtherNumbersValue(s)), F('Late / Lost Contact', s.late || data.late),
+      F('Equipment Needed', s.equipment), F('Safety Notes', s.notes),
+    ], { counts:[`${ppe} PPE items (the plan asks for ${PPE_MIN_ITEMS})`], lastAt:last('safety'), html:safetyPlanHTML(s, data, null) });
+  }
+  const patchRows = kind => (Array.isArray(data[`${kind}PatchRows`]) ? data[`${kind}PatchRows`] : [])
+    .filter(row => Object.entries(row).some(([k, v]) => k !== 'id' && k !== 'ord' && Boolean(v)));
+  const lineCols = [{ key:'label', label:'Label' }, { key:'destination', label:'Destination' }, { key:'source', label:'Source' }, { key:'cabling', label:'Cabling' }];
+  if (on('video-patch')) {
+    const rows = patchRows('video');
+    add('video-patch', 'technical', 'Video Patch Sheet', [], {
+      empty:!rows.length, counts:[`${rows.length} video rows`], rowBlanks:G.rowBlanks(rows, lineCols, 'label', 'Video row'), lastAt:last('videoPatchRows'),
+      html:`<h1 class="psec-h psec-video">Video Patch Sheet</h1>${patchTableHTML('video', 'Video Patch Sheet', { videoPatchRows:rows })}`,
+    });
+  }
+  if (on('audio-comms-patch')) {
+    const audio = patchRows('audio'), comms = patchRows('comms');
+    add('audio-comms-patch', 'technical', 'Audio and Comms Patch Sheets', [], {
+      empty:!audio.length && !comms.length, counts:[`${audio.length} audio rows`, `${comms.length} comms rows`], lastAt:last('audioPatchRows', 'commsPatchRows'),
+      rowBlanks:[...G.rowBlanks(audio, lineCols, 'label', 'Audio row'),
+        ...G.rowBlanks(comms, [{ key:'position', label:'Position' }, { key:'out', label:'Out' }, { key:'gear', label:'Gear' }], 'position', 'Comms row')],
+      html:`<h1 class="psec-h psec-audio">Audio and Comms Patch Sheets</h1>
+        ${patchTableHTML('audio', 'Audio Patch Sheet', { audioPatchRows:audio })}${patchTableHTML('comms', 'Comms Patch Sheet', { commsPatchRows:comms })}`,
+    });
+  }
+  if (on('stage-plot')) getStagePlots(data).forEach((plot, i) => {
+    const tally = new Map();
+    plot.items.forEach(item => { const label = plotTypeDef(item.type)?.label || 'Item'; tally.set(label, (tally.get(label) || 0) + 1); });
+    add('stage-plot', 'technical', `Stage Plot: ${stagePlotDisplayName(plot, i)}`, [], {
+      empty:!plot.items.length, counts:[`${plot.items.length} items on the plot`, `${plot.flows.length} signal lines`],
+      gear:[...tally].sort((a, b) => a[0].localeCompare(b[0])).map(([label, n]) => `${n} × ${label}`),
+      lastAt:last('stagePlots'),
+      // A touch smaller than the package prints it, so a long venue name
+      // cannot push the drawing off its own page.
+      html:stagePlotPreviewHTML(plot, data, null, true).replace('class="paper-plot-img"', 'class="paper-plot-img" style="max-height:5.1in"'),
+    });
+  });
+  return pieces;
+}
+
+function plandaBearGradingHTML(snapshot, cls) {
+  const pieces = gradePaperworkPieces(snapshot);
+  const data = snapshot.prePro || {};
+  const num = n => esc(String(n));
+  const when = ts => ts ? esc(gradeFmtDateTime(ts)) : gradeNone('Not recorded');
+  const breakHTML = '<div class="paper-page-break"></div>';
+  const students = cls.people.filter(p => p.role !== 'instructor' || p.timeline.some(e => e.kind === 'paperwork'))
+    .filter(p => !cls.grouped || p.timeline.some(e => e.kind === 'paperwork'));
+  // One row per piece at the top of its rubric part, then the finished pages.
+  const factRow = p => [
+    `<strong>${esc(p.title)}</strong>`,
+    gradeList(gradeAssignedTo(snapshot, p.key, p.sheet), 'Nobody'),
+    gradeList([...(p.total ? [`${p.filled} of ${p.total} boxes filled`] : []), ...p.counts]),
+    gradeList(blankWords(p), 'None'),
+  ];
+  const factHead = ['Paperwork', 'Assigned to', 'What is there', 'Blank'];
+  const factWidths = [22, 20, 25, 33];
+  const blankWords = p => p.empty ? ['Nothing entered'] : [...(p.blanks.length ? [p.blanks.join(', ')] : []), ...p.rowBlanks];
+  const pagesFor = part => pieces.filter(p => p.part === part && !p.empty)
+    .map(p => `${breakHTML}<section data-paper-section-label="${esc(p.title)}">${p.html}</section>`).join('');
+  const groups = Array.isArray(snapshot.assignmentGroups) ? snapshot.assignmentGroups : [];
+  const positions = groups.length
+    ? groups.flatMap(g => g.roles.map(r => [esc(g.displayName), esc(r.positionLabel), gradeList(r.paperwork.map(p => p.paperworkLabel))]))
+    : getRoleAssignments().filter(r => r.person).map(r => [esc(r.person), esc(r.position) || gradeNone(), gradeList(r.paperwork || [])]);
+  const plan = gradeRubricSection('plan', `
+    ${gradeFactsTable([
+      ['Show', esc(snapshot.production.name)],
+      ['Show code', esc(snapshot.production.sessionCode || 'None')],
+      ...(snapshot.options?.groupName ? [['Group', esc(snapshot.options.groupName)]] : []),
+      ['Equipment needed', esc(data.safety?.equipment || '') || gradeNone('Blank')],
+    ])}
+    <h2>Positions and paperwork</h2>
+    ${gradeTable(['Student', 'Position', 'Paperwork assigned'], positions, 'No positions have been assigned.')}
+    <h2>The plan</h2>
+    ${gradeTable(factHead, pieces.filter(p => p.part === 'plan').map(factRow), 'This show does not use these pages.', factWidths)}`) + pagesFor('plan');
+  const script = gradeRubricSection('script', '<p>The script and outline are in the Rundown grading PDF.</p>');
+  const plots = pieces.filter(p => p.gear && !p.empty);
+  const technical = gradeRubricSection('technical', `
+    ${gradeTable(factHead, pieces.filter(p => p.part === 'technical').map(factRow), 'This show does not use these pages.', factWidths)}
+    ${plots.length ? `<h2>Gear on the stage plot</h2>${gradeTable(['Plot', 'Gear'], plots.map(p => [esc(p.title), gradeList(p.gear)]))}` : ''}
+    <p class="cue-muted">The rundown and camera shots are in the Rundown grading PDF.</p>`) + pagesFor('technical');
+  const keys = [...new Map(pieces.map(p => [p.key, p.key === 'call-sheet' ? 'Call Sheet' : p.key === 'stage-plot' ? 'Stage Plot' : p.title]))];
+  const work = keys.flatMap(([key, label]) => {
+    const rows = gradePeopleOn(cls, key);
+    return rows.length ? rows.map(({ person, work:w }) => [esc(label), gradeWho(person), num(w.entries), esc(gradeFmtDateTime(w.first)), esc(gradeFmtDateTime(w.last)), esc(w.fields.join(', ')) || gradeNone('Not recorded')])
+      : [[esc(label), gradeNone('Nobody logged'), '', '', '', '']];
+  });
+  const collaboration = gradeRubricSection('collaboration', `
+    ${gradeClassNote(cls, 'paperwork')}
+    <h2>Each person</h2>
+    ${gradeTable(['Person', 'Position', 'Time active', 'Paperwork saves', 'Notes and replies', 'To-dos done'], students.map(p => [
+      gradeWho(p), gradeList(p.positions), gradeMinutesWords(p),
+      num(p.timeline.filter(e => e.kind === 'paperwork').length), num(p.summary.notes + p.summary.replies), num(p.summary.todosDone + p.summary.checklistDone),
+    ]), 'No students on this show yet.')}
+    <h2>Who worked on what</h2>
+    ${gradeTable(['Paperwork', 'Person', 'Saves', 'First', 'Last', 'What they touched'], work, '', [17, 15, 8, 15, 15, 30])}`)
+    + `${breakHTML}<section data-paper-section-label="Production Notes">${productionNotesThreadHTML(snapshot.notes, snapshot.production.name).replace(/>\d+\. Production Notes</, '>Production Notes<')}</section>`;
+  const submission = gradeRubricSection('submission', `
+    ${gradeFactsTable([['This PDF made', esc(gradeFmtDateTime(snapshot.exportedAt))]])}
+    <h2>When each page last changed</h2>
+    ${gradeTable(['Paperwork', 'Last change', 'Blanks'], pieces.map(p => [esc(p.title), when(p.lastAt), p.empty ? 'Nothing entered' : num(p.blanks.length + p.rowBlanks.length)]))}`);
+  // The one-line script part shares a page with the technical part.
+  return [plan, script + technical, collaboration, submission].join(breakHTML);
+}
+
+async function exportGradingPDF(tool) {
+  if (!adminSession) { toast('Log in as admin to export grading information.'); return; }
+  const paperwork = tool === 'paperwork';
+  if (paperwork && !pbEnsureGroupChosen()) return;
+  let html, options, fileName;
+  try {
+    try { gradeFlushPending(true); } catch {}
+    toast('Gathering the grading information…');
+    const snapshot = await preparePaperworkExportSnapshot({
+      includeNotes:paperwork,
+      includeAssignments:true,
+      documentType:paperwork ? 'plandabear-grading' : 'rundown-grading',
+      paperwork:disabledPaperworkOptions(),
+      ...(paperwork && groupActive() ? { groupId:activeGroupId, groupName:activeGroupName() } : {}),
+    });
+    // After the snapshot: it loads the positions list the class is read from.
+    const cls = await gradeCollectClass();
+    html = paperwork ? plandaBearGradingHTML(snapshot, cls) : rundownGradingHTML(snapshot, cls);
+    options = paperExportOptionsForSnapshot(snapshot, { orientation:'portrait', allowMixedOrientation:true });
+    const base = [snapshot.production.name || 'cueola', snapshot.options?.groupName || ''].filter(Boolean).join('-');
+    fileName = `${cleanPdfName(base)}-${paperwork ? 'planda-bear' : 'rundown'}-grading.pdf`;
+  } catch (error) {
+    console.warn('Grading PDF failed', error);
+    toast(`Could not export: ${paperworkExportFailureMessage(error)}`);
+    return;
+  }
+  try {
+    const result = await exportPaperHTMLAsPDF(html, fileName, options);
+    toast(`Grading PDF downloaded · ${result.pageCount} page${result.pageCount === 1 ? '' : 's'}.`);
+  } catch (error) {
+    if (error?.code === 'export-cancelled') { toast('Export canceled.'); return; }
+    try {
+      const result = await printPaperHTML(html, options);
+      toast(`Could not make the PDF here, so the print window opened (${result.pageCount} page${result.pageCount === 1 ? '' : 's'}).`, 4200);
+    } catch (printError) {
+      toast(`Could not build the grading PDF: ${paperworkExportFailureMessage(printError)}`);
     }
   }
 }
@@ -28846,6 +29244,8 @@ async function preparePaperworkExportSnapshot(options={}) {
 
 const PAPER_EXPORT_DOCUMENT_TITLES = {
   'plandabear-package':'Production Paperwork',
+  'rundown-grading':'Rundown · Grading information',
+  'plandabear-grading':'Planda Bear · Grading information',
   'rundown':'Rundown',
   'call-sheet':'Call Sheet',
   'stage-plot':'Stage Plot',
@@ -30983,8 +31383,8 @@ async function rasterizeStagePlotSVG(plot, layers=null) {
 }
 async function prepareStagePlotRasters(snapshot) {
   const documentType = snapshot?.options?.documentType;
-  if (documentType !== 'stage-plot' && documentType !== 'plandabear-package') return;
-  if (documentType === 'plandabear-package' && snapshot?.options?.paperwork?.stage_plot === false) return;
+  if (!['stage-plot', 'plandabear-package', 'plandabear-grading'].includes(documentType)) return;
+  if (documentType !== 'stage-plot' && snapshot?.options?.paperwork?.stage_plot === false) return;
   // Which layer combinations this export needs: an explicit list (the layer
   // set export), a single selection (preview/export of what's showing), or
   // everything (the package).

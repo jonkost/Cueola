@@ -2393,6 +2393,8 @@ button.pb-todo-check:hover{border-color:var(--green)}
 /* v2.1 D9.8 — per-section accent identities. Hex/rgb ONLY: html2canvas 1.4.1
    cannot parse oklch/color-mix. */
 .paper-export-page h1.psec-h,.paper-preview h1.psec-h{padding:5pt 8pt;border-radius:4pt;border-left:4pt solid #444;background:#f2f3f5}
+/* Grading PDF: a rubric heading that starts mid-page gets room above it. */
+.paper-export-body>h1.psec-rubric:not(:first-child){margin-top:18pt}
 h1.psec-callsheet{border-left-color:#5b6ef5 !important;background:#eef0fe !important;color:#232a66}
 h1.psec-schedule{border-left-color:#0a84ff !important;background:#e9f3ff !important;color:#0a3f75}
 h1.psec-safety{border-left-color:#e5484d !important;background:#fdecec !important;color:#7a1f22}
@@ -6415,6 +6417,7 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
     <div class="paperwork-actions paperwork-actions-top">
       <button class="btn-primary btn-export" onclick="exportPreProPackagePDF()"><span class="sf-symbol" data-symbol="action.export" aria-hidden="true"></span><span>Export PDF Package</span></button>
       <button class="btn-secondary" onclick="showPreProPackagePreview()">Preview</button>
+      <button class="btn-secondary" data-grading-export onclick="exportGradingPDF('paperwork')" data-tip="Everything in Planda Bear laid out by the grading rubric" hidden>Grading PDF</button>
     </div>
     <div id="pbAssignmentsCard"></div>
     <button type="button" class="paperwork-card pb-notes-card" id="paperworkNotesBtn" data-pb-section="Production Notes" onclick="openPaperworkItem('production-notes')" aria-label="Production Notes">
@@ -6433,6 +6436,7 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
     <div class="paperwork-actions">
       <button class="btn-primary btn-export" onclick="exportPreProPackagePDF()"><span class="sf-symbol" data-symbol="action.export" aria-hidden="true"></span><span>Export PDF Package</span></button>
       <button class="btn-secondary" onclick="showPreProPackagePreview()">Preview</button>
+      <button class="btn-secondary" data-grading-export onclick="exportGradingPDF('paperwork')" data-tip="Everything in Planda Bear laid out by the grading rubric" hidden>Grading PDF</button>
     </div>
     </div>
   </div>
@@ -7141,6 +7145,7 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
         <button type="button" class="btn-secondary settings-file-btn" id="setAdminLoginBtn" onclick="hideModal('modal-settings');openAdminLogin()" data-tip="Log in as an admin on this device"><span class="sf-symbol" data-symbol="action.profile" aria-hidden="true"></span><span>Admin log in</span></button>
         <button type="button" class="btn-secondary settings-file-btn" id="setAdminPanelBtn" onclick="hideModal('modal-settings');openAdminPanel()" data-tip="Open the Admin Panel" hidden><span class="sf-symbol" data-symbol="action.settings" aria-hidden="true"></span><span>Admin Panel</span></button>
         <button type="button" class="btn-secondary settings-file-btn" id="setAdminLogoutBtn" onclick="logoutAdmin()" data-tip="Log out of admin on this device" hidden><span class="sf-symbol" data-symbol="action.lock" aria-hidden="true"></span><span>Admin log out</span></button>
+        <button type="button" class="btn-secondary settings-file-btn" data-grading-export onclick="hideModal('modal-settings');exportGradingPDF('rundown')" data-tip="Everything in the rundown laid out by the grading rubric" hidden><span class="sf-symbol" data-symbol="content.checklist" aria-hidden="true"></span><span>Grading PDF</span></button>
       </div>
     </div>
     <div class="modal-actions">
@@ -7841,7 +7846,7 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
 <script src="break-room-show.js?v=a98039fce0"></script>
 <script src="cueola-export-model.js?v=bf11137a90"></script>
 <script src="cueola-prepro-sync.js?v=98291546f4"></script>
-<script src="cueola-grading-model.js?v=200ac91a4e"></script>
+<script src="cueola-grading-model.js?v=50133f3383"></script>
 <script src="cueola-pin.js?v=e599f35d21"></script>
 <script src="cueola-identity.js?v=80e7519529"></script>
 <script src="cueola-admin-auth.js?v=a22dffc473"></script>
@@ -7859,7 +7864,7 @@ button.pb-collab-avatar{cursor:pointer;padding:0;font:inherit;font-size:10px;fon
 <script src="outrangutan/output-protocol.js?v=1137628cc7"></script>
 <script src="outrangutan/kiosk-transport.js?v=bef496686a"></script>
 <script src="outrangutan/stream-deck-label.js?v=bef2fc8307"></script>
-<script src="cueola-app.js?v=e043cc72a0"></script>
+<script src="cueola-app.js?v=34b7920dbc"></script>
 <script src="outrangutan/outrangutan.js?v=e6d66161a1"></script>
 <script src="cueola-streamdeck-device.js?v=eae222bcce"></script>
 <script src="cueola-obs.js?v=7ea9a03cd8"></script>

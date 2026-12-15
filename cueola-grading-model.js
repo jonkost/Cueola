@@ -493,6 +493,128 @@
     };
   }
 
+  // ── Grading PDFs (Jon, 2026-12-15) ────────────────────────────────────
+  // Facts for the two grading PDFs, laid out in the order of Jon's rubric.
+  // Everything here counts or lists. Nothing scores, ranks or suggests a level.
+  var RUBRIC = [
+    { key: 'plan', title: 'Production Plan', weight: 25 },
+    { key: 'script', title: 'Script/Outline', weight: 25 },
+    { key: 'technical', title: 'Technical Paperwork', weight: 25 },
+    { key: 'collaboration', title: 'Creativity & Collaboration', weight: 15 },
+    { key: 'submission', title: 'Presentation & Submission', weight: 10 }
+  ];
+
+  var DEPARTMENTS = [
+    { key: 'video', label: 'Video' }, { key: 'audio', label: 'Audio' },
+    { key: 'playback', label: 'Playback' }, { key: 'gfx', label: 'GFX' },
+    { key: 'lighting', label: 'Lighting' }, { key: 'script', label: 'Script' }
+  ];
+
+  function text(v) { return String(v == null ? '' : v).trim(); }
+
+  function wordCount(v) {
+    var t = text(v);
+    return t ? t.split(/\s+/).length : 0;
+  }
+
+  // Which labels have something in them and which are blank.
+  function fieldCheck(fields) {
+    var list = Array.isArray(fields) ? fields : [];
+    var blanks = list.filter(function (f) { return !text(f && f.value); }).map(function (f) { return f.label; });
+    return { total: list.length, filled: list.length - blanks.length, blanks: blanks };
+  }
+
+  // Blank cells inside a list of rows: ['Row 2 (CAM 1): Cabling'].
+  function rowBlanks(rows, columns, nameField, word) {
+    var out = [];
+    (Array.isArray(rows) ? rows : []).forEach(function (row, i) {
+      var missing = columns.filter(function (c) { return !text(row && row[c.key]); }).map(function (c) { return c.label; });
+      if (!missing.length) return;
+      var name = text(row && row[nameField]);
+      out.push((word || 'Row') + ' ' + (i + 1) + (name ? ' (' + name + ')' : '') + ': ' + missing.join(', '));
+    });
+    return out;
+  }
+
+  // Counts for the rundown. Row numbers match the printed rundown: segment
+  // bars have no number, a hidden row keeps its number and adds no time.
+  function rundownFacts(beats) {
+    var out = {
+      rows: [], rowCount: 0, segments: [], hiddenCount: 0, totalSecs: 0, withNotes: 0,
+      departments: [], clips: [], graphics: [], shots: [], cueNotes: [], scripts: [], words: 0, gaps: []
+    };
+    var tally = {};
+    DEPARTMENTS.forEach(function (d) { tally[d.key] = { key: d.key, label: d.label, both: 0, one: 0, none: 0 }; });
+    var num = 0;
+    (Array.isArray(beats) ? beats : []).forEach(function (b) {
+      if (!b) return;
+      if (b.style === 'segment') { out.segments.push(text(b.info) || 'Untitled'); return; }
+      num += 1;
+      if (b.disabled === true || b.executionState === 'disabled') { out.hiddenCount += 1; return; }
+      var row = { num: num, name: text(b.info), notes: text(b.notes), startSecs: out.totalSecs,
+        secs: (Number(b.min) || 0) * 60 + (Number(b.sec) || 0) };
+      out.rows.push(row);
+      out.totalSecs += row.secs;
+      if (row.notes) out.withNotes += 1;
+      var gaps = [];
+      if (!row.name) gaps.push('Name');
+      if (!row.secs) gaps.push('Time');
+      var any = false;
+      DEPARTMENTS.forEach(function (d) {
+        var cue = isObj(b.cues) && isObj(b.cues[d.key]) ? b.cues[d.key] : {};
+        var on = text(cue.on || cue.take), off = text(cue.off || cue.ready);
+        var words = d.key === 'script' ? wordCount(cue.text) : 0;
+        if (on || off || words || text(cue.clip)) any = true;
+        if (on && off) tally[d.key].both += 1;
+        else if (on || off) { tally[d.key].one += 1; gaps.push(d.label + ': one line only'); }
+        else tally[d.key].none += 1;
+        var item = { num: num, name: row.name, on: on, off: off };
+        if (d.key === 'playback' && (on || off || text(cue.clip))) { item.clip = text(cue.clip); out.clips.push(item); }
+        if (d.key === 'gfx' && (on || off)) out.graphics.push(item);
+        if (d.key === 'video' && (on || off)) out.shots.push(item);
+        if (text(cue.notes)) { any = true; out.cueNotes.push({ num: num, name: row.name, department: d.label, text: text(cue.notes) }); }
+        if (words) { out.words += words; out.scripts.push({ num: num, name: row.name, text: text(cue.text), words: words }); }
+      });
+      if (!any) gaps.push('No cues');
+      if (gaps.length) out.gaps.push({ num: num, name: row.name, blanks: gaps });
+    });
+    out.rowCount = out.rows.length;
+    out.departments = DEPARTMENTS.map(function (d) { return tally[d.key]; });
+    return out;
+  }
+
+  // The piece of work a log section or an assignment label is about. The app
+  // has used more than one name for some pages ("Audio / Comms Patch", "Audio
+  // & Comms Patch Sheet"), so this reads the words, not the exact label.
+  function pieceKey(label) {
+    var s = text(label).toLowerCase();
+    if (/^call sheet/.test(s)) return 'call-sheet';
+    if (/^production schedule/.test(s)) return 'production-scheduler';
+    if (/^safety/.test(s)) return 'safety-plan';
+    if (/^video patch/.test(s)) return 'video-patch';
+    if (/^(audio|comms).*patch/.test(s)) return 'audio-comms-patch';
+    if (/^stage plot/.test(s)) return 'stage-plot';
+    if (/rundown/.test(s)) return 'rundown';
+    return '';
+  }
+
+  // One person's saved work on one piece: how many entries, first, last, and
+  // the words for what they touched. null when nothing is logged.
+  function workOn(timeline, key) {
+    var list = (Array.isArray(timeline) ? timeline : []).filter(function (e) {
+      if (key === 'rundown') return e.kind === 'rundown';
+      return e.kind === 'paperwork' && pieceKey(e.section) === key;
+    });
+    if (!list.length) return null;
+    var first = Infinity, last = 0, fields = [];
+    list.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (e) {
+      first = Math.min(first, e.at);
+      last = Math.max(last, e.at);
+      fields = fields.concat(e.fields || []);
+    });
+    return { entries: list.length, first: first, last: last, fields: uniqueStrings(fields) };
+  }
+
   function kindLabel(kind) {
     return KIND_LABELS[kind] || String(kind || '').replace(/-/g, ' ');
   }
@@ -538,6 +660,13 @@
     groupByDay: groupByDay,
     summary: summary,
     kindLabel: kindLabel,
+    RUBRIC: RUBRIC,
+    wordCount: wordCount,
+    fieldCheck: fieldCheck,
+    rowBlanks: rowBlanks,
+    rundownFacts: rundownFacts,
+    pieceKey: pieceKey,
+    workOn: workOn,
     formatMinutes: formatMinutes
   });
 });

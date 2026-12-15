@@ -153,4 +153,20 @@ assert.match(app, /'stage-plot':'Stage Plot'/);
   assert.equal((app.match(/, callSheetRosterFromSnapshot\(snapshot\)\)/g) || []).length, 3, 'all three printers pass the export roster');
 }
 
+// The grading PDFs (Jon, 2026-12-15): admins only, on the shared export spine,
+// and facts only. Jon grades; the PDF never prints a score or a rubric level.
+{
+  const grading = section(app, '// ── The grading PDFs', "window.addEventListener('pagehide', () => { try { gradeFlushPending");
+  const run = section(app, 'async function exportGradingPDF(tool)', "window.addEventListener('pagehide', () => { try { gradeFlushPending");
+  assert.match(run, /if \(!adminSession\)/);
+  assert.match(run, /preparePaperworkExportSnapshot/);
+  assert.match(run, /exportPaperHTMLAsPDF/);
+  assert.match(run, /printPaperHTML/);
+  assert.ok(run.indexOf('preparePaperworkExportSnapshot') < run.indexOf('gradeCollectClass()'), 'the snapshot loads the positions the class list is read from');
+  assert.doesNotMatch(grading, /Exemplary|Effective|Developing|Beginning|Insufficient|Not Attempted/i);
+  const buttons = [...page.matchAll(/<button[^>]*data-grading-export[^>]*>/g)].map(x => x[0]);
+  assert.equal(buttons.length, 3);
+  buttons.forEach(b => assert.match(b, / hidden>$/, 'hidden until an admin logs in'));
+}
+
 console.log('PASS paper export static contract');
