@@ -1,6 +1,6 @@
 # The board
 
-*Last updated: December 13, 2026.*
+*Last updated: December 15, 2026.*
 
 This page is the rundown for the work. One row per product. It shows what is being built now, what is on standby, and what is waiting on Jon. Claude updates it at the end of every session.
 
@@ -33,17 +33,17 @@ If one is missing, the step stays on the board.
 
 | Product | Now | Next | Waiting on Jon |
 |---|---|---|---|
-| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 12 things |
+| Cueola website | Small iPad fit pushed, try it on the mini | Name the release in the changelog | 13 things |
 | Cueola app (Mac, iPad, iPhone) | Step 1 built and pushed, not tried yet | Step 2: build the rundown | 1 thing |
 | Outrangutan for Mac | App Store road, step 3 of 5 | Step 4: the App Store page | 3 things |
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 5 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** Clock and message sizes grow with each step, and MAX fills the talent's screen. (Cueola website)
+**Latest built:** A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
-**Pushed Dec 13.** Everything on this Mac is on the live site. Nothing is waiting for a push.
+**Not pushed yet.** The newest work is on this Mac only. It goes to the live site when Jon says push.
 
 ---
 
@@ -61,7 +61,7 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 13. Five fixes from Jon's Dec 13 list: bigger overlays, text size by the pad, no Hide button, the weather box, and the call sheet position.
+**Left off:** Dec 15. A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores.
 
 **Waiting on Jon**
 
@@ -77,9 +77,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Move PIN codes to the locked place. 12 student profiles still keep their PIN's scrambled copy where other signed-in people could read it.** In Cloud Shell, Claude copies them to a place nobody can read, you try one student sign-in, then the old copies come off. (Since Dec 10) (Tag: Yours to do)
 - [ ] **Push the clean share arrow.** Say push and the Cloud buttons and the guest Send note button show the clean arrow. (Since Dec 10) (Phone) (Tag: OK to publish)
 - [ ] **Try the bigger overlays on a real prompter.** Put up a clock, a wrap and a question, and step the size from S to MAX. (Since Dec 13) (Tag: Try on gear)
+- [ ] **Try the two Grading PDFs on a real class show.** Sign in as admin. The rundown one is in Settings, under Admin. The Planda Bear one is next to Preview. It goes to the live site when you say push. (Since Dec 15) (Tag: Try on gear)
 
 **Done**
 
+- Dec 15: A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores.
 - Dec 13: Clock and message sizes grow with each step, and MAX fills the talent's screen.
 - Dec 13: Text size is on the prompter operator screen, right under the pad: Smaller, Size, Bigger.
 - Dec 13: The clock's Hide button is gone. Press the lit clock button again to take the clock off. Clear all overlays takes everything off.

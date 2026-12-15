@@ -1,7 +1,7 @@
 {
- "updated": "December 13, 2026",
- "latestBuilt": "Clock and message sizes grow with each step, and MAX fills the talent's screen. (Cueola website)",
- "waitingCount": 25,
+ "updated": "December 15, 2026",
+ "latestBuilt": "A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores. (Cueola website)",
+ "waitingCount": 26,
  "blockers": [],
  "apps": [
   {
@@ -827,8 +827,8 @@
    "nextBigStep": "None. Small fixes as they come up.",
    "whoseMove": "Both",
    "leftOff": {
-    "date": "Dec 13",
-    "text": "Five fixes from Jon's Dec 13 list: bigger overlays, text size by the pad, no Hide button, the weather box, and the call sheet position."
+    "date": "Dec 15",
+    "text": "A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores."
    },
    "road": [],
    "waiting": [
@@ -927,9 +927,22 @@
      "pick": [],
      "id": "cueola-website-try-the-bigger-overlays-on-a-real-prompter",
      "alsoHolds": []
+    },
+    {
+     "title": "Try the two Grading PDFs on a real class show",
+     "detail": "Sign in as admin. The rundown one is in Settings, under Admin. The Planda Bear one is next to Preview. It goes to the live site when you say push.",
+     "tag": "Try on gear",
+     "pick": [],
+     "id": "cueola-website-try-the-two-grading-pdfs-on-a-real-class-show",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-15-a-grading-pdf-now-comes-from-the-rundown-and-from-planda-bear-laid-out-by-the-five-rows-of-your-rubric-facts-only-no-scores",
+     "date": "Dec 15",
+     "text": "A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores."
+    },
     {
      "id": "dec-13-clock-and-message-sizes-grow-with-each-step-and-max-fills-the-talent-s-screen",
      "date": "Dec 13",
