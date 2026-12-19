@@ -1,6 +1,6 @@
 # The board
 
-*Last updated: December 15, 2026.*
+*Last updated: December 19, 2026.*
 
 This page is the rundown for the work. One row per product. It shows what is being built now, what is on standby, and what is waiting on Jon. Claude updates it at the end of every session.
 
@@ -39,7 +39,7 @@ If one is missing, the step stays on the board.
 | Flowmingo app (iPad, Mac) | Nothing in progress | Put it on the class iPads | 5 things |
 | Vixel for Mac | Nothing in progress | Step 2: shapes, shared corners, snapping | 4 things |
 
-**Latest built:** A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores. (Cueola website)
+**Latest built:** The cloud now keeps each student's minutes and rundown changes, starting Dec 19. Only an instructor can read them. (Cueola website)
 
 **Home Base order:** Outrangutan for Mac | Flowmingo app (iPad, Mac) | Cueola app (Mac, iPad, iPhone) | Vixel for Mac | Cueola website
 
@@ -61,13 +61,12 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 
 **Whose move:** Both
 
-**Left off:** Dec 15. A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores.
+**Left off:** Dec 19. The cloud now keeps each student's minutes and rundown changes, starting Dec 19. Only an instructor can read them.
 
 **Waiting on Jon**
 
 - [ ] **Try the rundown on the iPad mini.** Hold it on its side. All six departments should show with no sideways scroll, and Go Live should be on screen. It is on the live site now. (Since Dec 8)
 - [ ] **Run the new prompter across two real devices.** It was only tried in several tabs of one browser. Try an operator on one computer and the talent screen on another, with a real Stream Deck. (Since Nov 23)
-- [ ] **Two rule updates in the cloud.** One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.
 - [ ] **Say OK to the new prompter words** so they can go in the glossary: Back, Ahead, Follow, Send change. (Since Nov 23) (Phone)
 - [ ] **The prompter lessons describe the old controls.** They still say Brake, Boost and Push. Lesson words are narrated, so the change and the new recording are yours. (Since Nov 23)
 - [ ] **Design calls in the trim plan.** About ten are still open. No rush.
@@ -78,9 +77,11 @@ The website students use today: the rundown, Live, Planda Bear, the web prompter
 - [ ] **Push the clean share arrow.** Say push and the Cloud buttons and the guest Send note button show the clean arrow. (Since Dec 10) (Phone) (Tag: OK to publish)
 - [ ] **Try the bigger overlays on a real prompter.** Put up a clock, a wrap and a question, and step the size from S to MAX. (Since Dec 13) (Tag: Try on gear)
 - [ ] **Try the two Grading PDFs on a real class show.** Sign in as admin. The rundown one is in Settings, under Admin. The Planda Bear one is next to Preview. It goes to the live site when you say push. (Since Dec 15) (Tag: Try on gear)
+- [ ] **One rule update in the cloud.** It lets the user agreement save to a profile. Until it is in, the agreement only saves on the one device. Waiting since Oct 16. The grading one went up Dec 19. (Since Dec 19)
 
 **Done**
 
+- Dec 19: The cloud now keeps each student's minutes and rundown changes, starting Dec 19. Only an instructor can read them.
 - Dec 15: A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores.
 - Dec 13: Clock and message sizes grow with each step, and MAX fills the talent's screen.
 - Dec 13: Text size is on the prompter operator screen, right under the pad: Smaller, Size, Bigger.

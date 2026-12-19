@@ -1,6 +1,6 @@
 {
- "updated": "December 15, 2026",
- "latestBuilt": "A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores. (Cueola website)",
+ "updated": "December 19, 2026",
+ "latestBuilt": "The cloud now keeps each student's minutes and rundown changes, starting Dec 19. Only an instructor can read them. (Cueola website)",
  "waitingCount": 26,
  "blockers": [],
  "apps": [
@@ -827,8 +827,8 @@
    "nextBigStep": "None. Small fixes as they come up.",
    "whoseMove": "Both",
    "leftOff": {
-    "date": "Dec 15",
-    "text": "A Grading PDF now comes from the rundown and from Planda Bear, laid out by the five rows of your rubric. Facts only, no scores."
+    "date": "Dec 19",
+    "text": "The cloud now keeps each student's minutes and rundown changes, starting Dec 19. Only an instructor can read them."
    },
    "road": [],
    "waiting": [
@@ -846,14 +846,6 @@
      "tag": "Try on gear",
      "pick": [],
      "id": "cueola-website-run-the-new-prompter-across-two-real-devices",
-     "alsoHolds": []
-    },
-    {
-     "title": "Two rule updates in the cloud",
-     "detail": "One lets the user agreement save to a profile (Oct 16). One lets the grading view save its record (Oct 17). Until they are in, both only save on the one device. Claude's notes do not show these as done. Cross them off if they are.",
-     "tag": "OK to publish",
-     "pick": [],
-     "id": "cueola-website-two-rule-updates-in-the-cloud",
      "alsoHolds": []
     },
     {
@@ -935,9 +927,22 @@
      "pick": [],
      "id": "cueola-website-try-the-two-grading-pdfs-on-a-real-class-show",
      "alsoHolds": []
+    },
+    {
+     "title": "One rule update in the cloud",
+     "detail": "It lets the user agreement save to a profile. Until it is in, the agreement only saves on the one device. Waiting since Oct 16. The grading one went up Dec 19.",
+     "tag": "OK to publish",
+     "pick": [],
+     "id": "cueola-website-one-rule-update-in-the-cloud",
+     "alsoHolds": []
     }
    ],
    "finished": [
+    {
+     "id": "dec-19-the-cloud-now-keeps-each-student-s-minutes-and-rundown-changes-starting-dec-19-only-an-instructor-can-read-them",
+     "date": "Dec 19",
+     "text": "The cloud now keeps each student's minutes and rundown changes, starting Dec 19. Only an instructor can read them."
+    },
     {
      "id": "dec-15-a-grading-pdf-now-comes-from-the-rundown-and-from-planda-bear-laid-out-by-the-five-rows-of-your-rubric-facts-only-no-scores",
      "date": "Dec 15",
