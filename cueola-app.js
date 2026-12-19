@@ -7475,7 +7475,7 @@ async function openPersonInfo(name) {
 const GRADE_TICK_MS = 60000;
 const GRADE_IDLE_MS = 120000;     // no input for this long = not active
 const GRADE_FLUSH_MS = 45000;     // a page's touches become one entry after this quiet spell
-const GRADE_RECORD_SINCE = new Date(2026, 9, 17).getTime();   // the day the app began keeping the record
+const GRADE_RECORD_SINCE = new Date(2026, 11, 19).getTime();   // the day the cloud began keeping the record (the rules went up Dec 19, 2026)
 let _gradeState = null;           // { code, id, person, record, cloud, tickTimer, pending, flushTimer }
 let _gradeLastInputAt = 0;
 let _gradeInputListening = false;

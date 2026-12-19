@@ -19,8 +19,8 @@
   on what and when, the notes board, when each page last changed, and every
   finished page.
 - **It says what it does not know.** Minutes and rundown changes per student
-  need a cloud setting that is still off. Until it is on they print as "Not
-  recorded".
+  are kept from December 19, 2026, the day the cloud setting went on. Work
+  before that day prints as "Not recorded".
 
 ### Prompter and paperwork fixes (Dec 13)
 
